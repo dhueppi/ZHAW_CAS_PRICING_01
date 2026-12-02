@@ -1,8 +1,10 @@
-// build_v2.js – baut das LN2-Slidedoc v2 vollständig aus params.json (über model.js).
+// build_v2.js – baut das LN2-Slidedoc v2 und die Geberit-Design-Version aus params.json.
 // Aufruf: node build_v2.js [Ausgabepfad]   (Standard: zwei Ordner höher, neben der v1)
 const path = require("path");
+const { execFileSync } = require("child_process");
 const M = require("./model.js");
 const OUT = process.argv[2] || path.join(__dirname, "..", "..", "LN2_AquaClean_Alba_Hotel_Preiskonzept_2026_v2.pptx");
+const OUT_GEBERIT = path.join(path.dirname(OUT), `${path.basename(OUT, path.extname(OUT))}_Geberit_Design.pptx`);
 const v = M.v, J = M.jahre;
 // ---------- Formatierung (Schweizer Schreibweise) ----------
 const f = (x, d = 0) => { const s = Math.abs(x).toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g, "'"); return (Math.round(Math.abs(x) * 10 ** d) === 0 ? "" : x < 0 ? "−" : "") + s; };
@@ -623,4 +625,16 @@ pres.write({ outputType: "nodebuffer" }).then(async (buf) => {
   }
   fs.writeFileSync(OUT, await dst.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
   console.log("Deck geschrieben:", OUT);
+  try {
+    const brandingOutput = execFileSync(
+      process.env.PYTHON || "python3",
+      [path.join(__dirname, "apply_geberit_design.py"), OUT, OUT_GEBERIT],
+      { encoding: "utf8" },
+    );
+    process.stdout.write(brandingOutput);
+  } catch (err) {
+    console.error("Geberit-Design-Export fehlgeschlagen.");
+    if (err.stderr) process.stderr.write(err.stderr);
+    throw err;
+  }
 });

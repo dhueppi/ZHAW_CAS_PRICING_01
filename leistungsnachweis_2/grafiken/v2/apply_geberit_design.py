@@ -1,9 +1,11 @@
+import argparse
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import fitz
 from PIL import Image
+from lxml import etree
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_CONNECTOR
@@ -11,13 +13,15 @@ from pptx.util import Inches
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "LN2_AquaClean_Alba_Hotel_Preiskonzept_2026_v2.pptx"
+DEFAULT_SOURCE = ROOT / "LN2_AquaClean_Alba_Hotel_Preiskonzept_2026_v2.pptx"
 REPORT = ROOT / "geberit-gb25-de-entire.pdf"
-OUTPUT = ROOT / "LN2_AquaClean_Alba_Hotel_Preiskonzept_2026_v2_Geberit_Design.pptx"
+DEFAULT_OUTPUT = ROOT / "LN2_AquaClean_Alba_Hotel_Preiskonzept_2026_v2_Geberit_Design.pptx"
 ASSETS = Path(__file__).resolve().parent / "assets"
 BRAND_BLUE = (0, 70, 115)
 TITLE_BLUE = "0A5A96"
 RULE_BLUE = "D9E2EB"
+PALE_BLUE = "96B4D2"
+STRONG_BLUE = "0A5A96"
 
 PALETTE = {
     "13293D": "004673",
@@ -32,6 +36,10 @@ PALETTE = {
     "E8C987": "96B4D2",
     "8A6A1F": "0A5A96",
     "B8862B": "0A5A96",
+}
+CHART_NS = {
+    "a": "http://schemas.openxmlformats.org/drawingml/2006/main",
+    "c": "http://schemas.openxmlformats.org/drawingml/2006/chart",
 }
 
 
@@ -109,17 +117,99 @@ def recolor_package(path):
                         content = content.replace(
                             old.encode("ascii"), new.encode("ascii")
                         )
+                    if entry.filename in {
+                        "ppt/charts/chart1.xml",
+                        "ppt/charts/chart2.xml",
+                        "ppt/charts/chart3.xml",
+                    }:
+                        content = restyle_chart_labels(entry.filename, content)
                 target.writestr(entry, content)
         temporary_path.replace(path)
     finally:
         temporary_path.unlink(missing_ok=True)
 
 
-def add_branding():
-    if not SOURCE.exists():
-        raise FileNotFoundError(f"Source presentation not found: {SOURCE}")
+def restyle_chart_labels(filename, content):
+    root = etree.fromstring(content)
+    series = root.xpath("//c:ser", namespaces=CHART_NS)
+
+    white_label_series = {
+        "ppt/charts/chart1.xml": (1,),
+        "ppt/charts/chart2.xml": (1, 3),
+        "ppt/charts/chart3.xml": (),
+    }[filename]
+
+    for index in white_label_series:
+        labels = series[index].find(f"{{{CHART_NS['c']}}}dLbls")
+        for color in labels.xpath(
+            ".//a:solidFill/a:srgbClr", namespaces=CHART_NS
+        ):
+            color.set("val", "FFFFFF")
+
+    if filename == "ppt/charts/chart3.xml":
+        for color in series[0].xpath(
+            "./c:spPr/a:solidFill/a:srgbClr", namespaces=CHART_NS
+        ):
+            color.set("val", "5B6B7A")
+
+    return etree.tostring(root, encoding="UTF-8", xml_declaration=True)
+
+
+def set_run_color(run, color):
+    run.font.color.rgb = RGBColor.from_string(color)
+
+
+def improve_text_contrast(deck):
+    white = "FFFFFF"
+    slides = list(deck.slides)
+
+    for shape in slides[0].shapes:
+        if not getattr(shape, "has_text_frame", False):
+            continue
+        for paragraph in shape.text_frame.paragraphs:
+            for run in paragraph.runs:
+                if (
+                    "Empfehlung an die Geschäftsleitung" in run.text
+                    or run.text.strip() == "→"
+                ):
+                    set_run_color(run, white)
+
+    for shape in slides[3].shapes:
+        if not getattr(shape, "has_text_frame", False):
+            continue
+        for paragraph in shape.text_frame.paragraphs:
+            for run in paragraph.runs:
+                if run.text.strip().startswith("Value Message"):
+                    set_run_color(run, PALE_BLUE)
+
+    for shape in slides[4].shapes:
+        if (
+            getattr(shape, "has_text_frame", False)
+            and shape.text.startswith("PHASE 1 · BASIS-PRICING")
+        ):
+            shape.fill.solid()
+            shape.fill.fore_color.rgb = RGBColor.from_string(STRONG_BLUE)
+            for paragraph in shape.text_frame.paragraphs:
+                for run in paragraph.runs:
+                    set_run_color(run, white)
+
+    for shape in slides[9].shapes:
+        if not getattr(shape, "has_text_frame", False):
+            continue
+        if shape.text.strip().startswith(("Q1", "Q2", "Q3", "Q4")):
+            for paragraph in shape.text_frame.paragraphs:
+                for run in paragraph.runs:
+                    if run.text.strip().startswith(("Q1", "Q2", "Q3", "Q4")):
+                        set_run_color(run, white)
+
+
+def add_branding(source=DEFAULT_SOURCE, output=DEFAULT_OUTPUT):
+    source = Path(source)
+    output = Path(output)
+    if not source.exists():
+        raise FileNotFoundError(f"Source presentation not found: {source}")
     white_logo, blue_logo = extract_logos()
-    deck = Presentation(SOURCE)
+    deck = Presentation(source)
     dark_slides = {0, 9}
 
     for index, slide in enumerate(deck.slides):
@@ -151,11 +241,16 @@ def add_branding():
                             if run.text:
                                 run.font.color.rgb = RGBColor.from_string(TITLE_BLUE)
 
-    deck.save(OUTPUT)
-    recolor_package(OUTPUT)
-    print(f"Branded presentation written to {OUTPUT}")
+    improve_text_contrast(deck)
+    deck.save(output)
+    recolor_package(output)
+    print(f"Branded presentation written to {output}")
     print(f"Slides: {len(deck.slides)}; report-derived wordmarks: {white_logo.name}, {blue_logo.name}")
 
 
 if __name__ == "__main__":
-    add_branding()
+    parser = argparse.ArgumentParser(description="Apply the Geberit design to a pricing deck.")
+    parser.add_argument("source", nargs="?", type=Path, default=DEFAULT_SOURCE)
+    parser.add_argument("output", nargs="?", type=Path, default=DEFAULT_OUTPUT)
+    arguments = parser.parse_args()
+    add_branding(arguments.source, arguments.output)
