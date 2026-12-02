@@ -27,49 +27,49 @@
     "label": "Herstellkosten",
     "typ": "Interne Angabe",
     "herleitung": "Interne Angabe; mit Controlling als Ist-Kosten bestätigen",
-    "folien": "5"
+    "folien": "6"
   },
   "kosten_weitere_variabel": {
     "wert": 50,
     "label": "Weitere variable Kosten pro Gerät (Logistik, Garantie, Projektsupport)",
     "typ": "Interne Angabe",
     "herleitung": "Vorgabe: variable Kosten total max. CHF 300 (HK 250 + 50)",
-    "folien": "5, 9"
+    "folien": "6, 10"
   },
   "kanal_nettoanteil": {
     "wert": 0.7,
     "label": "Kanal: Geberit-Nettoerlös in % des Hotelpreises (Grundgerät, über Grosshandel/Installateur)",
     "typ": "Annahme",
     "herleitung": "Dreistufiger Vertrieb; 30 % bleiben bei Grosshandel und Installateur",
-    "folien": "5, 9"
+    "folien": "6, 10"
   },
   "kannibalisierung_chf": {
     "wert": 24,
     "label": "Kannibalisierung: entgangener Geberit-DB pro verkauftem Alba",
     "typ": "Annahme",
     "herleitung": "20 % der ersetzten WCs wären sonst eine Geberit-Keramik × CHF 120 DB",
-    "folien": "9"
+    "folien": "10"
   },
   "gemeinkosten_pro_geraet": {
     "wert": 300,
     "label": "Programm- und Gemeinkosten pro Gerät beim Referenzvolumen (für Cost-Plus)",
     "typ": "Annahme",
     "herleitung": "Vollkostensicht inkl. geteiltem Vertrieb/Overhead (~300k bei ~1'000 Geräten)",
-    "folien": "5"
+    "folien": "6"
   },
   "costplus_zuschlag": {
     "wert": 0.05,
     "label": "Gewinnzuschlag auf Vollkosten (Cost-Plus)",
     "typ": "Annahme",
     "herleitung": "Projektpreis ab 5 Geräten ≈ Listenpreis −10 %; Platzhalter, bis Projekt-Vollkosten (Logistik/Support pro Projekt statt pro Gerät) ausgearbeitet sind",
-    "folien": "2, 5"
+    "folien": "3, 6"
   },
   "wertabschoepfung_features": {
     "wert": 0.6,
     "label": "Wertabschöpfung Features (Anteil des Hotelnutzens im Preis)",
     "typ": "Annahme",
     "herleitung": "Einheitliche Regel: Geberit schöpft 60 % des Hotelnutzens ab, 40 % bleiben als Kaufanreiz beim Hotel; im Pilot zu validieren",
-    "folien": "6, A3"
+    "folien": "7, A3"
   },
   "geberit_ebitda_2025": {
     "wert": 0.294,
@@ -82,35 +82,35 @@
     "label": "Einführungsrabatt auf Listenpreis («Geberit AquaClean Jahre»)",
     "typ": "Interne Angabe",
     "herleitung": "30 % auf den Privat-Listenpreis CHF 1'000 = CHF 700; öffentlicher Listenpreis als Anker",
-    "folien": "2, 5"
+    "folien": "3, 6"
   },
   "einfuehrung_jahre": {
     "wert": 2,
     "label": "Dauer Einführungsangebot (Jahre)",
     "typ": "Interne Angabe",
     "herleitung": "2 Jahre (2027–2028): länger wäre ein Dauerrabatt und würde Vorratsbestellungen fördern",
-    "folien": "2, 5, A1"
+    "folien": "3, 6, A1"
   },
   "fleet_start_jahr": {
     "wert": 2031,
     "label": "Launch Fleet-Paket (Jahr)",
     "typ": "Interne Angabe",
     "herleitung": "Fleet-Funktion technisch fast fertig entwickelt → Launch 2031 inkl. Preiserhöhung (2-Jahres-Rhythmus)",
-    "folien": "2, 6, 9"
+    "folien": "3, 7, 10"
   },
   "predict_start_jahr": {
     "wert": 2033,
     "label": "Launch Predict (Jahr)",
     "typ": "Interne Angabe",
     "herleitung": "Zweites Feature im 2-Jahres-Abstand; Care entfällt (durch B2B-Betreuung teilweise abgedeckt)",
-    "folien": "2, 6, 9"
+    "folien": "3, 7, 10"
   },
   "einzelkauf_aufschlag": {
     "wert": 0.5,
     "label": "Aufschlag Einzelkauf (1–4 Geräte) auf die Paket-Featurepreise",
     "typ": "Annahme",
     "herleitung": "Features einzeln 50 % teurer als im Paket: Anreiz zur Mindestmenge",
-    "folien": "7"
+    "folien": "8"
   },
   "featurekosten_fleet": {
     "wert": 40,
@@ -151,20 +151,20 @@
     ],
     "label": "Szenario Skimming: Preis Grundgerät pro Jahr (netto) – hoch einsteigen, dann senken",
     "typ": "Annahme",
-    "folien": "9"
+    "folien": "10"
   },
   "szenario_konstant_preis": {
     "wert": 0,
     "label": "Szenario Konstant: Preis Grundgerät (netto); 0 = automatisch Privatkunden-Listenpreis",
     "typ": "Annahme",
-    "folien": "9"
+    "folien": "10"
   },
   "b2b_pm_anzahl": {
     "wert": 3,
     "label": "B2B-Produktmanager (1 pro Land: DE, AT, CH)",
     "typ": "Fakt",
     "herleitung": "Geberit-Organisation: ein B2B-PM pro Land; Stellen bestehen bereits",
-    "folien": "9, A3"
+    "folien": "10, A3"
   },
   "b2b_pm_kosten_fte": {
     "wert": 140000,
@@ -178,7 +178,7 @@
     "label": "Zeitanteil der B2B-PMs für das Alba-Programm",
     "typ": "Interne Angabe",
     "herleitung": "PMs betreuen Hotels über alle Produkte und sind ohnehin da; dem Programm wird nur der Opportunitätsanteil von max. 20 % belastet",
-    "folien": "9, A3"
+    "folien": "10, A3"
   },
   "prog_referenzprogramm": {
     "wert": [
@@ -245,7 +245,7 @@
     "label": "Kalkulationszins für den Barwert des Business Case",
     "typ": "Annahme",
     "herleitung": "Orientierung an üblichen Industrie-WACC (7–9 %)",
-    "folien": "9"
+    "folien": "10"
   },
   "pilot_hotels": {
     "wert": 10,
@@ -262,67 +262,67 @@
     "label": "Bass p: Innovationskoeffizient (Hotels, die ohne Vorbild kaufen)",
     "typ": "Annahme",
     "herleitung": "Kalibriert auf ~100 Geräte im Pilotjahr (bei s_max 20 %)",
-    "folien": "9"
+    "folien": "10"
   },
   "bass_q": {
     "wert": 0.5,
     "label": "Bass q: Imitationskoeffizient (Kauf wegen Referenzen = Create the Category)",
     "typ": "Annahme",
     "herleitung": "Referenzeffekt (Imitation); Literaturmittel q ≈ 0.38 (Sultan/Farley/Lehmann 1990), leicht höher wegen Sichtbarkeit im Hotel (Gäste, Kettenrollout)",
-    "folien": "9"
+    "folien": "10"
   },
   "bass_smax": {
     "wert": 0.3,
     "label": "Sättigung: maximaler Alba-Anteil an den Zielsegment-Bädern",
     "typ": "Annahme (Quelle)",
     "herleitung": "Hotelstars Union Kriterium 147 (2025–2030): «30 % der Zimmer mit Dusch-WC» = 5 Klassifikationspunkte, optional. Wer die Punkte will, rüstet ≥30 % der Zimmer aus → Obergrenze 30 % der renovierten Zielsegment-Bäder (alle Marken)",
-    "folien": "9"
+    "folien": "10"
   },
   "bass_eps": {
     "wert": 1.5,
     "label": "Preisreaktion ε der Diffusion (Elastizität)",
     "typ": "Annahme",
     "herleitung": "Elastische Nachfrage in der Einführungsphase",
-    "folien": "9"
+    "folien": "10"
   },
   "bass_preiseffekt_max": {
     "wert": 1.5,
     "label": "Max. Beschleunigung durch Preis unter Zahlungsbereitschaft (Faktor)",
     "typ": "Annahme",
     "herleitung": "Ein Preis unter der Zahlungsbereitschaft beschleunigt die Adoption mit (Preis/ZB)^−ε, begrenzt auf ×1.5 (Kapazität Vertrieb, Projektzyklen)",
-    "folien": "9, A3"
+    "folien": "10, A3"
   },
   "bass_delta": {
     "wert": 1,
     "label": "δ: Zahlungsbereitschaft steigt mit der Durchdringung (ZB = Referenzpreis × (1 + δ·s/s_max))",
     "typ": "Annahme",
-    "folien": "9"
+    "folien": "10"
   },
   "bass_referenzpreis": {
     "wert": 790,
     "label": "Zahlungsbereitschaft der Hotels heute (Start-Referenzpreis der Diffusion)",
     "typ": "Annahme",
-    "folien": "9"
+    "folien": "10"
   },
   "risiko_faktor_imitation": {
     "wert": 0.5,
     "label": "Risiko-Szenario: Imitationseffekt q × Faktor",
     "typ": "Annahme",
-    "folien": "9"
+    "folien": "10"
   },
   "wettbewerb_p": {
     "wert": 0.005,
     "label": "Wettbewerb: Innovationskoeffizient der Konkurrenz (TOTO, VitrA, Duravit …)",
     "typ": "Annahme",
     "herleitung": "Konkurrenz gewinnt Hotels auch ohne Alba; im Pilot über Win/Loss messen",
-    "folien": "9"
+    "folien": "10"
   },
   "wettbewerb_spillover": {
     "wert": 0.3,
     "label": "Wettbewerb: Anteil von Albas Kategorieaufbau, der der Konkurrenz zugutekommt (θ)",
     "typ": "Annahme",
     "herleitung": "Hotels lernen die Kategorie bei Alba kennen, kaufen aber teils bei der Konkurrenz",
-    "folien": "9"
+    "folien": "10"
   },
   "hotel_zimmer_de": {
     "wert": 755000,
@@ -364,21 +364,21 @@
     "label": "Aktive Hotelprojekte DACH (Pipeline)",
     "typ": "Fakt",
     "herleitung": "TOPHOTELPROJECTS, «Die DACH-Pipeline in Zahlen» (16.11.2026): DE 494, AT 78, CH 89",
-    "folien": "3, A2"
+    "folien": "4, A2"
   },
   "thp_projekte_4_5_sterne": {
     "wert": 371,
     "label": "davon 4- und 5-Sterne-Projekte",
     "typ": "Fakt",
     "herleitung": "TOPHOTELPROJECTS, «Die DACH-Pipeline in Zahlen» (16.11.2026): 283 × 4★ + 88 × 5★",
-    "folien": "3, A3"
+    "folien": "4, A3"
   },
   "thp_projekte_planung": {
     "wert": 385,
     "label": "Projekte in Vorplanung/Planung (vor Sanitärspezifikation)",
     "typ": "Fakt",
     "herleitung": "TOPHOTELPROJECTS, «Die DACH-Pipeline in Zahlen» (16.11.2026): Vorplanung 124 + Planung 261",
-    "folien": "8"
+    "folien": "9"
   },
   "thp_eroeffnungen_2027": {
     "wert": 239,
@@ -427,35 +427,35 @@
     "label": "Ausfallrate pro Gerät und Jahr bei jährlicher Entkalkung",
     "typ": "Fakt",
     "herleitung": "Q-Abteilung Geberit: 3–8 % kumuliert über 3 Jahre (1–2.7 %/Jahr); wir rechnen mit der oberen Grenze 2.7 %/Jahr. Badewannenkurve: Jahr 1 1.5–3 %, Jahr 2 0.5–2 %, Jahr 3 1–3 %. Gilt nur bei jährlicher Entkalkung",
-    "folien": "6, A3"
+    "folien": "7, A3"
   },
   "ausfallrate_ohne_entkalkung": {
     "wert": 0.15,
     "label": "Ausfallrate pro Gerät und Jahr bei vergessener Entkalkung",
     "typ": "Interne Angabe",
     "herleitung": "Eigene Einschätzung (verkalkte Ventile/Düsen, v. a. bei hartem Wasser)",
-    "folien": "6, A3"
+    "folien": "7, A3"
   },
   "entkalkung_vergessen_anteil": {
     "wert": 0.3333333333333333,
     "label": "Anteil Geräte, deren Entkalkung ohne Predict vergessen/verschoben wird",
     "typ": "Interne Angabe",
     "herleitung": "Eigene Einschätzung: ein Drittel",
-    "folien": "6, A3"
+    "folien": "7, A3"
   },
   "entkalkung_kosten": {
     "wert": 50,
     "label": "Kosten einer Entkalkung pro Gerät (Personal/Techniker inkl. Mittel)",
     "typ": "Interne Angabe",
     "herleitung": "Eigene Einschätzung: ca. CHF 50",
-    "folien": "6, A3"
+    "folien": "7, A3"
   },
   "predict_entkalkung_einsparung": {
     "wert": 0.3,
     "label": "Predict: eingesparte Entkalkungen durch Bedarf statt Kalender",
     "typ": "Annahme",
     "herleitung": "Wasserhärte und Nutzung bestimmen den Zeitpunkt; weiches Wasser/wenig belegte Zimmer brauchen seltener",
-    "folien": "6, A3"
+    "folien": "7, A3"
   },
   "kosten_pro_vorfall": {
     "wert": 400,
@@ -520,7 +520,7 @@
     "label": "Hotel-Standard-WC Geberit iCon Set Wand-WC Tiefspüler 503.045.00.8 (CH, brutto)",
     "typ": "Fakt",
     "herleitung": "Reuter.com CH, CHF 464.28 inkl. MwSt. (höherer von zwei Händlerpreisen; xTWOstore.ch CHF 326.15), Stand 11/2026",
-    "folien": "3, 4, 5"
+    "folien": "4, 5, 6"
   },
   "alba_ladenpreis": {
     "wert": 899,
@@ -539,7 +539,7 @@
     "label": "Alba Privatkunden-Listenpreis exkl. MwSt.",
     "typ": "Interne Angabe",
     "herleitung": "Interner Listen-/Richtpreis Privatkunden; Basis für Szenario «Konstant»",
-    "folien": "9"
+    "folien": "10"
   },
   "peers": {
     "wert": [
@@ -605,6 +605,6 @@
     "label": "Wechselkurs CHF pro EUR",
     "typ": "Fakt",
     "herleitung": "Mittelkurs 18.11.2026 (1 EUR = 0.924 CHF)",
-    "folien": "8, 9"
+    "folien": "9, 10"
   }
 }

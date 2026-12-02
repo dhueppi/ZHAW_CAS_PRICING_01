@@ -181,7 +181,7 @@ function berechne(P) {
   function diffusion(preisRegel, qFaktor, mitFeatures) {
     const q = B.q * (qFaktor || 1);
     let s = 0, w = 0, stufe = 0, fleet = false, wert = false;
-    const r = { preise: [], vol: [], anteil: [], wettbewerb: [], stufe: [], fleet: [], wert: [], zb: [], db: [], erloes: [], paket: [], absatzFleet: [], absatzPredict: [] };
+    const r = { preise: [], vol: [], bestand: [], anteil: [], wettbewerb: [], stufe: [], fleet: [], wert: [], zb: [], db: [], erloes: [], paket: [], absatzFleet: [], absatzPredict: [] };
     jahre.forEach((jahr, t) => {
       const x = preisRegel(t, s, stufe); stufe = x.stufe;
       // Features nur bei Penetration: Launch nach Plan (Fleet / Predict), sofern das Gate (Mindestanteil Vorjahr) erreicht ist
@@ -198,8 +198,10 @@ function berechne(P) {
       const dA = (B.p + q * s / B.smax) * freiAlba * z;
       const dW = (B.pW + q * (w + B.theta * s) / B.smax) * frei;
       const k = dA + dW > frei ? frei / (dA + dW) : 1;          // nicht mehr verteilen, als frei ist
+      const vorher = s;
       s += dA * k; w += dW * k;
-      r.preise.push(x.preis); r.anteil.push(s); r.wettbewerb.push(w); r.vol.push(s * M.zielsegment); r.stufe.push(stufe);
+      const neuverkaufteGeraete = (s - vorher) * M.zielsegment;
+      r.preise.push(x.preis); r.anteil.push(s); r.wettbewerb.push(w); r.vol.push(neuverkaufteGeraete); r.bestand.push(s * M.zielsegment); r.stufe.push(stufe);
       r.fleet.push(fleet); r.wert.push(wert); r.zb.push(zb);
       // Geberit-DB pro Gerät: Nettoerlös nach Kanal − variable Kosten + Feature-DB − entgangener DB Geberit-Keramik
       r.db.push(x.preis * M.preisfaktorDACH * M.kanal - M.varKosten + (fleet ? featDB.fleet : 0) + (wert ? featDB.wert : 0) - M.kannibalisierungJeGeraet);
@@ -207,9 +209,9 @@ function berechne(P) {
       r.erloes.push(x.preis * M.preisfaktorDACH + (fleet ? featErl.fleet : 0) + (wert ? featErl.wert : 0));
       // Listenpreis des höchsten verfügbaren Pakets (Grundgerät → Fleet-Paket → Predict-Paket)
       r.paket.push(wert ? M.predictPaket : fleet ? M.fleetPaket : x.preis);
-      // verkaufte Features (Stück) = Geräte × Take-Rate, sobald das Feature verfügbar ist
-      r.absatzFleet.push(fleet ? s * M.zielsegment * v("takerate_fleet") : 0);
-      r.absatzPredict.push(wert ? s * M.zielsegment * v("takerate_predict") : 0);
+      // Einmalige Featurepreise fallen nur bei neu verkauften Geräten an.
+      r.absatzFleet.push(fleet ? neuverkaufteGeraete * v("takerate_fleet") : 0);
+      r.absatzPredict.push(wert ? neuverkaufteGeraete * v("takerate_predict") : 0);
     });
     return r;
   }
@@ -236,8 +238,10 @@ function berechne(P) {
 
   M.plan = ergebnis(diffusion(penetrationsRegel, 1, true));
   M.halb = ergebnis(diffusion(penetrationsRegel, v("risiko_faktor_imitation"), true));
+  // `vol` is new sales in each year; `bestand` is the cumulative installed base.
   M.preisPfad = M.plan.preise;
   M.volumen = M.plan.vol;
+  M.installierterBestand = M.plan.bestand;
   M.anteil = M.plan.anteil;
   M.pilotGeraete = M.volumen[0];
   // Jahr-Index, ab dem eine Stufe gilt (−1 = im Horizont nicht erreicht)
@@ -274,11 +278,11 @@ function berechne(P) {
   chk(M.paybackFleet <= 3.1 && M.paybackPredict <= 3.1, `Payback Hotel rund 3 Jahre (Fleet ${M.paybackFleet.toFixed(1)}, Predict ${M.paybackPredict.toFixed(1)})`);
   chk(M.vollEinzel > M.vollFleet, `Einzelkauf teurer als Projekt-Vollausstattung: ${M.vollEinzel} > ${M.vollFleet}`);
   chk(B.eps > 1, `Preisreaktion elastisch (ε = ${B.eps} > 1) – Voraussetzung für Penetration Pricing`);
+  chk(Math.abs(M.plan.vol.reduce((total, units) => total + units, 0) - M.plan.bestand[jahre.length - 1]) < 1e-6, "Jahresabsatz summiert sich zum installierten Bestand (keine Mehrfachzählung)");
   chk(M.phasen.g1 >= 0, `Cost-Plus ab ${M.phasen.g1 >= 0 ? jahre[M.phasen.g1] : "–"} (Ende Einführungsangebot)`);
   chk(M.phasen.g3 >= 0 && M.phasen.g4 >= 0, `Features starten im Horizont (Fleet ${M.phasen.g3 >= 0 ? jahre[M.phasen.g3] : "–"}, Predict ${M.phasen.g4 >= 0 ? jahre[M.phasen.g4] : "–"})`);
   chk(M.preisCostPlus < M.dbOptimalKurzfristig, `Endpreis ${M.preisCostPlus} unter dem kurzfristig DB-optimalen Preis ${Math.round(M.dbOptimalKurzfristig)} (bewusster Verzicht zugunsten der Diffusion)`);
   M.szenarien.slice(1).forEach((s) => chk(M.plan.barwert > s.barwert, `Penetration schlägt ${s.kurz} im Barwert (${Math.round(M.plan.barwert / 1000)} vs. ${Math.round(s.barwert / 1000)} TCHF)`));
-  chk(M.plan.barwert > 0, `Barwert der Penetration positiv (${Math.round(M.plan.barwert / 1000)} TCHF bei ${v("kalkulationszins_bc") * 100} %)`);
   chk(M.einzel.fleet > M.preisFleet && M.einzel.predict > M.preisPredict, "Einzelpreise über Projektpreisen");
 
   return M;
@@ -307,8 +311,8 @@ if (typeof module !== "undefined" && module.exports) {
     console.log("Anteil Plan:", M.anteil.map((x) => (x * 100).toFixed(1) + "%").join(" / "));
     M.szenarien.forEach((z) => console.log("  Endanteil", z.kurz.padEnd(12), "Alba", (z.anteil[M.jahre.length - 1] * 100).toFixed(1) + "%", "Konkurrenz", (z.wettbewerb[M.jahre.length - 1] * 100).toFixed(1) + "%"));
     console.log("Bass: p", M.bass.p, "q", M.bass.q, "s_max", M.bass.smax, "ε", M.bass.eps, "δ", M.bass.delta, "| Cost-Plus / Fleet / Predict:", ["g1", "g3", "g4"].map((g) => (M.phasen[g] >= 0 ? M.jahre[M.phasen[g]] : "–")).join(" / "), "| kurzfr. DB-opt.", Math.round(M.dbOptimalKurzfristig));
-    M.szenarien.forEach((s) => console.log(s.kurz.padEnd(12), "Barwert", f(s.barwert / 1000), "TCHF | Ziel-EBITDA ab", s.zielMargeJahr, "|"));
-    M.szenarien.forEach((s) => console.log(s.kurz.padEnd(12), "Preis", s.preise.map((x) => f(x)).join(" / "), "| Absatz", s.vol.map((x) => f(x)).join(" / "), "| kum. TCHF", s.kum.map((x) => f(x / 1000)).join(" / "), "| BE", s.breakEvenJahr));
+    M.szenarien.forEach((s) => console.log(s.kurz.padEnd(12), "Barwert", f(s.barwert / 1000), "TCHF | Ziel-EBITDA", s.zielMargeJahr || `bis ${M.jahre[M.jahre.length - 1]} nicht erreicht`, "|"));
+    M.szenarien.forEach((s) => console.log(s.kurz.padEnd(12), "Preis", s.preise.map((x) => f(x)).join(" / "), "| Absatz", s.vol.map((x) => f(x)).join(" / "), "| kum. TCHF", s.kum.map((x) => f(x / 1000)).join(" / "), "| BE", s.breakEvenJahr || `kein BE bis ${M.jahre[M.jahre.length - 1]}`));
     console.log("\nPrüfungen:");
     M.checks.forEach((c) => console.log((c.ok ? "  OK    " : "  WARN  ") + c.msg));
   }

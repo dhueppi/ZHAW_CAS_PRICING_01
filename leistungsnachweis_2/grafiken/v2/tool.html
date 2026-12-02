@@ -379,7 +379,7 @@ function render() {
   const B = AlbaModell.berechne(BASE);
   LAST = M;
   const J = M.jahre, PL = M.plan;
-  const be = (s) => s.breakEvenJahr || "nach " + J[J.length - 1];
+  const be = (s) => s.breakEvenJahr || "kein BE bis " + J[J.length - 1];
   const row = (n, a, fm, hl) => `<tr${hl ? ' class="hl"' : ""}><td>${n}</td>${a.map((x) => `<td>${fm(x)}</td>`).join("")}</tr>`;
 
   // KPIs

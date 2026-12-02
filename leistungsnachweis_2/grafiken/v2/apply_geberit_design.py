@@ -135,22 +135,17 @@ def restyle_chart_labels(filename, content):
 
     white_label_series = {
         "ppt/charts/chart1.xml": (1,),
-        "ppt/charts/chart2.xml": (1, 3),
-        "ppt/charts/chart3.xml": (),
-    }[filename]
+        "ppt/charts/chart2.xml": (1,),
+    }.get(filename, ())
 
     for index in white_label_series:
         labels = series[index].find(f"{{{CHART_NS['c']}}}dLbls")
+        if labels is None:
+            raise ValueError(f"Data labels missing in series {index} of {filename}")
         for color in labels.xpath(
             ".//a:solidFill/a:srgbClr", namespaces=CHART_NS
         ):
             color.set("val", "FFFFFF")
-
-    if filename == "ppt/charts/chart3.xml":
-        for color in series[0].xpath(
-            "./c:spPr/a:solidFill/a:srgbClr", namespaces=CHART_NS
-        ):
-            color.set("val", "5B6B7A")
 
     return etree.tostring(root, encoding="UTF-8", xml_declaration=True)
 
@@ -163,7 +158,7 @@ def improve_text_contrast(deck):
     white = "FFFFFF"
     slides = list(deck.slides)
 
-    for shape in slides[0].shapes:
+    for shape in slides[1].shapes:
         if not getattr(shape, "has_text_frame", False):
             continue
         for paragraph in shape.text_frame.paragraphs:
@@ -174,7 +169,7 @@ def improve_text_contrast(deck):
                 ):
                     set_run_color(run, white)
 
-    for shape in slides[3].shapes:
+    for shape in slides[4].shapes:
         if not getattr(shape, "has_text_frame", False):
             continue
         for paragraph in shape.text_frame.paragraphs:
@@ -182,7 +177,7 @@ def improve_text_contrast(deck):
                 if run.text.strip().startswith("Value Message"):
                     set_run_color(run, PALE_BLUE)
 
-    for shape in slides[4].shapes:
+    for shape in slides[5].shapes:
         if (
             getattr(shape, "has_text_frame", False)
             and shape.text.startswith("PHASE 1 · BASIS-PRICING")
@@ -193,16 +188,6 @@ def improve_text_contrast(deck):
                 for run in paragraph.runs:
                     set_run_color(run, white)
 
-    for shape in slides[9].shapes:
-        if not getattr(shape, "has_text_frame", False):
-            continue
-        if shape.text.strip().startswith(("Q1", "Q2", "Q3", "Q4")):
-            for paragraph in shape.text_frame.paragraphs:
-                for run in paragraph.runs:
-                    if run.text.strip().startswith(("Q1", "Q2", "Q3", "Q4")):
-                        set_run_color(run, white)
-
-
 def add_branding(source=DEFAULT_SOURCE, output=DEFAULT_OUTPUT):
     source = Path(source)
     output = Path(output)
@@ -210,7 +195,7 @@ def add_branding(source=DEFAULT_SOURCE, output=DEFAULT_OUTPUT):
         raise FileNotFoundError(f"Source presentation not found: {source}")
     white_logo, blue_logo = extract_logos()
     deck = Presentation(source)
-    dark_slides = {0, 9}
+    dark_slides = {0, 1, 10}
 
     for index, slide in enumerate(deck.slides):
         logo = white_logo if index in dark_slides else blue_logo
