@@ -4,8 +4,8 @@ Alle Zahlen im Deck `LN2_AquaClean_Alba_Hotel_Preiskonzept_2026_v2.pptx` kommen 
 
 | Datei | Aufgabe |
 |---|---|
-| `params.json` | **Einzige Stelle für Eingabewerte** (Kosten, Preise, Volumen, Annahmen). Jeder Wert hat `wert`, `label` und `typ` (Fakt / Teaminput / Annahme). |
-| `model.js` | Rechnet alles Abgeleitete: Vollkosten, Cost-Plus-Preis, Fleet-Preis (knapp unter dem günstigsten Peer), Mindestpreise, Hotelnutzen, Value Message, Business Case, DE/AT-Preise, Pay-per-Flush. Enthält Konsistenzprüfungen. |
+| `params.json` | **Einzige Stelle für Eingabewerte** (Kosten, Preise, Volumen, Annahmen). Jeder Wert hat `wert`, `label` und `typ` (Fakt / Interne Angabe / Annahme). |
+| `model.js` | Rechnet alles Abgeleitete: Vollkosten, Cost-Plus-Preis, Feature-Preise (Wertabschöpfung, Fleet-Paket unter dem günstigsten Peer), Mindestpreise, Hotelnutzen, Value Message, Business Case, DE/AT-Preise, Sensitivität. Enthält Konsistenzprüfungen. |
 | `tool.html` | **Parameter-Tool im Browser**: alle Parameter mit Schiebereglern, alle Grafiken des Decks live, Konsistenzprüfungen, Änderungsliste, Export als SVG/PNG. Rechnet mit demselben `model.js`. |
 | `gui_server.js` | Kleiner lokaler Server für das Tool (ohne Zusatzpakete). Ermöglicht «Speichern» (mit Backup `params.backup.json`) und «Speichern + Deck bauen». |
 | `build_v2.js` | Baut das Deck (10 Hauptfolien + 5 Anhänge). Alle Diagramme sind native PowerPoint-Diagramme. Das Annahmenregister (Anhang A3) wird direkt aus `params.json` erzeugt. |
@@ -23,6 +23,8 @@ Optional mit eigenem Ausgabepfad: `node build_v2.js /pfad/zum/deck.pptx`
 
 ## Parameter-Tool (GUI)
 
+Das Tool zeigt die Parameter in Ebenen: **1 · Unsere Entscheide**, **2 · Kritische Annahmen** (nach Barwert-Wirkung sortiert), eingeklappte **Details** und separat die **Fakten** (`typ: Fakt`, mit Quelle, nicht anpassbar). Anhang A4 «Was muss stimmen?» zeigt die Sensitivität (±20 %) der kritischen Annahmen.
+
 ```bash
 cd grafiken/v2
 node gui_server.js        # oder: npm run gui
@@ -30,8 +32,8 @@ node gui_server.js        # oder: npm run gui
 
 Dann **http://localhost:8080** im Browser öffnen.
 
-- Ganz oben: **★ Favoriten** – die wichtigsten Stellschrauben (Start: Einführungspreis, Referenzeffekt q, Preisreaktion ε, Konkurrenz p_W, Herstellkosten). Mit ☆/★ neben jedem Parameter hinzufügen oder entfernen; «Speichern» schreibt die Auswahl als `_favoriten` in `params.json`.
-- Darunter: alle übrigen Parameter nach Gruppen, mit Suche. Geänderte Werte sind gelb markiert; die Badges zeigen Fakt / Teaminput / Annahme.
+- Optional: **★ Favoriten** – mit ☆/★ neben jedem Parameter eigene Abkürzungen setzen; «Speichern» schreibt die Auswahl als `_favoriten` in `params.json`.
+- Darunter: alle übrigen Parameter nach Gruppen, mit Suche. Geänderte Werte sind gelb markiert; die Badges zeigen Fakt / Interne Angabe / Annahme.
 - Rechts: Kennzahlen mit Veränderung zum gespeicherten Stand, Konsistenzprüfungen, alle Grafiken der Folien 2, 4–9 und Anhang A4.
 - **Speichern** schreibt `params.json` (das alte File landet in `params.backup.json`). **Speichern + Deck bauen** erzeugt danach sofort das PowerPoint neu.
 - Ohne Server (tool.html per Doppelklick): params.json über «params.json laden» wählen; Änderungen dann mit «params.json herunterladen» sichern und die Datei in `grafiken/v2` ersetzen.
@@ -42,7 +44,7 @@ Dann **http://localhost:8080** im Browser öffnen.
 
 In `params.json` `"herstellkosten": { "wert": 250 … }` auf 300 setzen. Danach ändern sich automatisch:
 Vollkosten (650), Cost-Plus-Preis (CHF 1'080), Fleet-Aufpreis, Deckungsbeiträge, alle Szenarien, Break-even und das Annahmenregister.
-Preispfad Penetration: Einführungsangebot = Listenpreis × (1 − `einfuehrung_rabatt`) während `einfuehrung_jahre` (Kalender), danach Cost-Plus = Projektpreis ab 5 Geräten (`costplus_zuschlag`); Fleet ab Gate G2, Care ab Gate G3. Feature-Preise = `wertabschoepfung_features` × Hotelnutzen (Schwellenpreise), Fleet-Paket höchstens knapp unter dem günstigsten Peer; Care-Paket = Summe × (1 − `buendelrabatt_care`).
+Preispfad Penetration: Einführungsangebot = Listenpreis × (1 − `einfuehrung_rabatt`) während `einfuehrung_jahre` (Kalender), danach Cost-Plus = Projektpreis ab 5 Geräten (`costplus_zuschlag`); Fleet-Paket ab `fleet_start_jahr` (2031), Predict-Paket ab `predict_start_jahr` (2033), jeweils sofern das Gate erreicht ist; Care entfällt. Feature-Preise = `wertabschoepfung_features` × Hotelnutzen (Schwellenpreise), Fleet-Paket höchstens knapp unter dem günstigsten Peer.
 
 ## Absatzmodell: Bass-Diffusion («Create the Category», Folie 9)
 
@@ -73,19 +75,19 @@ Wer schneller Referenzen aufbaut, besetzt das Potenzial, bevor die Konkurrenz es
 | `wettbewerb_spillover` | θ: Anteil von Albas Kategorieaufbau, der der Konkurrenz zugutekommt |
 | `risiko_faktor_imitation` | Risiko-Szenario: Referenzeffekt q × Faktor |
 
-**Penetration = Preisstufen über Gates:** Die Penetration erhöht den Preis, sobald der Anteil des Vorjahres das nächste Gate erreicht (`gate_anteile`: G1 → CHF 890, G2 → Cost-Plus). Fleet startet bei G3, Predict/Care bei G4 (frühestens `fleet_ab_jahr` / `wert_ab_jahr`). Höchstens ein Schritt pro Jahr.
+**Penetration = drei Preisschritte:** Ende des Einführungsangebots nach `einfuehrung_jahre` (Kalender) → Cost-Plus; Fleet 2031, Predict 2033, jeweils mit Gate als Mindestbedingung (`gate_anteile`: Review Einführung, G2 Fleet, G3 Predict). Fleet startet bei G3, Predict/Care bei G4 (frühestens `fleet_ab_jahr` / `wert_ab_jahr`). Höchstens ein Schritt pro Jahr.
 
 **Drei Preisszenarien** (Grafiken «Preis über Zeit» und «Absatz über Zeit»):
 
 | Szenario | Preis Grundgerät | Parameter |
 |---|---|---|
-| Penetration (unsere Strategie) | 700 (Liste −30 %, 2 Jahre) → 900 (Projektpreis) → + Fleet (G2) → + Care (G3) | `einfuehrung_rabatt`, `einfuehrung_jahre`, `costplus_zuschlag`, `wertabschoepfung_features`, `gate_anteile` |
+| Penetration (unsere Strategie) | 700 (Liste −30 %, 2 Jahre) → 900 (Projektpreis) → + Fleet (2031) → + Predict (2033) | `einfuehrung_rabatt`, `einfuehrung_jahre`, `costplus_zuschlag`, `wertabschoepfung_features`, `gate_anteile` |
 | Skimming | hoch einsteigen, dann senken | `szenario_skimming_preise` (ein Preis pro Jahr) |
 | Konstant | heutiger Privatkunden-Listenpreis netto (CHF 1'000), gehalten | `szenario_konstant_preis` (0 = automatisch `alba_listenpreis_privat_netto`) |
 
-Programmkosten und Feature-Regeln sind in allen Szenarien gleich. Programmkosten enthalten nur **zusätzliche** Kosten (Relevanzprinzip): `b2b_pm_anzahl` (1 B2B-PM pro Land) × `b2b_pm_kosten_fte` × `b2b_pm_zeitanteil` (20 %) plus die Positionen `prog_*` (Referenzprogramm, Schulungen, Marktforschung, Fleet/Care). Cost-Plus rechnet dagegen bewusst mit Vollkosten inkl. geteiltem Vertrieb (`gemeinkosten_pro_geraet`).
+Programmkosten sind in allen Szenarien gleich; Feature-Pakete (Fleet, Predict) gibt es nur in der Penetration. Programmkosten enthalten nur **zusätzliche** Kosten (Relevanzprinzip): `b2b_pm_anzahl` (1 B2B-PM pro Land) × `b2b_pm_kosten_fte` × `b2b_pm_zeitanteil` (20 %) plus die Positionen `prog_*` (Referenzprogramm, Schulungen, Marktforschung, Fleet/Predict). Cost-Plus rechnet dagegen bewusst mit Vollkosten inkl. geteiltem Vertrieb (`gemeinkosten_pro_geraet`).
 
-**Kanal, Kannibalisierung, Barwert:** Geberit erhält beim Grundgerät nur `kanal_nettoanteil` (70 %) des Hotelpreises; Features laufen direkt (`kanal_nettoanteil_features` = 100 %). Cost-Plus = Vollkosten × (1 + `costplus_zuschlag`) ÷ Kanalanteil (klassisches Cost-Plus mit Gewinnzuschlag). Pro verkauftem Alba fällt `kannibalisierung_anteil` × `db_geberit_keramik` an entgangenem Geberit-Keramik-DB weg. Szenarien werden über den Barwert (`kalkulationszins_bc`, 8 %) verglichen. Warum die Penetration gewinnt: Ein tiefer Einstieg beschleunigt die Referenzen (q), Alba besetzt mehr vom Markt, bevor die Konkurrenz ihn holt (Endanteil 17.5 % statt 13–15 %), und danach erntet die Penetration über den höheren Preis. Theorie: Bei starkem Imitationseffekt ist ein steigender Preispfad optimal (Dolan & Jeuland 1981).
+**Kanal, Kannibalisierung, Barwert:** Geberit erhält beim Grundgerät nur `kanal_nettoanteil` (70 %) des Hotelpreises; Features laufen direkt (100 %, fix). Cost-Plus = Vollkosten × (1 + `costplus_zuschlag`) ÷ Kanalanteil (klassisches Cost-Plus mit Gewinnzuschlag). Pro verkauftem Alba fällt `kannibalisierung_chf` (20 % × CHF 120) an entgangenem Geberit-Keramik-DB weg. Szenarien werden über den Barwert (`kalkulationszins_bc`, 8 %) verglichen. Warum die Penetration gewinnt: Ein tiefer Einstieg beschleunigt die Referenzen (q), Alba besetzt mehr vom Markt, bevor die Konkurrenz ihn holt (Endanteil 17.5 % statt 13–15 %), und danach erntet die Penetration über den höheren Preis. Theorie: Bei starkem Imitationseffekt ist ein steigender Preispfad optimal (Dolan & Jeuland 1981).
 
 ## DACH-Ausrichtung (Markt und Ländermix)
 

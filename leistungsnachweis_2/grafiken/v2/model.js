@@ -20,13 +20,13 @@ function berechne(P) {
 
   // ---------- Kosten und Cost-Plus ----------
   M.hk = v("herstellkosten");
-  M.weitereVar = v("kosten_logistik") + v("kosten_garantie") + v("kosten_projektsupport");
+  M.weitereVar = v("kosten_weitere_variabel");
   M.varKosten = M.hk + M.weitereVar;
   M.gemeinkostenProGeraet = v("gemeinkosten_pro_geraet");
   M.vollkosten = M.varKosten + M.gemeinkostenProGeraet;
-  M.marge = v("ziel_ebitda_marge");
+  M.marge = v("geberit_ebitda_2025");                     // Benchmark: Konzernmarge
   M.kanal = v("kanal_nettoanteil");
-  M.kanalF = v("kanal_nettoanteil_features");
+  M.kanalF = 1;                                            // Features verkauft Geberit direkt (ohne Kanal)
   M.netto_ = (hotelpreis) => hotelpreis * M.kanal;                 // Geberit-Nettoerlös Grundgerät
   // Cost-Plus = (Vollkosten + Gewinnzuschlag) inkl. Kanal: Hotelpreis, bei dem Geberit nach Kanalmarge Vollkosten plus Zuschlag erhält
   M.zuschlag = v("costplus_zuschlag");
@@ -66,48 +66,54 @@ function berechne(P) {
   M.fleetPaketPeer = schwelle(M.peerMin.netto);        // knapp unter dem günstigsten Peer
   M.fleetPaket = M.fleetPaketPeer;                     // wird nach Hotelnutzen ggf. gekappt (s. unten)
   M.preisFleet = M.fleetPaket - M.preisCostPlus;       // Wettbewerbsresidual
-  M.preisPredict = 0; M.preisCare = 0; M.carePaket = 0;   // werden nach dem Hotelnutzen gesetzt (Wertabschöpfung)
-  M.einzel = { fleet: v("einzelpreis_fleet"), predict: v("einzelpreis_predict"), care: v("einzelpreis_care") };
-  M.vollEinzel = M.preisCostPlus + M.einzel.fleet + M.einzel.predict + M.einzel.care;
-  M.vollFleet = M.fleetPaket + M.preisPredict + M.preisCare;
-  M.vollCare = M.carePaket;
-  M.vorteilFleet = M.vollFleet / M.vollEinzel - 1;
-  M.vorteilCare = M.vollCare / M.vollEinzel - 1;
+  M.preisPredict = 0; M.predictPaket = 0;                 // werden nach dem Hotelnutzen gesetzt (Wertabschöpfung)
 
   // ---------- Mindestpreise (Kosten ÷ (1 − Marge)) ----------
-  const fk = { fleet: v("featurekosten_fleet"), predict: v("featurekosten_predict"), care: v("featurekosten_care"), careBundle: v("featurekosten_care_bundle") };
+  const fk = { fleet: v("featurekosten_fleet"), predict: v("featurekosten_predict") };
   M.featureKosten = fk;
   M.mindest = {
     fleet: fk.fleet / (1 - M.marge),
     predict: fk.predict / (1 - M.marge),
-    care: fk.care / (1 - M.marge),
-    careBundle: fk.careBundle / (1 - M.marge),
   };
-  M.careImPaket = M.carePaket - M.fleetPaket - M.preisPredict; // impliziter Care-Anteil im Care-Paket
 
   // ---------- Hotelnutzen (Barwert) ----------
   const i = v("kalkulationszins"), n = v("nutzen_jahre");
   M.rbf = (1 - Math.pow(1 + i, -n)) / i;
-  const vf = v("vorfaelle_pro_jahr"), kv = v("kosten_pro_vorfall");
+  // Defekt kostet Service/Gästewiedergutmachung + gesperrte Nächte; Q-Ausfallrate gilt nur bei jährlicher Entkalkung
+  const aMit = v("ausfallrate_mit_entkalkung"), aOhne = v("ausfallrate_ohne_entkalkung"), kEnt = v("entkalkung_kosten");
+  M.kostenDefekt = v("kosten_pro_vorfall") + v("naechte_ausfall_vorfall") * v("zimmer_db_nacht");
+  M.nutzenJahr = {
+    // Fleet: Status und Fehlercodes aller Geräte zentral
+    fleetAdmin: v("admin_ersparnis_jahr"),                                                  // keine Kontrollgänge im Zimmer
+    fleetReaktion: v("vermeidbar_fleet") * aMit * M.kostenDefekt,                          // schnelle Reaktion bei Defekt
+    // Predict: vorausschauende Entkalkung und Früherkennung
+    predictEntkalkung: v("entkalkung_vergessen_anteil") * (aOhne - aMit) * M.kostenDefekt, // keine vergessene Entkalkung mehr
+    predictBedarf: v("predict_entkalkung_einsparung") * kEnt,                              // Entkalkung nach Bedarf statt Kalender
+    predictFrueh: v("vermeidbar_predict") * aMit * M.kostenDefekt,                         // Defekt vor Ausfall erkannt
+  };
+  const nj = M.nutzenJahr;
   M.nutzen = {
-    fleet: (vf * kv * v("vermeidbar_fleet") + v("admin_ersparnis_jahr")) * M.rbf,
-    predict: (vf * kv * v("vermeidbar_predict") + vf * v("naechte_ausfall_vorfall") * v("zimmer_db_nacht") * v("vermeidbar_predict")) * M.rbf,
-    care: (vf * kv + v("admin_ersparnis_jahr")) * M.rbf,
+    fleet: (nj.fleetAdmin + nj.fleetReaktion) * M.rbf,
+    predict: (nj.predictEntkalkung + nj.predictBedarf + nj.predictFrueh) * M.rbf,
   };
   // Fleet-Aufpreis höchstens gleich dem Hotelnutzen: Paket = min(knapp unter Peer, Schwelle(Cost-Plus + Nutzen))
   // Feature-Preise = Wertabschöpfung × Hotelnutzen (Schwellenpreise); Fleet-Paket höchstens knapp unter dem günstigsten Peer
   M.wertanteil = v("wertabschoepfung_features");
   M.fleetPaket = Math.min(M.fleetPaketPeer, schwelle(M.preisCostPlus + M.wertanteil * M.nutzen.fleet));
-  M.preisPredict = schwelle(M.wertanteil * M.nutzen.predict);
-  M.preisCare = schwelle(M.wertanteil * M.nutzen.care);
   M.preisFleet = M.fleetPaket - M.preisCostPlus;
-  M.vollFleet = M.fleetPaket + M.preisPredict + M.preisCare;
-  M.carePaket = schwelle(M.vollFleet * (1 - v("buendelrabatt_care")));
-  M.vollCare = M.carePaket;
+  // Predict-Paket = Fleet-Paket + Predict (Wertabschöpfung, Schwellenpreis)
+  M.predictPaket = schwelle(M.fleetPaket + M.wertanteil * M.nutzen.predict);
+  M.preisPredict = M.predictPaket - M.fleetPaket;
+  M.carePaket = M.predictPaket;   // Alias (frühere Bezeichnung der Phase 4)
+  M.vollFleet = M.predictPaket;   // Vollausstattung im Projekt (ab 5 Geräten)
+  const ea = v("einzelkauf_aufschlag");
+  M.einzel = { fleet: schwelle(M.preisFleet * (1 + ea)), predict: schwelle(M.preisPredict * (1 + ea)) };
+  M.vollEinzel = M.liste + M.einzel.fleet + M.einzel.predict;   // Einzelkauf (1–4 Geräte) zum Listenpreis
   M.vorteilFleet = M.vollFleet / M.vollEinzel - 1;
-  M.vorteilCare = M.vollCare / M.vollEinzel - 1;
-  M.careImPaket = M.carePaket - M.fleetPaket - M.preisPredict;
   M.projektRabatt = 1 - M.preisCostPlus / M.liste;
+  // Payback für das Hotel: Preis ÷ jährlicher Nutzen
+  M.paybackFleet = M.preisFleet / (M.nutzenJahr.fleetAdmin + M.nutzenJahr.fleetReaktion);
+  M.paybackPredict = M.preisPredict / (M.nutzenJahr.predictEntkalkung + M.nutzenJahr.predictBedarf + M.nutzenJahr.predictFrueh);
 
   // ---------- Value Message ----------
   M.mehrinvestition = M.p1 + v("kosten_elektroanschluss") - M.anker.hotelWC;   // Referenz: Hotel-Standard-WC Geberit iCon, netto
@@ -163,23 +169,24 @@ function berechne(P) {
   M.dbOptimalKurzfristig = B.eps > 1 ? (M.varKosten / M.kanal * B.eps) / (B.eps - 1) : Infinity; // Amoroso-Robinson ohne Diffusion, als Hotelpreis
   const featDB = {
     fleet: v("takerate_fleet") * (M.preisFleet * M.preisfaktorDACH * M.kanalF - fk.fleet),
-    wert: v("takerate_predict") * (M.preisPredict * M.preisfaktorDACH * M.kanalF - fk.predict) + v("takerate_care") * (M.preisCare * M.preisfaktorDACH * M.kanalF - fk.care),
+    wert: v("takerate_predict") * (M.preisPredict * M.preisfaktorDACH * M.kanalF - fk.predict),
   };
-  M.kannibalisierungJeGeraet = v("kannibalisierung_anteil") * v("db_geberit_keramik");
+  M.kannibalisierungJeGeraet = v("kannibalisierung_chf");
   const featErl = {
     fleet: v("takerate_fleet") * M.preisFleet * M.preisfaktorDACH,
-    wert: (v("takerate_predict") * M.preisPredict + v("takerate_care") * M.preisCare) * M.preisfaktorDACH,
+    wert: v("takerate_predict") * M.preisPredict * M.preisfaktorDACH,
   };
   // preisRegel(t, sVorjahr, stufe) → { preis, stufe }
-  function diffusion(preisRegel, qFaktor) {
+  // mitFeatures: Feature-Pakete (Fleet/Predict) gibt es nur in der Penetrationsstrategie
+  function diffusion(preisRegel, qFaktor, mitFeatures) {
     const q = B.q * (qFaktor || 1);
     let s = 0, w = 0, stufe = 0, fleet = false, wert = false;
-    const r = { preise: [], vol: [], anteil: [], wettbewerb: [], stufe: [], fleet: [], wert: [], zb: [], db: [], erloes: [], paket: [], absatzFleet: [], absatzPredict: [], absatzCare: [] };
+    const r = { preise: [], vol: [], anteil: [], wettbewerb: [], stufe: [], fleet: [], wert: [], zb: [], db: [], erloes: [], paket: [], absatzFleet: [], absatzPredict: [] };
     jahre.forEach((jahr, t) => {
       const x = preisRegel(t, s, stufe); stufe = x.stufe;
-      // Features erst, wenn technisch verfügbar UND die Kategorie reif ist (Gate G3/G4) – höchstens ein Schritt pro Jahr
-      if (!fleet && jahr >= v("fleet_ab_jahr") && s >= ga[1]) fleet = true;
-      else if (fleet && !wert && jahr >= v("wert_ab_jahr") && s >= ga[2]) wert = true;
+      // Features nur bei Penetration: Launch nach Plan (Fleet / Predict), sofern das Gate (Mindestanteil Vorjahr) erreicht ist
+      if (mitFeatures && !fleet && jahr >= v("fleet_start_jahr") && s >= ga[1]) fleet = true;
+      else if (mitFeatures && fleet && !wert && jahr >= v("predict_start_jahr") && s >= ga[2]) wert = true;
       const frei = Math.max(0, B.smax - s - w);
       // (C) Zahlungsbereitschaft für Alba wächst mit Albas eigenen Referenzen; Konkurrenz-Installationen zählen nur zu θ
       const zb = B.ref * (1 + B.delta * (s + B.theta * w) / B.smax);
@@ -198,12 +205,11 @@ function berechne(P) {
       r.db.push(x.preis * M.preisfaktorDACH * M.kanal - M.varKosten + (fleet ? featDB.fleet : 0) + (wert ? featDB.wert : 0) - M.kannibalisierungJeGeraet);
       // Ø Netto-Erlös pro Gerät inkl. Features (Grundgerät + Take-Rate × Featurepreis) = Basis der DB-Rechnung
       r.erloes.push(x.preis * M.preisfaktorDACH + (fleet ? featErl.fleet : 0) + (wert ? featErl.wert : 0));
-      // Listenpreis des höchsten verfügbaren Pakets (Grundgerät → Fleet-Paket → Care-Paket)
-      r.paket.push(wert ? M.carePaket : fleet ? M.fleetPaket : x.preis);
+      // Listenpreis des höchsten verfügbaren Pakets (Grundgerät → Fleet-Paket → Predict-Paket)
+      r.paket.push(wert ? M.predictPaket : fleet ? M.fleetPaket : x.preis);
       // verkaufte Features (Stück) = Geräte × Take-Rate, sobald das Feature verfügbar ist
       r.absatzFleet.push(fleet ? s * M.zielsegment * v("takerate_fleet") : 0);
       r.absatzPredict.push(wert ? s * M.zielsegment * v("takerate_predict") : 0);
-      r.absatzCare.push(wert ? s * M.zielsegment * v("takerate_care") : 0);
     });
     return r;
   }
@@ -228,8 +234,8 @@ function berechne(P) {
   };
   const fix = (preise) => (t) => ({ preis: preise[t], stufe: 0 });
 
-  M.plan = ergebnis(diffusion(penetrationsRegel));
-  M.halb = ergebnis(diffusion(penetrationsRegel, v("risiko_faktor_imitation")));
+  M.plan = ergebnis(diffusion(penetrationsRegel, 1, true));
+  M.halb = ergebnis(diffusion(penetrationsRegel, v("risiko_faktor_imitation"), true));
   M.preisPfad = M.plan.preise;
   M.volumen = M.plan.vol;
   M.anteil = M.plan.anteil;
@@ -253,11 +259,6 @@ function berechne(P) {
   M.pilotBudget = prog[0];
 
 
-  // ---------- Pay-per-Flush ----------
-  M.ppfKostenJahr = (M.hk + v("ppf_installation")) / v("ppf_abschreibung_jahre") + v("ppf_service_jahr") + v("ppf_connectivity_jahr");
-  M.ppfBreakEven = M.ppfKostenJahr / v("ppf_gebuehr");
-  M.ppfProNacht = M.ppfBreakEven / (365 * v("auslastung"));
-
   // ---------- Konsistenzprüfungen ----------
   M.checks = [];
   const chk = (ok, msg) => M.checks.push({ ok, msg });
@@ -265,44 +266,53 @@ function berechne(P) {
   chk(M.dbGeraetDACH(M.p1) > 0, `Phase 1 im DACH-Mix: DB ${Math.round(M.dbGeraetDACH(M.p1))} pro Gerät (Ø ${Math.round(M.preisfaktorDACH * 100)} % des CH-Preises)`);
   chk(M.dbGeraet(M.p1) > 0, `Phase 1: Geberit-Nettoerlös ${Math.round(M.netto_(M.p1))} über variablen Kosten ${M.varKosten} (DB ${Math.round(M.dbGeraet(M.p1))})`);
   chk(M.preisCostPlus < M.peerMin.netto, `Cost-Plus-Hotelpreis ${M.preisCostPlus} unter günstigstem Peer ${Math.round(M.peerMin.netto)}`);
-  chk(M.p1 < M.chStrasseNetto, `Phase-1-Preis unter Ladenpreis netto ${M.chStrasseNetto.toFixed(0)}`);
   chk(M.einfuehrungJahre >= 1 && M.einfuehrungJahre <= 2, `Einführungsangebot ${M.einfuehrungJahre} Jahre (max. 2, sonst Dauerrabatt)`);
   chk(M.preisCostPlus < v("alba_listenpreis_privat_netto"), `Hotel-Cost-Plus ${M.preisCostPlus} unter Privat-Listenpreis ${v("alba_listenpreis_privat_netto")} (Hotelpreis ab 5 Geräten)`);
   chk(M.preisFleet >= M.mindest.fleet, `Fleet ${M.preisFleet} ≥ Mindestpreis ${M.mindest.fleet.toFixed(0)}`);
   chk(M.preisPredict >= M.mindest.predict, `Predict ${M.preisPredict} ≥ Mindestpreis ${M.mindest.predict.toFixed(0)}`);
-  chk(M.preisCare >= M.mindest.care, `Care ${M.preisCare} ≥ Mindestpreis ${M.mindest.care.toFixed(0)}`);
-  chk(M.careImPaket >= M.mindest.careBundle, `Care-Anteil im Care-Paket ${M.careImPaket} ≥ Mindestpreis bei Bündelung ${M.mindest.careBundle.toFixed(0)}`);
-  chk(M.preisFleet <= M.nutzen.fleet && M.preisPredict <= M.nutzen.predict && M.preisCare <= M.nutzen.care, "Alle Featurepreise unter dem Hotelnutzen");
-  chk(M.vollEinzel > M.vollFleet && M.vollFleet > M.vollCare, `Staffel fallend: ${M.vollEinzel} > ${M.vollFleet} > ${M.vollCare}`);
+  chk(M.preisFleet <= M.nutzen.fleet && M.preisPredict <= M.nutzen.predict, "Featurepreise unter dem Hotelnutzen");
+  chk(M.paybackFleet <= 3.1 && M.paybackPredict <= 3.1, `Payback Hotel rund 3 Jahre (Fleet ${M.paybackFleet.toFixed(1)}, Predict ${M.paybackPredict.toFixed(1)})`);
+  chk(M.vollEinzel > M.vollFleet, `Einzelkauf teurer als Projekt-Vollausstattung: ${M.vollEinzel} > ${M.vollFleet}`);
   chk(B.eps > 1, `Preisreaktion elastisch (ε = ${B.eps} > 1) – Voraussetzung für Penetration Pricing`);
   chk(M.phasen.g1 >= 0, `Cost-Plus ab ${M.phasen.g1 >= 0 ? jahre[M.phasen.g1] : "–"} (Ende Einführungsangebot)`);
-  chk(M.phasen.g3 >= 0 && M.phasen.g4 >= 0, `Features starten im Horizont (Fleet ${M.phasen.g3 >= 0 ? jahre[M.phasen.g3] : "–"}, Care ${M.phasen.g4 >= 0 ? jahre[M.phasen.g4] : "–"})`);
+  chk(M.phasen.g3 >= 0 && M.phasen.g4 >= 0, `Features starten im Horizont (Fleet ${M.phasen.g3 >= 0 ? jahre[M.phasen.g3] : "–"}, Predict ${M.phasen.g4 >= 0 ? jahre[M.phasen.g4] : "–"})`);
   chk(M.preisCostPlus < M.dbOptimalKurzfristig, `Endpreis ${M.preisCostPlus} unter dem kurzfristig DB-optimalen Preis ${Math.round(M.dbOptimalKurzfristig)} (bewusster Verzicht zugunsten der Diffusion)`);
   M.szenarien.slice(1).forEach((s) => chk(M.plan.barwert > s.barwert, `Penetration schlägt ${s.kurz} im Barwert (${Math.round(M.plan.barwert / 1000)} vs. ${Math.round(s.barwert / 1000)} TCHF)`));
   chk(M.plan.barwert > 0, `Barwert der Penetration positiv (${Math.round(M.plan.barwert / 1000)} TCHF bei ${v("kalkulationszins_bc") * 100} %)`);
-  chk(M.einzel.fleet > M.preisFleet && M.einzel.predict > M.preisPredict && M.einzel.care > M.preisCare, "Einzelpreise über Bundle-Preisen");
+  chk(M.einzel.fleet > M.preisFleet && M.einzel.predict > M.preisPredict, "Einzelpreise über Projektpreisen");
 
   return M;
+}
+
+// Sensitivität: Barwert der Penetration bei ±delta je Parameter («Was muss stimmen?»)
+const SENS_KEYS = ["bass_referenzpreis", "kanal_nettoanteil", "herstellkosten", "bass_smax", "renovationszyklus", "bass_q", "anteil_zielsegment", "entkalkung_vergessen_anteil"];
+function sensitivitaet(P, delta) {
+  const d = delta || 0.2, basis = berechne(P).plan.barwert;
+  return SENS_KEYS.filter((k) => k in P).map((k) => {
+    const r = [1 - d, 1 + d].map((fk) => { const Q = JSON.parse(JSON.stringify(P)); Q[k].wert = Q[k].wert * fk; try { return berechne(Q).plan.barwert; } catch (e) { return NaN; } });
+    return { key: k, label: P[k].label, wert: P[k].wert, minus: r[0], plus: r[1], spanne: Math.max(Math.abs(r[0] - basis), Math.abs(r[1] - basis)) };
+  }).sort((a, b) => b.spanne - a.spanne).concat([]).map((x) => Object.assign(x, { basis }));
 }
 
 if (typeof module !== "undefined" && module.exports) {
   const M = berechne(require("./params.json"));
   M.berechne = berechne;
+  M.sensitivitaet = sensitivitaet;
   module.exports = M;
   if (require.main === module) {
     const f = (x) => Math.round(x).toLocaleString("de-CH");
-    console.log("Vollkosten", f(M.vollkosten), "| Cost-Plus", f(M.preisCostPlus), "| Fleet-Paket", M.fleetPaket, "(Fleet", M.preisFleet + ")", "| Care-Paket", M.carePaket);
-    console.log("Mindestpreise F/P/C", f(M.mindest.fleet), f(M.mindest.predict), f(M.mindest.care), "| Hotelnutzen F/P/C", f(M.nutzen.fleet), f(M.nutzen.predict), f(M.nutzen.care));
+    console.log("Vollkosten", f(M.vollkosten), "| Cost-Plus", f(M.preisCostPlus), "| Fleet-Paket", M.fleetPaket, "(Fleet", M.preisFleet + ")", "| Predict-Paket", M.predictPaket);
+    console.log("Mindestpreise F/P", f(M.mindest.fleet), f(M.mindest.predict), "| Hotelnutzen F/P", f(M.nutzen.fleet), f(M.nutzen.predict));
     console.log("Value Message:", M.rappenProNacht.toFixed(1), "Rp. pro Nacht | Zielsegment", f(M.zielsegment), "Bäder/Jahr = Renovation", f(M.renovationen), "+ Neubau", f(M.neubau), "| DE", M.preisDE, "AT", M.preisAT);
     console.log("Anteil Plan:", M.anteil.map((x) => (x * 100).toFixed(1) + "%").join(" / "));
     M.szenarien.forEach((z) => console.log("  Endanteil", z.kurz.padEnd(12), "Alba", (z.anteil[M.jahre.length - 1] * 100).toFixed(1) + "%", "Konkurrenz", (z.wettbewerb[M.jahre.length - 1] * 100).toFixed(1) + "%"));
-    console.log("Bass: p", M.bass.p, "q", M.bass.q, "s_max", M.bass.smax, "ε", M.bass.eps, "δ", M.bass.delta, "| Cost-Plus / G2 Fleet / G3 Care:", ["g1", "g3", "g4"].map((g) => (M.phasen[g] >= 0 ? M.jahre[M.phasen[g]] : "–")).join(" / "), "| kurzfr. DB-opt.", Math.round(M.dbOptimalKurzfristig));
+    console.log("Bass: p", M.bass.p, "q", M.bass.q, "s_max", M.bass.smax, "ε", M.bass.eps, "δ", M.bass.delta, "| Cost-Plus / Fleet / Predict:", ["g1", "g3", "g4"].map((g) => (M.phasen[g] >= 0 ? M.jahre[M.phasen[g]] : "–")).join(" / "), "| kurzfr. DB-opt.", Math.round(M.dbOptimalKurzfristig));
     M.szenarien.forEach((s) => console.log(s.kurz.padEnd(12), "Barwert", f(s.barwert / 1000), "TCHF | Ziel-EBITDA ab", s.zielMargeJahr, "|"));
     M.szenarien.forEach((s) => console.log(s.kurz.padEnd(12), "Preis", s.preise.map((x) => f(x)).join(" / "), "| Absatz", s.vol.map((x) => f(x)).join(" / "), "| kum. TCHF", s.kum.map((x) => f(x / 1000)).join(" / "), "| BE", s.breakEvenJahr));
     console.log("\nPrüfungen:");
     M.checks.forEach((c) => console.log((c.ok ? "  OK    " : "  WARN  ") + c.msg));
   }
 } else {
-  root.AlbaModell = { berechne };
+  root.AlbaModell = { berechne, sensitivitaet };
 }
 })(this);

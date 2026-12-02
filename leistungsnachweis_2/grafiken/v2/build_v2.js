@@ -19,7 +19,7 @@ const yr = (i) => (i <= L ? String(J[i]) : "nach " + J[L]);
 const span = (a, b) => (a > L ? "nach " + J[L] : b <= a ? String(J[a]) : `${J[a]}–${String(J[Math.min(b, L)]).slice(2)}`);
 const cp = M.preisCostPlus, p1 = M.p1, pG1 = M.pG1;
 const pilotRund = Math.round(M.pilotGeraete / 10) * 10;
-const pfad = `CHF ${f(p1)} → ${f(cp)} → ${f(M.fleetPaket)} → ${f(M.carePaket)}`;
+const pfad = `CHF ${f(p1)} → ${f(cp)} → ${f(M.fleetPaket)} → ${f(M.predictPaket)}`;
 const beJ = (s) => (s.breakEvenJahr ? String(s.breakEvenJahr) : "nach " + J[J.length - 1]);
 const ga = v("gate_anteile");
 const pptxgen = require("pptxgenjs");
@@ -42,7 +42,7 @@ const THEME = {
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.333 x 7.5
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
-pres.author = "Dominic Hüpp, Marilena Marraffino";
+pres.author = "Dominic Hüppi";
 pres.title = "Preiskonzept AquaClean Alba Hotel B2B v2";
 const C = { text1: HEX.text, text2: HEX.navy, background1: HEX.white, background2: HEX.tint, accent1: HEX.teal, accent2: HEX.gold, accent3: HEX.lteal, accent4: HEX.gray, accent5: HEX.red, accent6: HEX.mute };
 
@@ -153,32 +153,32 @@ pres.addSection({ title: "Einstieg" });
     { text: "Empfehlung an die Geschäftsleitung: ", options: { bold: true, color: C.accent2 } },
     { text: `Penetrationsstrategie in vier Preisphasen freigeben – Start ${J[0]} mit ${chf(p1)} netto pro Gerät, zwei Jahre Einführungsangebot, danach Cost-Plus; Feature-Stufen erst nach erreichtem Durchdringungs-Gate, Pilotbudget ${chf(M.pilotBudget)}, Break-even ${beJ(M.plan)}.`, options: { color: C.background1 } },
   ], { x: 1.1, y: 3.8, w: 11.1, h: 1.1, fontSize: 18 });
-  const steps = [["PHASE 1", "Basis-Pricing", chf(p1)], ["PHASE 2", "Cost-Plus", chf(cp)], ["PHASE 3", "Mitbewerber", chf(M.fleetPaket)], ["PHASE 4", "Wertorientiert", chf(M.carePaket)]];
+  const steps = [["PHASE 1", "Basis-Pricing", chf(p1)], ["PHASE 2", "Cost-Plus", chf(cp)], ["PHASE 3", "Mitbewerber", chf(M.fleetPaket)], ["PHASE 4", "Wertorientiert", chf(M.predictPaket)]];
   steps.forEach((st, i) => {
     const x = 0.8 + i * 2.95;
     txt(s, [{ text: st[0] + " · " + st[1], options: { fontSize: 11, bold: true, color: C.accent3, breakLine: true } }, { text: st[2], options: { fontSize: 20, bold: true, color: C.background1 } }], { x, y: 5.4, w: 2.8, h: 0.8 });
     if (i < 3) txt(s, "→", { x: x + 2.45, y: 5.62, w: 0.4, h: 0.4, fontSize: 20, color: C.accent2, bold: true });
   });
-  txt(s, "Dominic Hüpp · Marilena Marraffino  |  Abgabe 04.12.2026 · Pitch 10 Min + Q&A 10 Min  |  Preise netto pro Gerät, exkl. MwSt. und Montage", { x: 0.8, y: 6.75, w: 11.7, h: 0.35, fontSize: 11, color: HEX.mute });
+  txt(s, "Dominic Hüppi  |  Einzelarbeit · Abgabe 04.12.2026 · Pitch 10 Min + Q&A 10 Min  |  Preise netto pro Gerät, exkl. MwSt. und Montage", { x: 0.8, y: 6.75, w: 11.7, h: 0.35, fontSize: 11, color: HEX.mute });
 }
 
 // 2 BIG PICTURE
 pres.addSection({ title: "Big Picture" });
 {
   const s = content("Big Picture", "BIG PICTURE · PENETRATIONSSTRATEGIE (LEITFRAGE 9: PREISVERÄNDERUNGEN)", "Tief einsteigen, dann den Preis in drei Schritten anheben – zweimal nur mit neuer Leistung",
-    `Durchdringung = Alba-Anteil an jährlich renovierten oder neu gebauten Bädern im Zielsegment DACH (rund ${k3(M.zielsegment)} pro Jahr = ${k3(M.renovationen)} Renovation + ${k3(M.neubau)} Neubau). Verlauf aus dem Bass-Diffusionsmodell (Folie 9), Obergrenze ${pct(M.bass.smax, 0)} = Hotelstars-Kriterium 147. Schritt 1 = Kalender (Ende Einführungsangebot), G2/G3 = Gate im Modell erreicht; Preise netto. Gates: A1.`);
+    `Durchdringung = Alba-Anteil an jährlich renovierten oder neu gebauten Bädern im Zielsegment DACH (rund ${k3(M.zielsegment)} pro Jahr = ${k3(M.renovationen)} Renovation + ${k3(M.neubau)} Neubau). Verlauf aus dem Bass-Diffusionsmodell (Folie 9), Obergrenze ${pct(M.bass.smax, 0)} = Hotelstars-Kriterium 147. Schritte im 2-Jahres-Rhythmus (2029, ${yr(iFleet)}, ${yr(iWert)}); Gates G2/G3 als Mindestbedingung; Preise netto. A1.`);
   txt(s, [
     { text: "So lesen: ", options: { bold: true } },
-    { text: `Jede Stufe folgt einem anderen Preismodell aus dem Unterricht. Schritt 1 ist das Ende des Einführungsangebots «Geberit AquaClean Jahre» (${span(0, iG1 - 1)}) – Rückkehr zum regulären Hotelpreis, keine Preiserhöhung. Schritte 2 und 3 kommen nur mit neuer Leistung und erst nach erreichtem Gate. Gesenkt wird nie.` },
+    { text: `Jede Stufe folgt einem anderen Preismodell aus dem Unterricht. Schritt 1 ist das Ende des Einführungsangebots «Geberit AquaClean Jahre» (${span(0, iG1 - 1)}) – Rückkehr zum regulären Hotelpreis, keine Preiserhöhung. Schritte 2 und 3 kommen nur mit neuer Leistung (Fleet, Predict) – im Zwei-Jahres-Rhythmus. Gesenkt wird nie.` },
   ], { x: 0.6, y: 1.55, w: 6.0, h: 1.5, fontSize: 13 });
   const V = M.volumen, A = M.anteil;
   const rng = (a, b) => { if (a > L) return "–"; const x = f(V[a]), y = f(V[Math.min(b, L)]); return b <= a || x === y ? x : `${x}–${y}`; };
   const rngA = (a, b) => { if (a > L) return "–"; const x = pct(A[a]), y = pct(A[Math.min(b, L)]); return b <= a || x === y ? x : `${x.replace(" %", "")}–${y}`; };
   const ph = [
     { h: 1.35, fill: C.accent2, fc: C.text2, p: `PHASE 1 · ${span(0, iG1 - 1)}`, price: chf(p1), model: "Basis-Pricing", anchor: `Liste −${pct(M.einfuehrungRabatt, 0)} · Anker: Standard-WC`, kpi: `${rng(0, iG1 - 1)} Geräte/Jahr · ${rngA(0, iG1 - 1)}`, gate: `Ende Einführungsangebot ${J[iG1 - 1]} → ${chf(cp)} (${yr(iG1)})` },
-    { h: 2.0, fill: C.accent3, fc: C.text2, p: `PHASE 2 · ${span(iG1, iFleet - 1)}`, price: chf(cp), model: "Cost-Plus", anchor: `Projektpreis ab 5 Geräten (Liste −${pct(M.projektRabatt, 0)})`, kpi: `${rng(iG1, iFleet - 1)} Geräte/Jahr · ${rngA(iG1, iFleet - 1)}`, gate: `G2 → Fleet: ≥${pct(ga[1])} Anteil (${yr(iFleet)}), Feldtest bestanden` },
-    { h: 2.65, fill: C.accent1, fc: C.background1, p: `PHASE 3 · ${span(iFleet, iWert - 1)}`, price: chf(M.fleetPaket), model: "Mitbewerber-Pricing", anchor: "Fleet-Paket · Anker: günstigster Peer", kpi: `${rng(iFleet, iWert - 1)} Geräte/Jahr · ${rngA(iFleet, iWert - 1)}`, gate: `G3 → Care: ≥${pct(ga[2])} Anteil (${yr(iWert)}), Nutzen gemessen` },
-    { h: 3.3, fill: C.text2, fc: C.background1, p: `PHASE 4 · AB ${yr(iWert)}`, price: chf(M.carePaket), model: "Wertorientiert", anchor: "Care-Paket · Anker: Hotelnutzen", kpi: `${rng(iWert, L)} Geräte/Jahr · ${rngA(iWert, L)}`, gate: `Endanteil Alba ${pct(A[L])}, Konkurrenz ${pct(M.plan.wettbewerb[L])}; Upselling Sela/Mera` },
+    { h: 2.0, fill: C.accent3, fc: C.text2, p: `PHASE 2 · ${span(iG1, iFleet - 1)}`, price: chf(cp), model: "Cost-Plus", anchor: `Projektpreis ab 5 Geräten (Liste −${pct(M.projektRabatt, 0)})`, kpi: `${rng(iG1, iFleet - 1)} Geräte/Jahr · ${rngA(iG1, iFleet - 1)}`, gate: `G2 → Fleet ${yr(iFleet)}: Funktion fast fertig, ≥${pct(ga[1])} Anteil` },
+    { h: 2.65, fill: C.accent1, fc: C.background1, p: `PHASE 3 · ${span(iFleet, iWert - 1)}`, price: chf(M.fleetPaket), model: "Mitbewerber-Pricing", anchor: "Fleet-Paket · Anker: günstigster Peer", kpi: `${rng(iFleet, iWert - 1)} Geräte/Jahr · ${rngA(iFleet, iWert - 1)}`, gate: `G3 → Predict ${yr(iWert)}: ≥${pct(ga[2])} Anteil, Nutzen gemessen` },
+    { h: 3.3, fill: C.text2, fc: C.background1, p: `PHASE 4 · AB ${yr(iWert)}`, price: chf(M.predictPaket), model: "Wertorientiert", anchor: "Predict-Paket · Anker: Hotelnutzen", kpi: `${rng(iWert, L)} Geräte/Jahr · ${rngA(iWert, L)}`, gate: `Endanteil Alba ${pct(A[L])}, Konkurrenz ${pct(M.plan.wettbewerb[L])}; Upselling Sela/Mera` },
   ];
   const base = 5.25;
   ph.forEach((p, i) => {
@@ -214,7 +214,7 @@ pres.addSection({ title: "Angebot & Wert" });
   const cols = [
     ["Das Angebot", [
       "Komplettanlage mit Warmwasser-Dusche, Entkalkung und App; Anschlüsse für Gäste verdeckt",
-      `Seit 2024 Geberits günstigstes Dusch-WC (CH-Ladenpreis ${chf(v("alba_ladenpreis"))})`,
+      `Seit 2024 Geberits günstigstes Dusch-WC (Listenpreis ${chf(M.liste)} netto)`,
       "Passt auf Geberit-Unterputztechnik ab 2013 – Renovation ohne Wandeingriff",
     ]],
     ["Zielkunde und Vertrieb", [
@@ -249,7 +249,7 @@ pres.addSection({ title: "Angebot & Wert" });
   txt(s, "Leistung →", { x: X0 + WW - 1.2, y: Y0 + 0.05, w: 1.2, h: 0.25, fontSize: 10, color: C.accent4, align: "right", margin: 0 });
   txt(s, "Preis ↑", { x: X0 - 0.05, y: Y0 - HH - 0.3, w: 1.0, h: 0.25, fontSize: 10, color: C.accent4, margin: 0 });
   const pts = [
-    [0.1, 0.08, "Hotel-WC (iCon)", HEX.mute, 0.24], [0.42, 0.2, "Alba Phase 1", HEX.gold, 0.32], [0.72, 0.4, "Alba Care-Paket", HEX.teal, 0.32],
+    [0.1, 0.08, "Hotel-WC (iCon)", HEX.mute, 0.24], [0.42, 0.2, "Alba Phase 1", HEX.gold, 0.32], [0.72, 0.4, "Alba Predict-Paket", HEX.teal, 0.32],
     [0.55, 0.55, "VitrA / Duravit", HEX.gray, 0.24], [0.7, 0.76, "Grohe / Laufen", HEX.gray, 0.24], [0.95, 0.96, "Mera", HEX.navy, 0.24],
   ];
   pts.forEach(([px, py, l, col, d]) => {
@@ -289,12 +289,12 @@ function phaseHead(s, x, label, fill, fc) {
 }
 {
   const s = content("Preisfestsetzung", "LEITFRAGE 4 · PREISFESTSETZUNG · PHASEN 1 UND 2", `Einstieg mit ${chf(p1)} (Basis-Pricing), dann Cost-Plus auf ${chf(cp)}`,
-    `Vergleichspreise: CH-Händlerpreise ÷ ${(1 + v("mwst_ch")).toFixed(3)} (ohne MwSt.); Hotel-WC Geberit iCon 503.045.00.8 = Reuter.com CHF ${v("anker_hotel_wc").toFixed(2)}. Kosten: HK ${chf(M.hk)} = Teaminput; übrige Kosten und Gemeinkosten ${chf(M.gemeinkostenProGeraet)} pro Gerät = Annahmen (Anhang A3). ${pct(M.marge, 0)} ≈ Geberit-EBITDA-Marge 2025 (${pct(v("geberit_ebitda_2025"))}).`);
+    `Vergleichspreise: CH-Händlerpreise ÷ ${(1 + v("mwst_ch")).toFixed(3)} (ohne MwSt.); Hotel-WC Geberit iCon 503.045.00.8 = Reuter.com CHF ${v("anker_hotel_wc").toFixed(2)}. Kosten: HK ${chf(M.hk)} und weitere ${chf(M.weitereVar)} = interne Angaben; Gemeinkosten ${chf(M.gemeinkostenProGeraet)} pro Gerät = Annahme (Anhang A3).`);
   phaseHead(s, 0.6, `PHASE 1 · BASIS-PRICING · ${span(0, iG1 - 1)}`, C.accent2, C.text2);
-  const labels = ["Hotel-WC Geberit iCon", "Alba Hotel-Einführung", "Alba Ladenpreis", "Alba Privatkunden-Liste", `${M.peerMin.kurz} (günstigster Peer)`];
+  const labels = ["Hotel-WC Geberit iCon", "Alba Hotel-Einführung", "Alba Privatkunden-Liste", `${M.peerMin.kurz} (günstigster Peer)`];
   s.addChart(pres.charts.BAR, [
-    { name: "Vergleich", labels, values: [M.anker.hotelWC, 0, M.anker.laden, v("alba_listenpreis_privat_netto"), M.peerMin.netto].map(Math.round) },
-    { name: "Alba Hotel", labels, values: [0, p1, 0, 0, 0] },
+    { name: "Vergleich", labels, values: [M.anker.hotelWC, 0, v("alba_listenpreis_privat_netto"), M.peerMin.netto].map(Math.round) },
+    { name: "Alba Hotel", labels, values: [0, p1, 0, 0] },
   ], chartOpts({
     x: 0.5, y: 2.0, w: 6.1, h: 2.7, barDir: "bar", barGrouping: "stacked", catAxisOrientation: "maxMin", catAxisLabelFontSize: 10,
     chartColors: [HEX.mute, HEX.gold], showValue: true, dataLabelPosition: "inEnd", dataLabelFormatCode: "#,##0;;", dataLabelColor: HEX.navy, dataLabelFontSize: 10,
@@ -302,7 +302,7 @@ function phaseHead(s, x, label, fill, fc) {
   }));
   bullets(s, [
     { b: "Ein Preis:", t: `${chf(p1)} netto = ${pct(M.einfuehrungRabatt, 0)} Einführungsrabatt auf den Listenpreis ${chf(M.liste)}; keine weiteren Rabatte.` },
-    { b: "Anker Hotel-WC:", t: `${chf(p1 - Math.round(M.anker.hotelWC))} mehr als das Hotel-Standard-WC Geberit iCon (${chf(M.anker.hotelWC)} netto) – für die Duschfunktion; unter dem Ladenpreis.` },
+    { b: "Anker Hotel-WC:", t: `${chf(p1 - Math.round(M.anker.hotelWC))} mehr als das Hotel-Standard-WC Geberit iCon (${chf(M.anker.hotelWC)} netto) – für die Duschfunktion; 30 % unter der Privat-Liste.` },
     { b: "Floor:", t: `Geberit erhält nach ${pct(1 - M.kanal, 0)} Kanalmarge ${chf(M.netto_(p1))}: DB ${chf(M.dbGeraet(p1))} positiv, Vollkosten noch nicht gedeckt (Penetrationsinvestition); Einführungsangebot nur bis ${J[iG1 - 1]}, Kampagne «Geberit AquaClean Jahre».` },
   ], { x: 0.6, y: 4.8, w: 5.95, h: 1.8, fontSize: 13 });
 
@@ -320,16 +320,16 @@ function phaseHead(s, x, label, fill, fc) {
     showLegend: true, legendPos: "b", legendFontSize: 10, showTitle: true, title: "Hotelpreis aufgeteilt, CHF pro Gerät", titleFontSize: 11, valAxisHidden: true, barGapWidthPct: 35,
   }));
   bullets(s, [
-    { b: "Formel:", t: `(Vollkosten ${chf(M.vollkosten)} + ${pct(M.zuschlag, 0)} Gewinnzuschlag) ÷ Kanalanteil ${pct(M.kanal, 0)} = ${chf(cp)} = Projektpreis ab 5 Geräten (Liste −${pct(M.projektRabatt, 0)}).` },
-    { b: "Ein Schritt:", t: `${f(p1)} → ${f(cp)} (+${pct(M.schritt1, 0)}) Ende ${J[iG1 - 1]}: Aktion endet, Projektrabatt bleibt.` },
-    { b: "Zwei Kostensichten:", t: `Cost-Plus mit Vollkosten (inkl. ${chf(M.gemeinkostenProGeraet)} Vertrieb/Overhead), Business Case nur mit Zusatzkosten (~${chf(Math.round(M.programmkosten[L] / M.volumen[L]))}/Gerät).` },
+    { b: "Formel:", t: `Vollkosten ${chf(M.vollkosten)} ÷ Kanalanteil ${pct(M.kanal, 0)} = ${chf(Math.round(M.costPlusExakt / (1 + M.zuschlag)))} (Vollkostendeckung); + ${pct(M.zuschlag, 0)} Gewinnzuschlag = ${chf(cp)} Projektpreis ab 5 Geräten.` },
+    { b: "Ein Schritt:", t: `${f(p1)} → ${f(cp)} (+${pct(M.schritt1, 0)}) Ende ${J[iG1 - 1]}: Aktion endet.` },
+    { b: "Zwei Kostensichten:", t: `Preis mit Vollkosten, Business Case nur mit Zusatzkosten (~${chf(Math.round(M.programmkosten[L] / M.volumen[L]))}/Gerät).` },
   ], { x: 6.8, y: 4.8, w: 5.95, h: 1.8, fontSize: 13 });
 }
 
 // 6 PHASE 3 + 4
 {
   const s = content("Preisfestsetzung", "LEITFRAGE 4 · PREISFESTSETZUNG · PHASEN 3 UND 4", `Features nach Hotelnutzen: Geberit schöpft ${pct(M.wertanteil, 0)} ab – Fleet-Paket klar unter dem günstigsten Peer`,
-    `Peers: CH-Händlerpreise ohne MwSt. (Momentaufnahme). Nutzen = Kosten/Vorfall × Vorfälle/Jahr × vermeidbarer Anteil, Barwert ${v("nutzen_jahre")} J. @ ${pct(v("kalkulationszins"), 0)}; ${chf(v("kosten_pro_vorfall"))} pro Vorfall (Anhang A3).`);
+    `Peers: CH-Händlerpreise ohne MwSt. Nutzen: Q-Ausfallrate ${pct(v("ausfallrate_mit_entkalkung"))}/Jahr gilt nur bei jährlicher Entkalkung (vergessen: ${pct(v("ausfallrate_ohne_entkalkung"), 0)}); ohne Predict wird ${pct(v("entkalkung_vergessen_anteil"), 0)} vergessen; Defekt = ${chf(v("kosten_pro_vorfall"))} + ${v("naechte_ausfall_vorfall")} Nächte × ${chf(v("zimmer_db_nacht"))}; Entkalkung ${chf(v("entkalkung_kosten"))}; Barwert ${v("nutzen_jahre")} J. @ ${pct(v("kalkulationszins"), 0)}.`);
   phaseHead(s, 0.6, `PHASE 3 · MITBEWERBER-PRICING · ${span(iFleet, iWert - 1)}`, C.accent1, C.background1);
   const labels = ["Alba Grundgerät", "Alba Fleet-Paket"].concat(M.peers.map((p) => p.kurz));
   s.addChart(pres.charts.BAR, [
@@ -341,26 +341,26 @@ function phaseHead(s, x, label, fill, fc) {
     showLegend: false, showTitle: true, title: "CHF netto pro Gerät", titleFontSize: 11, valAxisHidden: true, valGridLine: { style: "none" }, barGapWidthPct: 40,
   }));
   bullets(s, [
-    { b: "Ankerwechsel:", t: `ab ≥${pct(ga[1])} Anteil vergleicht der Hotelier mit anderen Dusch-WCs.` },
+    { b: "Logik:", t: `Peers setzen die Obergrenze, der Hotelnutzen den Aufpreis; ab ≥${pct(ga[1])} Anteil vergleicht der Hotelier mit anderen Dusch-WCs.` },
     { b: `Fleet-Paket ${chf(M.fleetPaket)}:`, t: `Gerät + Flottenmonitoring, ${pct(1 - M.fleetPaket / M.peerMin.netto, 0)} unter dem günstigsten Peer (${chf(M.peerMin.netto)}).` },
     { b: "Floor:", t: `Fleet-Kosten ~${chf(M.featureKosten.fleet)} → Mindestpreis ${chf(M.mindest.fleet)}, Fleet-Aufpreis ${chf(M.preisFleet)}.` },
   ], { x: 0.6, y: 4.8, w: 5.95, h: 1.8, fontSize: 13 });
 
   phaseHead(s, 6.8, `PHASE 4 · WERTORIENTIERT · AB ${yr(iWert)}`, C.text2, C.background1);
-  const l4 = ["Fleet", "Predict", `Care ${v("nutzen_jahre")} J.`];
+  const l4 = ["Fleet", "Predict"];
   s.addChart(pres.charts.BAR, [
-    { name: "Mindestpreis", labels: l4, values: [M.mindest.fleet, M.mindest.predict, M.mindest.care].map(Math.round) },
-    { name: "Unser Preis", labels: l4, values: [M.preisFleet, M.preisPredict, M.preisCare] },
-    { name: "Hotelnutzen", labels: l4, values: [M.nutzen.fleet, M.nutzen.predict, M.nutzen.care].map(Math.round) },
+    { name: "Mindestpreis", labels: l4, values: [M.mindest.fleet, M.mindest.predict].map(Math.round) },
+    { name: "Unser Preis", labels: l4, values: [M.preisFleet, M.preisPredict] },
+    { name: "Hotelnutzen", labels: l4, values: [M.nutzen.fleet, M.nutzen.predict].map(Math.round) },
   ], chartOpts({
     x: 6.7, y: 2.0, w: 6.1, h: 2.7, barDir: "col", barGrouping: "clustered", catAxisLabelFontSize: 10,
     chartColors: [HEX.mute, HEX.teal, HEX.navy], showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 10,
     showLegend: true, legendPos: "r", legendFontSize: 10, showTitle: true, title: "CHF netto pro Gerät, einmalig", titleFontSize: 11, valAxisHidden: true, valGridLine: { style: "none" }, valAxisMinVal: 0, barGapWidthPct: 50,
   }));
   bullets(s, [
-    { b: "Regel:", t: `Preis = ${pct(M.wertanteil, 0)} des Hotelnutzens, über dem Mindestpreis; ${pct(1 - M.wertanteil, 0)} bleiben als Kaufanreiz beim Hotel.` },
-    { b: `Care-Paket ${chf(M.carePaket)}:`, t: `ab ${v("staffel_care_ab")} Geräten alles inklusive – statt ${chf(M.vollFleet)} mit Predict (${chf(M.preisPredict)}) und Care (${chf(M.preisCare)}) als Optionen.` },
-    { b: "Beleg:", t: "Hotelnutzen wird im Pilot gemessen, bevor Gate G3 öffnet." },
+    { b: "Regel:", t: `Preis = ${pct(M.wertanteil, 0)} des Hotelnutzens über ${v("nutzen_jahre")} Jahre (halbe Lebensdauer). Payback fürs Hotel: Fleet ${M.paybackFleet.toFixed(1)}, Predict ${M.paybackPredict.toFixed(1)} Jahre.` },
+    { b: `Predict-Paket ${chf(M.predictPaket)}:`, t: `+${chf(M.preisPredict)} für vorausschauende Entkalkung: keine vergessene Entkalkung, Einsatz nach Bedarf, Defekte vor dem Ausfall erkannt.` },
+    { b: "Beleg:", t: `Fleet-Daten ab ${yr(iFleet)} zeigen Entkalkungs- und Ausfallmuster, bevor Predict ${yr(iWert)} kommt.` },
   ], { x: 6.8, y: 4.8, w: 5.95, h: 1.8, fontSize: 13 });
 }
 
@@ -368,31 +368,30 @@ function phaseHead(s, x, label, fill, fc) {
 pres.addSection({ title: "Markt & Umsetzung" });
 {
   const s = content("Markt & Umsetzung", "LEITFRAGEN 5 UND 6 · PREISDIFFERENZIERUNG UND BEHAVIORAL PRICING", "Grosse Flotten zahlen weniger pro Gerät – Anker und Framing tragen die Preisstufen",
-    `Staffel ab Phase 3/4, Mengen je Standort, 12 Monate kumulierbar; Bündelung senkt die Care-Kosten bei ≥${v("staffel_care_ab")} Geräten auf ~${chf(M.featureKosten.careBundle)}. Schwellen ${v("staffel_fleet_ab")}/${v("staffel_care_ab")} werden im Pilot geprüft. Konzepte: Zatta, Value Pricing und Value Selling (14.11.2026).`);
-  const fa = v("staffel_fleet_ab"), ca = v("staffel_care_ab");
+    `Projektpreise ab ${v("staffel_fleet_ab")} Geräten je Standort, 12 Monate kumulierbar; Schwelle im Pilot geprüft. Einzelkauf: Listenpreis und Features +${pct(v("einzelkauf_aufschlag"), 0)}. Konzepte: Zatta, Value Pricing und Value Selling (14.11.2026).`);
+  const fa = v("staffel_fleet_ab");
   table(s, [
-    ["CHF netto pro Gerät", `1–${fa - 1} Geräte`, `ab ${fa} · Fleet`, `ab ${ca} · Care`],
-    ["Alba-Grundgerät", f(cp), "inkl.", "inkl."],
-    ["Fleet-Monitoring", "+" + f(M.einzel.fleet), "inkl.", "inkl."],
-    ["Predict", "+" + f(M.einzel.predict), "+" + f(M.preisPredict), "inkl."],
-    [`Care ${v("nutzen_jahre")} Jahre`, "+" + f(M.einzel.care), "+" + f(M.preisCare), "inkl."],
-    ["Vollausstattung", f(M.vollEinzel), f(M.vollFleet), f(M.vollCare)],
-  ], { x: 0.6, y: 1.55, w: 6.3, h: 2.7 }, [2.1, 1.4, 1.4, 1.4], { fs: 13, align: "center", boldFirstCol: true, hlRows: [5] });
+    ["CHF netto pro Gerät", `1–${fa - 1} Geräte (Einzel)`, `ab ${fa} Geräte (Projekt)`],
+    ["Alba-Grundgerät", f(M.liste) + " (Liste)", f(cp)],
+    [`Fleet-Monitoring (ab ${yr(iFleet)})`, "+" + f(M.einzel.fleet), "+" + f(M.preisFleet)],
+    [`Predict (ab ${yr(iWert)})`, "+" + f(M.einzel.predict), "+" + f(M.preisPredict)],
+    ["Vollausstattung", f(M.vollEinzel), f(M.vollFleet)],
+  ], { x: 0.6, y: 1.55, w: 6.3, h: 2.7 }, [2.3, 2.0, 2.0], { fs: 13, align: "center", boldFirstCol: true, hlRows: [4] });
   card(s, 0.6, 4.4, 6.3, 2.15);
   txt(s, [
     { text: "Weitere Dimensionen: ", options: { bold: true, color: C.accent1 } },
     { text: `Zeit (Einführungspreis ${span(0, iG1 - 1)}), Referenzstatus (nur gegen Referenzfreigabe), Kette vs. Einzelhotel (Rahmenvertrag), Land (lokal hergeleitet).`, options: { breakLine: true } },
     { text: "Online: ", options: { bold: true, color: C.accent1 } },
-    { text: `kein Online-Gerätepreis, weil Hotels projektbezogen kaufen. Features (Fleet, Predict, Care) werden separat pro Gerät bepreist und von Geberit direkt verkauft.` },
+    { text: `kein Online-Gerätepreis, weil Hotels projektbezogen kaufen. Features (Fleet, Predict) werden separat pro Gerät bepreist und von Geberit direkt verkauft.` },
   ], { x: 0.8, y: 4.5, w: 5.9, h: 1.95, fontSize: 12, paraSpaceAfter: 6, valign: "middle" });
   head(s, "Behavioral Pricing", 7.3, 1.55, 5.4);
   const items = [
     ["Ankerwechsel:", "Phase 1–2 Standard-WC, Phase 3–4 Peers und Mera."],
-    ["Referenzpreis:", `${chf(p1)} als befristeter Einführungspreis neben Listenpreis ${f(cp)} – die Erhöhung wirkt als Ende eines Vorteils.`],
+    ["Referenzpreis:", `${chf(p1)} = Liste ${f(M.liste)} −${pct(M.einfuehrungRabatt, 0)}, befristet – der Schritt auf ${f(cp)} wirkt als Ende eines Vorteils.`],
     ["Framing:", `«${M.rappenGerundet} Rappen pro Gästenacht» statt «${chf(p1)} pro Gerät».`],
-    ["Kompromisseffekt:", "Einzel – Fleet – Care; die Mitte wirkt als sichere Wahl."],
-    ["Schwellenpreise:", `${f(p1)} / ${f(M.fleetPaket)} / ${f(M.carePaket)} unter ${f(nextRound(p1))} / ${f(nextRound(M.fleetPaket))} / ${f(nextRound(M.carePaket))}.`],
-    ["Vertrauenssignal:", "tiefer Care-Preis = «wir erwarten kaum Defekte»."],
+    ["Kompromisseffekt:", "Gerät – Fleet-Paket – Predict-Paket; die Mitte wirkt als sichere Wahl."],
+    ["Schwellenpreise:", `Pakete ${f(M.fleetPaket)} / ${f(M.predictPaket)} knapp unter ${f(nextRound(M.fleetPaket))} / ${f(nextRound(M.predictPaket))}; Aktion als runder Rabatt.`],
+    ["Fairness:", "Preis steigt nur mit Mehrleistung (Fleet, Predict) – das empfinden Kunden als fair (Dual Entitlement)."],
   ];
   items.forEach((it, i) => {
     const y = 1.95 + i * 0.77;
@@ -404,10 +403,10 @@ pres.addSection({ title: "Markt & Umsetzung" });
 // 8 UMSETZUNG & INTERNATIONAL
 {
   const s = content("Markt & Umsetzung", "LEITFRAGEN 7 UND 8 · UMSETZUNG UND INTERNATIONALE PREISPOLITIK", "Klare Preishoheit, Anreize auf Nettopreis – und Deutschland als erstes Zielland",
-    `Voraussetzungen: Vollkosten aus dem Controlling, CRM-Erfassung jedes Hotelprojekts, Fleet-Technik bis ${yr(iFleet)}, Referenzrechte. DE/AT-Einführungspreis: gleicher Abstand zum lokalen Strassenpreis netto wie in CH (${pct(M.faktorStrasse, 0)}), vor Start zu prüfen. Konzepte: Seyfang (Net Price, Sales Waterfall).`);
+    `Voraussetzungen: Vollkosten aus dem Controlling, CRM-Erfassung jedes Hotelprojekts, Fleet-Technik bis ${yr(iFleet)}, Referenzrechte. DE/AT-Einführungspreis: gleiche Relation zum lokalen Marktpreisniveau wie in CH, vor Start zu prüfen. Konzepte: Seyfang (Net Price, Sales Waterfall).`);
   const cols = [
     ["Verantwortung", ["Pricing Lead AquaClean: Listenpreise, Korridore, Gate-Anträge", "GL gibt jede Preisstufe frei; Deal Desk ab 5 % Abweichung"]],
-    ["Konditionen", ["Hotelpreis ab 5 Geräten; Einführungsangebot nur für registrierte Projekte, Lieferung nach Bauprogramm", `Staffel ${v("staffel_fleet_ab")}/${v("staffel_care_ab")} je Standort, Kettenrahmenvertrag, keine Zusatzrabatte`]],
+    ["Konditionen", ["Hotelpreis ab 5 Geräten; Einführungsangebot nur für registrierte Projekte, Lieferung nach Bauprogramm", "Kettenrahmenvertrag, keine Zusatzrabatte; Features direkt von Geberit"]],
     ["Vertriebssteuerung", ["Bonus pro installiertem Gerät UND auf Nettopreis, nicht auf Umsatz", `B2B-PM je Land: ${f(M.pipeline.planung)} DACH-Projekte in (Vor-)Planung vor der Sanitärspezifikation ansprechen`]],
     ["Kommunikation und Controlling", ["Value-Selling-Kit; Preisstufen 6 Monate vorher ankündigen", "Price Waterfall; Quartals-Review der Gate-KPIs"]],
   ];
@@ -423,7 +422,6 @@ pres.addSection({ title: "Markt & Umsetzung" });
   table(s, [
     ["", "CH", "DE", "AT"],
     ["Einstieg netto", chf(p1), "€ " + f(M.preisDE), "€ " + f(M.preisAT)],
-    ["Strassenpreis", chf(v("alba_ladenpreis")), `€ ${f(de[0])}–${f(de[1])}`, "UVP € " + f(v("uvp_at_eur"))],
     ["Dusch-WC Haushalte", "~10 %", "~1 %", "k. A."],
     ["Potenzial", "mittel", "hoch", "mittel"],
   ], { x: 7.85, y: 1.95, w: 4.9, h: 1.9 }, [1.7, 1.0, 1.1, 1.1], { fs: 12, align: "center", boldFirstCol: true, hlRows: [1] });
@@ -444,31 +442,31 @@ pres.addSection({ title: "Entscheid" });
     ? (best.barwert >= 0 ? `Create the Category: die Penetration bringt den höchsten Barwert – auch nach Kanal und Kannibalisierung` : `Create the Category: im DACH-Mix ist die Penetration klar die beste Variante – positiv aber erst nach ${J[L]}`)
     : `Szenarienvergleich: «${best.kurz}» bringt bis ${J[L]} mehr als die Penetration – Preispfad prüfen`;
   const s = content("Entscheid", "BUSINESS CASE · PREISSZENARIEN (BASS-DIFFUSIONSMODELL)", titel,
-    `▲ = Feature-Paket: Fleet ${f(M.fleetPaket)} ab ${yr(iFleet)}, Care ${f(M.carePaket)} ab ${yr(iWert)}. DACH-Mix nach Zimmern (DE ${pct(M.laenderAnteil.de, 0)} / AT ${pct(M.laenderAnteil.at, 0)} / CH ${pct(M.laenderAnteil.ch, 0)}), DE/AT zu lokalen Preisen = Ø ${pct(M.preisfaktorDACH, 0)} des CH-Preises. DB nach ${pct(1 - M.kanal, 0)} Kanalmarge (Gerät) und Kannibalisierung; Features direkt. Absatz: Bass mit Wettbewerb, Obergrenze ${pct(M.bass.smax, 0)} = Kriterium 147; A3.`);
+    `▲ = Feature-Paket nur bei Penetration (Fleet ${f(M.fleetPaket)} ab ${yr(iFleet)}, Predict ${f(M.predictPaket)} ab ${yr(iWert)}); Skimming/Konstant ohne Features. DACH-Mix: DE/AT lokal = Ø ${pct(M.preisfaktorDACH, 0)} des CH-Preises. DB nach Kanal und Kannibalisierung. Bass mit Wettbewerb, s_max ${pct(M.bass.smax, 0)}; A3.`);
   const labels = J.map(String);
   const base = (extra) => chartOpts(Object.assign({ lineSize: 2.5, lineDataSymbol: "circle", lineDataSymbolSize: 4, showLegend: true, legendPos: "b", legendFontSize: 9, catAxisLabelFontSize: 8, valAxisLabelFontSize: 9, showTitle: true, titleFontSize: 11, valAxisLabelFormatCode: "#,##0" }, extra));
-  // Zeitachse mit Markierung der Feature-Preiserhöhungen (Penetration): ▲ Fleet-Paket, ▲ Care-Paket
-  const mark = (t) => (t === iFleet ? `${J[t]} ▲Fleet` : t === iWert ? `${J[t]} ▲Care` : String(J[t]));
+  // Zeitachse mit Markierung der Feature-Preiserhöhungen (Penetration): ▲ Fleet-Paket, ▲ Predict-Paket
+  const mark = (t) => (t === iFleet ? `${J[t]} ▲Fleet` : t === iWert ? `${J[t]} ▲Predict` : String(J[t]));
   const labelsM = J.map((_, t) => mark(t));
-  s.addChart(pres.charts.LINE, S.map((z) => ({ name: z.kurz, labels: labelsM, values: z.preise.map(Math.round) })),
-    base({ x: 0.5, y: 1.6, w: 3.85, h: 2.95, chartColors: S.map((z) => COL[z.key]), title: "Preis Grundgerät (CH-Liste), CHF netto", valAxisMinVal: 600, valAxisMaxVal: 1200, valAxisMajorUnit: 100 }));
+  s.addChart(pres.charts.LINE, S.map((z) => ({ name: z.kurz, labels: labelsM, values: z.paket.map(Math.round) })),
+    base({ x: 0.5, y: 1.6, w: 3.85, h: 2.95, chartColors: S.map((z) => COL[z.key]), title: "Preis pro Gerät (Penetration inkl. Pakete), CHF netto", titleFontSize: 10, valAxisMinVal: 600, valAxisMaxVal: 1400, valAxisMajorUnit: 200 }));
   s.addChart(pres.charts.LINE, S.map((z) => ({ name: z.kurz, labels: labelsM, values: z.vol.map(Math.round) })),
     base({ x: 4.35, y: 1.6, w: 3.85, h: 2.95, chartColors: S.map((z) => COL[z.key]), title: "Absatz Geräte über Zeit, pro Jahr" }));
   const yrsT = [0, 2, 4, 6, L].filter((x, k, a) => x <= L && a.indexOf(x) === k);
   table(s, [
     ["Kumulierter DB (TCHF)"].concat(yrsT.map((t) => String(J[t])), ["Break-even", `Barwert ${pct(v("kalkulationszins_bc"), 0)}`]),
   ].concat(S.map((z) => [z.kurz].concat(yrsT.map((t) => tchf(z.kum[t])), [beJ(z), tchf(z.barwert)]))), { x: 0.6, y: 4.62, w: 7.6, h: 1.35 }, [1.6].concat(yrsT.map(() => 4.0 / yrsT.length), [1.0, 1.0]), { fs: 11, align: "center", boldFirstCol: true, hlRows: [1 + S.indexOf(best)] });
-  txt(s, S.map((z, k) => ({ text: `${z.kurz}: ${z.key === "penetration" ? `${f(z.preise[0])} (${M.einfuehrungJahre} J.) → ${f(z.preise[L])}, Features ab Gate` : z.name.replace(/^[^:]*: ?/, "")}${k < S.length - 1 ? "  ·  " : ""}`, options: { color: COL[z.key] === HEX.gold ? "8A6A1F" : COL[z.key] } })), { x: 0.6, y: 6.1, w: 7.6, h: 0.45, fontSize: 10, margin: 0 });
+  txt(s, S.map((z, k) => ({ text: `${z.kurz}: ${z.key === "penetration" ? `${f(z.preise[0])} (${M.einfuehrungJahre} J.) → ${f(z.preise[L])}, Fleet ${yr(iFleet)}, Predict ${yr(iWert)}` : z.name.replace(/^[^:]*: ?/, "")}${k < S.length - 1 ? "  ·  " : ""}`, options: { color: COL[z.key] === HEX.gold ? "8A6A1F" : COL[z.key] } })), { x: 0.6, y: 6.1, w: 7.6, h: 0.45, fontSize: 10, margin: 0 });
   S.forEach((z, k) => {
     const y = 1.5 + k * 0.82;
-    txt(s, "CHF " + mio(z.barwert), { x: 8.5, y, w: 4.25, h: 0.45, fontSize: 24, bold: true, color: COL[z.key] === HEX.gold ? "B8862B" : COL[z.key], margin: 0 });
+    txt(s, Math.abs(z.barwert) < 1e5 ? `CHF ${Math.round(z.barwert / 1000)}k` : "CHF " + mio(z.barwert), { x: 8.5, y, w: 4.25, h: 0.45, fontSize: 24, bold: true, color: COL[z.key] === HEX.gold ? "B8862B" : COL[z.key], margin: 0 });
     txt(s, `${z.kurz} · Barwert ${pct(v("kalkulationszins_bc"), 0)} · kumuliert ${mio(z.endwert)} · BE ${beJ(z)}`, { x: 8.5, y: y + 0.44, w: 4.25, h: 0.3, fontSize: 11, color: C.accent4, margin: 0 });
   });
   const sk = M.szenario("skimming"), ko = M.szenario("konstant");
   bullets(s, [
     { b: "Create the Category:", t: `Tiefer Einstieg = schnellere Referenzen. ${J[3]}: ${f(P.vol[3])} Geräte bei Penetration, ${f(ko.vol[3])} bei «Konstant», ${f(sk.vol[3])} bei Skimming.` },
     { b: "First-Mover:", t: `Wer langsam ist, verliert den Markt: Endanteil Alba ${pct(P.anteil[L])} (Konkurrenz ${pct(P.wettbewerb[L])}) gegenüber ${pct(ko.anteil[L])} bei «Konstant» (Konkurrenz ${pct(ko.wettbewerb[L])}).` },
-    { b: "Ernten:", t: `Nach der Einführung Cost-Plus ${chf(cp)}; Fleet ab ${yr(iFleet)} und Care ab ${yr(iWert)} verkauft Geberit direkt – ohne Kanalmarge.` },
+    { b: "Ernten:", t: `Nach der Einführung Cost-Plus ${chf(cp)}; Fleet ab ${yr(iFleet)} und Predict ab ${yr(iWert)} verkauft Geberit direkt – ohne Kanalmarge.` },
     { b: "Risiko:", t: `halber Referenzeffekt (q × ${v("risiko_faktor_imitation")}) → Break-even ${beJ(M.halb)}.` },
   ], { x: 8.5, y: 3.95, w: 4.25, h: 2.65, fontSize: 11 });
 }
@@ -508,8 +506,8 @@ pres.addSection({ title: "Anhang" });
   table(s, [
     ["Schritt", "Preisschritt", "Auslöser / Durchdringung", "Markt und Kunde", "Ökonomie"],
     ["1", `Ende Einführung: ${f(p1)} → ${f(cp)} (${yr(iG1)})`, `Review: ≥${pct(ga[0])} Anteil (~${f(g[0])} Geräte/Jahr), ≥6 Referenzhotels`, "≥3 Referenzfreigaben; Pipeline für Cost-Plus-Preis gesichert", "DB pro Gerät > 0; Nettopreis-Realisierung ≥95 %"],
-    ["G2", `Fleet-Paket ${chf(M.fleetPaket)} (${yr(iFleet)})`, `≥${pct(ga[1])} Anteil (~${f(g[1])} Geräte/Jahr)`, "Fleet-Feldtest: Alarm < 15 Min., Ausfallquote < 2 %", `Fleet-Kosten ≤ ${chf(M.featureKosten.fleet)} pro Gerät`],
-    ["G3", `Care-Paket ${chf(M.carePaket)} (${yr(iWert)})`, `≥${pct(ga[2])} Anteil (~${f(g[2])} Geräte/Jahr)`, "Hotelnutzen bestätigt (Interviews, Pilotdaten)", `Care-Kosten ≤ ${chf(M.featureKosten.care)} pro Gerät`],
+    ["G2", `Fleet-Paket ${chf(M.fleetPaket)} (${yr(iFleet)})`, `Launch nach Plan; ≥${pct(ga[1])} Anteil (~${f(g[1])} Geräte/Jahr)`, `Fleet-Feldtest: Alarm < 15 Min., Ausfallquote ≤ ${pct(v("ausfallrate_mit_entkalkung"))} (Q)`, `Fleet-Kosten ≤ ${chf(M.featureKosten.fleet)} pro Gerät`],
+    ["G3", `Predict-Paket ${chf(M.predictPaket)} (${yr(iWert)})`, `≥${pct(ga[2])} Anteil (~${f(g[2])} Geräte/Jahr)`, "Hotelnutzen bestätigt (Interviews, Fleet-Daten)", `Predict-Kosten ≤ ${chf(M.featureKosten.predict)} pro Gerät`],
   ], { x: 0.6, y: 1.6, w: 12.15, h: 2.8 }, [0.8, 2.6, 2.75, 3.2, 2.8], { fs: 13, boldFirstCol: true });
   head(s, "KPI-Cockpit für den Quartals-Review", 0.6, 4.6, 12);
   const k = [["Durchdringung", "Geräte, Hotels, Anteil Zielsegment"], ["Preis", "Nettopreis nach Rabatten, Price Waterfall"], ["Ökonomie", "DB pro Gerät und Projekt, Payback"], ["Vertrieb", "Win-Rate, Pipeline, Folgeaufträge, Take-Rate Features"]];
@@ -526,7 +524,7 @@ pres.addSection({ title: "Anhang" });
     "Methodik nach Seyfang (Value-Based Pricing): Floor Price aus Kosten, Positionierung aus Wettbewerb, Zielpreis aus Kundenwert, abgesichert durch Strategic Business Check.");
   table(s, [
     ["Bereich", "Vorhanden", "Lücke", "Beschaffung (bis)"],
-    ["Kosten", `Herstellkosten ${chf(M.hk)} (intern); Vollkosten-Annahme ${chf(M.vollkosten)}`, "Ist-Vollkosten, Garantie- und Servicekosten", `Kalkulation mit Controlling (vor Gate G1, Q2 ${J[0]})`],
+    ["Kosten", `Herstellkosten ${chf(M.hk)} (intern); Vollkosten-Annahme ${chf(M.vollkosten)}`, "Ist-Vollkosten, Garantie- und Servicekosten", `Kalkulation mit Controlling (Q2 ${J[0]}, vor Review Einführung)`],
     ["Wettbewerb", `CH-Händlerpreise von ${M.peers.length} direkten Peers; Geberit-Preisleiter; Hotelreferenzen TOTO/Geberit`, "Projektpreise der Wettbewerber im Hotel", "Win/Loss-Erfassung im CRM; Interviews mit Installateuren"],
     ["Kunde (Hotelier)", "Feldtest Arlberg: 10 Geräte, 6 Monate (Betrieb); LN1-Gästedaten", "Zahlungsbereitschaft des Hoteliers für Gerät und Features", `8–10 Interviews Einkauf/Technik + Gabor-Granger im Pilot (Q1–Q3 ${J[0]})`],
     ["Markt", `Dusch-WC: CH ~10 %, DE ~1 % der Haushalte; Hotelbestand DACH ${f(M.zimmerDACH / 1e6, 2)} Mio. Zimmer (CoStar); Pipeline ${f(M.pipeline.projekte)} Projekte, ${f(M.pipeline.eroeffnungen)} Eröffnungen ${J[0]}`, "Verbreitung in Hotels; 4/5★-Anteil DE", "Hotelstars-Auswertung; Projektliste TOPHOTELPROJECTS (Zimmer, Phase)"],
@@ -541,53 +539,53 @@ pres.addSection({ title: "Anhang" });
 // A3 ANNAHMENREGISTER – direkt aus params.json
 {
   const s = content("Anhang", "ANHANG A3 · ANNAHMENREGISTER", "Jede Zahl mit Herkunft und Prüfschritt",
-    "Typ: Fakt = Quelle vorhanden · Teaminput = interne Angabe · Annahme = begründete Modellannahme, im Pilot zu validieren. Alle Werte stammen aus params.json (grafiken/v2).");
-  const T = (k) => v(k) !== undefined && M.P[k].typ;
+    "Typ: Fakt = Quelle vorhanden · Interne Angabe = Geberit-intern oder eigene Vorgabe · Annahme = begründete Modellannahme, im Pilot zu validieren. Alle Werte stammen aus params.json (grafiken/v2).");
+  const T = (k) => v(k) !== undefined && (M.P[k].typ === "Interne Angabe" ? "Intern" : M.P[k].typ);
   const prog = M.programmkosten, vol = M.volumen;
   const peersB = M.peers.map((p) => p.brutto);
   table(s, [
     ["Grösse", "Wert", "Typ", "Herleitung / Prüfung", "Folie"],
     ["Herstellkosten", `${chf(M.hk)} pro Gerät`, T("herstellkosten"), M.P.herstellkosten.herleitung, "5"],
-    ["Weitere variable Kosten", `${chf(M.weitereVar)} pro Gerät`, "Teaminput", `Logistik ${v("kosten_logistik")} + Garantie ${v("kosten_garantie")} + Projektsupport ${v("kosten_projektsupport")}`, "5, 9"],
+    ["Weitere variable Kosten", `${chf(M.weitereVar)} pro Gerät`, "Intern", "Logistik, Garantie, Projektsupport; Vorgabe total max. CHF 300", "5, 9"],
     ["Programm- und Gemeinkosten", `${chf(M.gemeinkostenProGeraet)} pro Gerät`, "Annahme", M.P.gemeinkosten_pro_geraet.herleitung, "5"],
     ["Vergleichspreise Schweiz", `CHF ${f(v("anker_hotel_wc"))}–${f(Math.max(...peersB))} inkl. MwSt.`, "Fakt", `Händlerpreise (Momentaufnahme); ÷ ${(1 + v("mwst_ch")).toFixed(3)} auf netto umgerechnet`, "3, 5, 6"],
     ["Zielsegment-Bäder DACH", `~${k3(M.zielsegment)} pro Jahr`, "Quelle/ Annahme", `Renov. ${f(M.zimmerDACH / 1e6, 2)} Mio. × ${pct(v("anteil_zielsegment"), 0)} ÷ ${v("renovationszyklus")} J. = ${k3(M.renovationen)}; Neubau ${f(M.pipeline.eroeffnungen)} × ${pct(M.pipeline.anteil45, 0)} × ${f(M.zimmerProProjekt)} = ${k3(M.neubau)}`, "2, 9"],
     ["Bass-Diffusion", `p ${M.bass.p}, q ${M.bass.q}, s_max ${pct(M.bass.smax, 0)}, ε ${M.bass.eps}, δ ${M.bass.delta}`, "Annahme", `s_max = Hotelstars-Kriterium 147; q knapp über Literatur (0.38)`, "2, 9"],
     ["Wettbewerb", `p_W = ${M.bass.pW}, Spillover θ = ${M.bass.theta}`, "Annahme", "Konkurrenz teilt das Potenzial; θ = gegenseitiger Spillover", "9"],
-    ["Programmkosten, Zins", `TCHF ${tchf(prog[0])} → ${tchf(prog[prog.length - 1])}; Barwert @ ${pct(v("kalkulationszins_bc"), 0)}`, "Team/ Annahme", `Zusatzkosten: ${v("b2b_pm_anzahl")} PM × ${pct(v("b2b_pm_zeitanteil"), 0)} × ${tchf(v("b2b_pm_kosten_fte"))}k + Referenz, Schulung, Fleet`, "9, 10"],
-    ["Features", `Take ${pct(v("takerate_fleet"), 0)}/${pct(v("takerate_predict"), 0)}/${pct(v("takerate_care"), 0)}; Kosten ${M.featureKosten.fleet}/${M.featureKosten.predict}/${M.featureKosten.care}`, "Annahme", `Preis = ${pct(M.wertanteil, 0)} des Hotelnutzens (${M.preisFleet}/${M.preisPredict}/${M.preisCare}); Fleet ab G2, Care ab G3`, "6, 7, 9"],
-    ["Hotelnutzen", `1 Vorfall in ${f(1 / v("vorfaelle_pro_jahr"))} J.; ${chf(v("kosten_pro_vorfall"))}/Vorfall`, "Team/Annahme", `Vermeidbar: Fleet ${pct(v("vermeidbar_fleet"), 0)}, Predict +${pct(v("vermeidbar_predict"), 0)}; Barwert ${v("nutzen_jahre")} J. @ ${pct(v("kalkulationszins"), 0)}; Feldtest prüfen`, "6"],
-    ["Kanal, Kannibalisierung", `${pct(M.kanal, 0)} Nettoanteil; ${pct(v("kannibalisierung_anteil"), 0)} × CHF ${v("db_geberit_keramik")}`, "Annahme", "Features direkt (100 %); 80 % der ersetzten WCs sind Konkurrenzprodukte", "5, 9"],
+    ["Programmkosten, Zins", `TCHF ${tchf(prog[0])} → ${tchf(prog[prog.length - 1])}; Barwert @ ${pct(v("kalkulationszins_bc"), 0)}`, "Intern/ Annahme", `Zusatzkosten: ${v("b2b_pm_anzahl")} PM × ${pct(v("b2b_pm_zeitanteil"), 0)} × ${tchf(v("b2b_pm_kosten_fte"))}k + Referenz, Schulung, Fleet`, "9, 10"],
+    ["Features", `Take ${pct(v("takerate_fleet"), 0)}/${pct(v("takerate_predict"), 0)}; Kosten ${M.featureKosten.fleet}/${M.featureKosten.predict}`, "Annahme", `Preis = ${pct(M.wertanteil, 0)} des Hotelnutzens (${M.preisFleet}/${M.preisPredict}); Fleet ${yr(iFleet)}, Predict ${yr(iWert)}`, "6, 7, 9"],
+    ["Hotelnutzen", `Ausfall ${pct(v("ausfallrate_mit_entkalkung"))}/J. (Q, mit Entkalkung) bzw. ${pct(v("ausfallrate_ohne_entkalkung"), 0)}`, "Fakt/ Intern", `${pct(v("entkalkung_vergessen_anteil"), 0)} vergessen; Entkalkung ${chf(v("entkalkung_kosten"))}; Defekt ${chf(M.kostenDefekt)}`, "6"],
+    ["Kanal, Kannibalisierung", `${pct(M.kanal, 0)} Nettoanteil; ${chf(M.kannibalisierungJeGeraet)}/Gerät`, "Annahme", "Features direkt; Kannib. = 20 % × CHF 120 Keramik-DB", "5, 9"],
     ["Value Message", `${chf(M.mehrinvestition)} ÷ ${f(M.naechte)} Nächte`, "Annahme", `Alba ${f(p1)} + Elektro ~${v("kosten_elektroanschluss")} − Geberit iCon ${f(M.anker.hotelWC)}; ${v("nutzungsdauer_jahre")} J. × 365 × ${pct(v("auslastung"), 0)}`, "4"],
     ["Ländermix DE / AT / CH", `€ ${f(M.preisDE)} / € ${f(M.preisAT)} / CHF ${f(M.p1)}`, "Annahme", `Gewicht ${pct(M.laenderAnteil.de, 0)} / ${pct(M.laenderAnteil.at, 0)} / ${pct(M.laenderAnteil.ch, 0)} (Zimmer); DE/AT lokal → Ø ${pct(M.preisfaktorDACH, 0)} des CH-Preises`, "8, 9"],
-    ["Preisszenarien", `Skim ${f(M.szenario("skimming").preise[0])} → ${f(M.szenario("skimming").preise[L])}; konstant ${f(M.szenario("konstant").preise[0])}`, "Annahme", "Konstant = Privatkunden-Listenpreis netto (Teaminput); gleiche Programmkosten", "9"],
+    ["Preisszenarien", `Skim ${f(M.szenario("skimming").preise[0])} → ${f(M.szenario("skimming").preise[L])}; konstant ${f(M.szenario("konstant").preise[0])}`, "Annahme", "Features nur bei Penetration; gleiche Programmkosten", "9"],
   ], { x: 0.6, y: 1.4, w: 12.15, h: 5.05 }, [2.45, 2.75, 1.0, 5.3, 0.65], { fs: 10, boldFirstCol: true });
 }
 
-// A4 PAY-PER-FLUSH
+// A4 WAS MUSS STIMMEN? (Sensitivität)
 {
-  const fee = v("ppf_gebuehr"), kj = M.ppfKostenJahr;
-  const s = content("Anhang", "ANHANG A4 · OPTION PAY-PER-FLUSH", "Pay-per-Flush: Option für Hotels, die an der Nutzung zweifeln",
-    `Illustration: (${chf(M.hk)} Herstellung + ${chf(v("ppf_installation"))} Installation) ÷ ${v("ppf_abschreibung_jahre")} Jahre + ${chf(v("ppf_service_jahr"))} Service + ${chf(v("ppf_connectivity_jahr"))} Connectivity/Admin = ${chf(kj)} pro Gerät und Jahr. Keine bestätigten Kosten oder Tarife.`);
-  const xs = [0, 250, 500, 750, 1000, 1250, 1500, 1750, 2000];
-  const labels = xs.map((x) => f(x));
-  s.addChart(pres.charts.LINE, [
-    { name: `Erlös bei CHF ${fee.toFixed(2)} pro Nutzung`, labels, values: xs.map((x) => Math.round(x * fee)) },
-    { name: "Kosten Geberit pro Jahr", labels, values: xs.map(() => Math.round(kj)) },
+  const sens = M.sensitivitaet(M.P, 0.2), basis = M.plan.barwert;
+  const s = content("Anhang", "ANHANG A4 · SENSITIVITÄT: WAS MUSS STIMMEN?", `Der grösste Hebel ist die heutige Zahlungsbereitschaft der Hotels – genau die misst der Pilot`,
+    `Barwert Penetration (Basis ${mio(basis)}) bei −20 % / +20 % je Annahme, alle übrigen Werte unverändert. Sortiert nach Wirkung. Fakten (Zimmerbestand, Peers, Preise, Wechselkurs) sind belegt und nicht variiert.`);
+  const KURZ = { bass_referenzpreis: "Zahlungsbereitschaft heute", kanal_nettoanteil: "Kanalanteil", herstellkosten: "Herstellkosten", bass_smax: "Obergrenze s_max", renovationszyklus: "Renovationszyklus", bass_q: "Referenzeffekt q", anteil_zielsegment: "4/5★-Anteil Bestand", entkalkung_vergessen_anteil: "Vergessene Entkalkung" };
+  const wtxt = (x) => (typeof x.wert === "number" && x.wert < 1 ? pct(x.wert, 0) : f(x.wert));
+  const labels = sens.map((x) => `${KURZ[x.key] || x.key} (${wtxt(x)})`);
+  s.addChart(pres.charts.BAR, [
+    { name: "Annahme −20 %", labels, values: sens.map((x) => Math.round((x.minus - basis) / 1000)) },
+    { name: "Annahme +20 %", labels, values: sens.map((x) => Math.round((x.plus - basis) / 1000)) },
   ], chartOpts({
-    x: 0.5, y: 1.55, w: 7.0, h: 5.0, chartColors: [HEX.teal, HEX.navy], lineSize: 3, lineDataSymbol: "none",
-    showLegend: true, legendPos: "b", showTitle: true, title: "CHF pro Gerät und Jahr nach Nutzungen pro Jahr", valAxisMajorUnit: 100,
-    catAxisTitle: "Nutzungen pro Gerät und Jahr", showCatAxisTitle: true, catAxisTitleFontSize: 11, catAxisTitleColor: HEX.gray,
+    x: 0.5, y: 1.55, w: 7.6, h: 5.0, barDir: "bar", barGrouping: "clustered", catAxisOrientation: "maxMin", catAxisLabelFontSize: 10, catAxisLabelPos: "low",
+    chartColors: [HEX.red, HEX.teal], showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 9, dataLabelFormatCode: "#,##0",
+    showLegend: true, legendPos: "b", legendFontSize: 10, showTitle: true, title: "Veränderung Barwert, TCHF", titleFontSize: 11, valAxisLabelFontSize: 9, barGapWidthPct: 40,
   }));
-  head(s, `Break-even bei ~${f(M.ppfBreakEven)} Nutzungen pro Jahr`, 7.85, 1.6, 4.9);
+  head(s, "Was das für den Pilot heisst", 8.4, 1.6, 4.4);
+  const top = sens[0], neg = sens.filter((x) => Math.min(x.minus, x.plus) < 0);
   bullets(s, [
-    `Entspricht ~${f(M.ppfProNacht)} Nutzungen pro belegter Nacht bei ${pct(v("auslastung"), 0)} Auslastung`,
-    "Geberit bleibt Eigentümer; das Hotel zahlt nur bei Nutzung und kann das Dusch-WC trotzdem als Ausstattung bewerben",
-    "Pilot begrenzt auf 10 Geräte oder 10 % der Zimmer pro Kunde",
-  ], { x: 7.85, y: 2.0, w: 4.9, h: 2.4, fontSize: 13 });
-  card(s, 7.85, 4.45, 4.9, 2.05);
-  txt(s, [{ text: "Vor einer Freigabe zu klären", options: { bold: true, color: C.accent1, breakLine: true } },
-    { text: "Was zählt als Nutzung (Sensor, Datenschutz)? Wer trägt Installation und Reparatur? Wie wird Geberits Vorleistung (Capex, Restwert) finanziert?" }], { x: 8.05, y: 4.55, w: 4.5, h: 1.85, fontSize: 13 });
+    { b: "Zahlungsbereitschaft:", t: `heute angenommen ${chf(M.bass.ref)} – Gabor-Granger mit 8–10 Hoteliers im Pilot.` },
+    { b: "Kanal und Kosten:", t: "Kanalanteil und Herstellkosten mit Vertrieb und Controlling vor Gate-Review bestätigen." },
+    { b: "Markt:", t: "Obergrenze, Renovationszyklus und 4/5★-Anteil über die Projektliste (Pipeline) prüfen." },
+    { b: "Robust:", t: sens.every((x) => Math.min(x.minus, x.plus) > 0) ? "In allen Varianten bleibt der Barwert positiv." : `Negativ wird er nur bei −20 % ${neg.map((x) => KURZ[x.key] || x.key).join(" bzw. ")}.` },
+  ], { x: 8.4, y: 2.0, w: 4.4, h: 4.5, fontSize: 12 });
 }
 
 // A5 NAVIGATOR
@@ -598,10 +596,10 @@ pres.addSection({ title: "Anhang" });
     ["Leitfrage", "Folien", "Kernaussage"],
     ["1 · Angebot und Geschäftsmodell", "3", "B2B-Objektgeschäft; Zielkunde Hotelier mit Flotte; Hauptgegner Standard-WC"],
     ["2 · Positionierung und Value Message", "4", `Mehr Leistung für wenig Aufpreis; ${M.rappenGerundet} Rappen pro Gästenacht`],
-    ["3 · Analyse und Informationen", "A2, A3", "Kosten und Wettbewerb ausreichend; Hotelier-WTP kommt aus dem Pilot"],
+    ["3 · Analyse und Informationen", "A2, A3, A4", "Kosten und Wettbewerb ausreichend; Hotelier-WTP kommt aus dem Pilot"],
     ["4 · Preisfestsetzung", "5, 6", "Ein Preismodell pro Phase: Basis, Cost-Plus, Mitbewerber, wertorientiert"],
     ["5 · Behavioral Pricing", "7", "Ankerwechsel, Referenzpreis, Framing, Kompromisseffekt, Schwellenpreise"],
-    ["6 · Preisdifferenzierung und Online", "7, A4", "Mengenstaffel je Standort; Features separat bepreist; Pay-per-Flush als Option (Anhang)"],
+    ["6 · Preisdifferenzierung und Online", "7", "Projektpreis ab 5 Geräten; Features separat bepreist, Einzelkauf mit Aufschlag"],
     ["7 · Umsetzung", "8, A1", "Preishoheit, Konditionen, Vertriebsanreize, Controlling"],
     ["8 · Internationale Preispolitik", "8", "Deutschland zuerst, lokaler Euro-Preis, Korridor DE/AT"],
     ["9 · Preisveränderungen", "2, 5, 9, A1", `Einführungsangebot ${M.einfuehrungJahre} J., dann Cost-Plus; Features über Gates`],

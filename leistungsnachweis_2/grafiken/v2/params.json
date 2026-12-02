@@ -1,12 +1,6 @@
 {
-  "_hinweis": "ZENTRALE PARAMETER fuer LN2 v2. Nur hier Werte aendern, dann 'node model.js' (Pruefung) und 'node build_v2.js' (Deck neu bauen). Alle abgeleiteten Zahlen (Vollkosten, Cost-Plus-Preis, Fleet-Preis, Mindestpreise, Hotelnutzen, Business Case, DE/AT-Preise, Value Message) werden in model.js berechnet. Typ: Fakt | Teaminput | Annahme.",
-  "_favoriten": [
-    "einfuehrung_rabatt",
-    "costplus_zuschlag",
-    "wertabschoepfung_features",
-    "bass_q",
-    "herstellkosten"
-  ],
+  "_hinweis": "ZENTRALE PARAMETER fuer LN2 v2. Nur hier Werte aendern, dann 'node model.js' (Pruefung) und 'node build_v2.js' (Deck neu bauen). Alle abgeleiteten Zahlen (Vollkosten, Cost-Plus-Preis, Fleet-Preis, Mindestpreise, Hotelnutzen, Business Case, DE/AT-Preise, Value Message) werden in model.js berechnet. Typ: Fakt | Interne Angabe | Annahme.",
+  "_favoriten": [],
   "jahre": {
     "wert": [
       2027,
@@ -16,42 +10,31 @@
       2031,
       2032,
       2033,
-      2034,
-      2035,
-      2036
+      2034
     ],
     "label": "Planjahre",
-    "typ": "Annahme"
+    "typ": "Annahme",
+    "herleitung": "Planungshorizont 2027–2034 (8 Jahre)"
   },
   "mwst_ch": {
     "wert": 0.081,
     "label": "MwSt. Schweiz",
-    "typ": "Fakt"
+    "typ": "Fakt",
+    "herleitung": "Gesetzlicher Normalsatz Schweiz ab 2024"
   },
   "herstellkosten": {
     "wert": 250,
     "label": "Herstellkosten",
-    "typ": "Teaminput",
+    "typ": "Interne Angabe",
     "herleitung": "Interne Angabe; mit Controlling als Ist-Kosten bestätigen",
     "folien": "5"
   },
-  "kosten_logistik": {
-    "wert": 15,
-    "label": "Logistik/Verpackung",
-    "typ": "Teaminput",
-    "herleitung": "Teamvorgabe: variable Kosten total max. CHF 300 (HK 250 + 50); Aufteilung im Team festgelegt"
-  },
-  "kosten_garantie": {
-    "wert": 15,
-    "label": "Garantie/Retouren",
-    "typ": "Teaminput",
-    "herleitung": "Teamvorgabe: variable Kosten total max. CHF 300 (HK 250 + 50); Aufteilung im Team festgelegt"
-  },
-  "kosten_projektsupport": {
-    "wert": 20,
-    "label": "Projektsupport",
-    "typ": "Teaminput",
-    "herleitung": "Teamvorgabe: variable Kosten total max. CHF 300 (HK 250 + 50); Aufteilung im Team festgelegt"
+  "kosten_weitere_variabel": {
+    "wert": 50,
+    "label": "Weitere variable Kosten pro Gerät (Logistik, Garantie, Projektsupport)",
+    "typ": "Interne Angabe",
+    "herleitung": "Vorgabe: variable Kosten total max. CHF 300 (HK 250 + 50)",
+    "folien": "5, 9"
   },
   "kanal_nettoanteil": {
     "wert": 0.7,
@@ -60,25 +43,11 @@
     "herleitung": "Dreistufiger Vertrieb; 30 % bleiben bei Grosshandel und Installateur",
     "folien": "5, 9"
   },
-  "kanal_nettoanteil_features": {
-    "wert": 1.0,
-    "label": "Kanal: Nettoerlös-Anteil der Features (Fleet, Predict, Care – Direktverkauf)",
+  "kannibalisierung_chf": {
+    "wert": 24,
+    "label": "Kannibalisierung: entgangener Geberit-DB pro verkauftem Alba",
     "typ": "Annahme",
-    "herleitung": "Software und Service direkt über Hotelportal/Servicevertrag",
-    "folien": "9"
-  },
-  "kannibalisierung_anteil": {
-    "wert": 0.2,
-    "label": "Kannibalisierung: Anteil der ersetzten WCs, die sonst eine Geberit-Keramik wären",
-    "typ": "Annahme",
-    "herleitung": "Geberit ist bei Hotel-Keramik kleiner als der Wettbewerb; 80 % wären Konkurrenzprodukte",
-    "folien": "9"
-  },
-  "db_geberit_keramik": {
-    "wert": 120,
-    "label": "Kannibalisierung: entgangener DB je ersetzter Geberit-Keramik (z. B. iCon)",
-    "typ": "Annahme",
-    "herleitung": "iCon netto ~CHF 429 × 70 % Kanal ≈ CHF 300 Erlös, ~40 % DB",
+    "herleitung": "20 % der ersetzten WCs wären sonst eine Geberit-Keramik × CHF 120 DB",
     "folien": "9"
   },
   "gemeinkosten_pro_geraet": {
@@ -102,72 +71,56 @@
     "herleitung": "Einheitliche Regel: Geberit schöpft 60 % des Hotelnutzens ab, 40 % bleiben als Kaufanreiz beim Hotel; im Pilot zu validieren",
     "folien": "6, A3"
   },
-  "buendelrabatt_care": {
-    "wert": 0.01,
-    "label": "Bündelrabatt Care-Paket ggü. Summe Fleet-Paket + Predict + Care",
-    "typ": "Annahme",
-    "herleitung": "Care-Paket als Schwellenpreis knapp unter der Summe der Einzelteile",
-    "folien": "6"
-  },
-  "ziel_ebitda_marge": {
-    "wert": 0.3,
-    "label": "Ziel-EBITDA-Marge (Benchmark: ab wann erreicht das Alba-Programm Konzernniveau?)",
-    "typ": "Annahme",
-    "herleitung": "Orientierung an Geberit-Konzern 2025: 29.4 % (Fakt, Geschäftsbericht)",
-    "folien": "5"
-  },
   "geberit_ebitda_2025": {
     "wert": 0.294,
     "label": "Geberit EBITDA-Marge 2025",
-    "typ": "Fakt"
+    "typ": "Fakt",
+    "herleitung": "Geberit Geschäftsbericht 2025 (EBITDA-Marge 29.4 %)"
   },
   "einfuehrung_rabatt": {
     "wert": 0.3,
     "label": "Einführungsrabatt auf Listenpreis («Geberit AquaClean Jahre»)",
-    "typ": "Teaminput",
+    "typ": "Interne Angabe",
     "herleitung": "30 % auf den Privat-Listenpreis CHF 1'000 = CHF 700; öffentlicher Listenpreis als Anker",
     "folien": "2, 5"
   },
   "einfuehrung_jahre": {
     "wert": 2,
     "label": "Dauer Einführungsangebot (Jahre)",
-    "typ": "Teaminput",
+    "typ": "Interne Angabe",
     "herleitung": "2 Jahre (2027–2028): länger wäre ein Dauerrabatt und würde Vorratsbestellungen fördern",
     "folien": "2, 5, A1"
   },
-  "einzelpreis_fleet": {
-    "wert": 249,
-    "label": "Fleet einzeln (1–4 Geräte)",
-    "typ": "Annahme"
+  "fleet_start_jahr": {
+    "wert": 2031,
+    "label": "Launch Fleet-Paket (Jahr)",
+    "typ": "Interne Angabe",
+    "herleitung": "Fleet-Funktion technisch fast fertig entwickelt → Launch 2031 inkl. Preiserhöhung (2-Jahres-Rhythmus)",
+    "folien": "2, 6, 9"
   },
-  "einzelpreis_predict": {
-    "wert": 129,
-    "label": "Predict einzeln (1–4 Geräte)",
-    "typ": "Annahme"
+  "predict_start_jahr": {
+    "wert": 2033,
+    "label": "Launch Predict (Jahr)",
+    "typ": "Interne Angabe",
+    "herleitung": "Zweites Feature im 2-Jahres-Abstand; Care entfällt (durch B2B-Betreuung teilweise abgedeckt)",
+    "folien": "2, 6, 9"
   },
-  "einzelpreis_care": {
-    "wert": 299,
-    "label": "Care einzeln (1–4 Geräte)",
-    "typ": "Annahme"
+  "einzelkauf_aufschlag": {
+    "wert": 0.5,
+    "label": "Aufschlag Einzelkauf (1–4 Geräte) auf die Paket-Featurepreise",
+    "typ": "Annahme",
+    "herleitung": "Features einzeln 50 % teurer als im Paket: Anreiz zur Mindestmenge",
+    "folien": "7"
   },
   "featurekosten_fleet": {
-    "wert": 70,
+    "wert": 40,
     "label": "Kosten Fleet pro Gerät",
-    "typ": "Annahme"
+    "typ": "Annahme",
+    "herleitung": "Software auf vorhandener App-Hardware: Plattform- und Supportanteil pro Gerät"
   },
   "featurekosten_predict": {
     "wert": 45,
     "label": "Kosten Predict pro Gerät",
-    "typ": "Annahme"
-  },
-  "featurekosten_care": {
-    "wert": 160,
-    "label": "Kosten Care pro Gerät (3 Jahre)",
-    "typ": "Annahme"
-  },
-  "featurekosten_care_bundle": {
-    "wert": 130,
-    "label": "Kosten Care bei ≥10 Geräten (gebündelte Anfahrt)",
     "typ": "Annahme"
   },
   "takerate_fleet": {
@@ -180,29 +133,9 @@
     "label": "Take-Rate Predict",
     "typ": "Annahme"
   },
-  "takerate_care": {
-    "wert": 0.25,
-    "label": "Take-Rate Care",
-    "typ": "Annahme"
-  },
-  "fleet_ab_jahr": {
-    "wert": 2030,
-    "label": "Start Phase 3 (Fleet)",
-    "typ": "Annahme"
-  },
-  "wert_ab_jahr": {
-    "wert": 2031,
-    "label": "Start Phase 4 (Predict/Care)",
-    "typ": "Annahme"
-  },
   "staffel_fleet_ab": {
     "wert": 5,
-    "label": "Fleet-Bundle ab Geräten je Standort",
-    "typ": "Annahme"
-  },
-  "staffel_care_ab": {
-    "wert": 10,
-    "label": "Care-Bundle ab Geräten je Standort",
+    "label": "Projektpreis und Feature-Pakete ab Geräten je Standort",
     "typ": "Annahme"
   },
   "szenario_skimming_preise": {
@@ -212,8 +145,6 @@
       999,
       949,
       899,
-      849,
-      849,
       849,
       849,
       849
@@ -239,13 +170,13 @@
     "wert": 140000,
     "label": "Kosten pro FTE B2B-PM (CHF/Jahr, inkl. Sozialleistungen)",
     "typ": "Annahme",
-    "herleitung": "Aus Teaminput 2027 (0.5 FTE = 70k) abgeleitet",
+    "herleitung": "Aus interner Angabe 2027 (0.5 FTE = 70k) abgeleitet",
     "folien": "A3"
   },
   "b2b_pm_zeitanteil": {
     "wert": 0.2,
     "label": "Zeitanteil der B2B-PMs für das Alba-Programm",
-    "typ": "Teaminput",
+    "typ": "Interne Angabe",
     "herleitung": "PMs betreuen Hotels über alle Produkte und sind ohnehin da; dem Programm wird nur der Opportunitätsanteil von max. 20 % belastet",
     "folien": "9, A3"
   },
@@ -255,8 +186,6 @@
       50000,
       60000,
       70000,
-      80000,
-      80000,
       80000,
       80000,
       80000,
@@ -275,8 +204,6 @@
       40000,
       30000,
       30000,
-      30000,
-      30000,
       30000
     ],
     "label": "Installateur-Schulungen, CHF/Jahr",
@@ -288,8 +215,6 @@
       20000,
       10000,
       10000,
-      0,
-      0,
       0,
       0,
       0,
@@ -309,11 +234,9 @@
       80000,
       70000,
       70000,
-      70000,
-      70000,
       70000
     ],
-    "label": "Fleet/Care: Feldtest, Entwicklung, Plattformbetrieb, CHF/Jahr",
+    "label": "Fleet/Predict: Feldtest, Entwicklung, Plattformbetrieb, CHF/Jahr",
     "typ": "Annahme",
     "folien": "A3"
   },
@@ -327,7 +250,7 @@
   "pilot_hotels": {
     "wert": 10,
     "label": "Pilot-Hotels 2027",
-    "typ": "Teaminput"
+    "typ": "Interne Angabe"
   },
   "exit_min_geraete": {
     "wert": 50,
@@ -370,14 +293,14 @@
     "folien": "9, A3"
   },
   "bass_delta": {
-    "wert": 1.0,
+    "wert": 1,
     "label": "δ: Zahlungsbereitschaft steigt mit der Durchdringung (ZB = Referenzpreis × (1 + δ·s/s_max))",
     "typ": "Annahme",
     "folien": "9"
   },
   "bass_referenzpreis": {
     "wert": 790,
-    "label": "Referenzpreis der Diffusion (bei diesem Preis wirken p und q unverändert)",
+    "label": "Zahlungsbereitschaft der Hotels heute (Start-Referenzpreis der Diffusion)",
     "typ": "Annahme",
     "folien": "9"
   },
@@ -481,10 +404,10 @@
   "gate_anteile": {
     "wert": [
       0.008,
-      0.06,
-      0.08
+      0.03,
+      0.06
     ],
-    "label": "Gates: G1 Review Einführung (Anteil), G2 Fleet, G3 Care",
+    "label": "Gates: Review Einführung, G2 Fleet (Mindestanteil Vorjahr), G3 Predict",
     "typ": "Annahme"
   },
   "hotelstars_punkte": {
@@ -499,10 +422,40 @@
     "typ": "Fakt",
     "herleitung": "Hotelstars Union Kriterienkatalog 2025–2030, Kriterium 147: «30 % der Zimmer mit Dusch-WC» (optional, 5 Punkte)"
   },
-  "vorfaelle_pro_jahr": {
-    "wert": 0.3333333333,
-    "label": "Vorfälle pro Gerät und Jahr (1 in 3 Jahren)",
-    "typ": "Teaminput"
+  "ausfallrate_mit_entkalkung": {
+    "wert": 0.027,
+    "label": "Ausfallrate pro Gerät und Jahr bei jährlicher Entkalkung",
+    "typ": "Fakt",
+    "herleitung": "Q-Abteilung Geberit: 3–8 % kumuliert über 3 Jahre (1–2.7 %/Jahr); wir rechnen mit der oberen Grenze 2.7 %/Jahr. Badewannenkurve: Jahr 1 1.5–3 %, Jahr 2 0.5–2 %, Jahr 3 1–3 %. Gilt nur bei jährlicher Entkalkung",
+    "folien": "6, A3"
+  },
+  "ausfallrate_ohne_entkalkung": {
+    "wert": 0.15,
+    "label": "Ausfallrate pro Gerät und Jahr bei vergessener Entkalkung",
+    "typ": "Interne Angabe",
+    "herleitung": "Eigene Einschätzung (verkalkte Ventile/Düsen, v. a. bei hartem Wasser)",
+    "folien": "6, A3"
+  },
+  "entkalkung_vergessen_anteil": {
+    "wert": 0.3333333333333333,
+    "label": "Anteil Geräte, deren Entkalkung ohne Predict vergessen/verschoben wird",
+    "typ": "Interne Angabe",
+    "herleitung": "Eigene Einschätzung: ein Drittel",
+    "folien": "6, A3"
+  },
+  "entkalkung_kosten": {
+    "wert": 50,
+    "label": "Kosten einer Entkalkung pro Gerät (Personal/Techniker inkl. Mittel)",
+    "typ": "Interne Angabe",
+    "herleitung": "Eigene Einschätzung: ca. CHF 50",
+    "folien": "6, A3"
+  },
+  "predict_entkalkung_einsparung": {
+    "wert": 0.3,
+    "label": "Predict: eingesparte Entkalkungen durch Bedarf statt Kalender",
+    "typ": "Annahme",
+    "herleitung": "Wasserhärte und Nutzung bestimmen den Zeitpunkt; weiches Wasser/wenig belegte Zimmer brauchen seltener",
+    "folien": "6, A3"
   },
   "kosten_pro_vorfall": {
     "wert": 400,
@@ -511,18 +464,19 @@
   },
   "vermeidbar_fleet": {
     "wert": 0.5,
-    "label": "Durch Fleet vermeidbarer Anteil",
+    "label": "Fleet: durch schnelle Reaktion vermiedener Anteil der Defektfolgen",
     "typ": "Annahme"
   },
   "vermeidbar_predict": {
-    "wert": 0.25,
-    "label": "Zusätzlich durch Predict vermeidbar",
+    "wert": 0.5,
+    "label": "Predict: durch Früherkennung vermeidbarer Anteil der Defekte",
     "typ": "Annahme"
   },
   "admin_ersparnis_jahr": {
-    "wert": 10,
-    "label": "Koordinationsersparnis pro Gerät/Jahr",
-    "typ": "Annahme"
+    "wert": 35,
+    "label": "Fleet: eingesparte Kontrollgänge/Koordination pro Gerät und Jahr (CHF)",
+    "typ": "Annahme",
+    "herleitung": "ca. 0.5 h Haustechnik pro Gerät und Jahr à CHF 70 (Status, Fehlercodes, Entkalkungsstand zentral statt Kontrollgang im Zimmer)"
   },
   "zimmer_db_nacht": {
     "wert": 150,
@@ -530,9 +484,10 @@
     "typ": "Annahme"
   },
   "naechte_ausfall_vorfall": {
-    "wert": 1,
+    "wert": 2,
     "label": "Gesperrte Nächte pro Vorfall",
-    "typ": "Annahme"
+    "typ": "Annahme",
+    "herleitung": "Techniker und Ersatzteil: realistisch 2 Nächte"
   },
   "kalkulationszins": {
     "wert": 0.05,
@@ -540,9 +495,10 @@
     "typ": "Annahme"
   },
   "nutzen_jahre": {
-    "wert": 3,
+    "wert": 6,
     "label": "Bewertungszeitraum Hotelnutzen",
-    "typ": "Annahme"
+    "typ": "Annahme",
+    "herleitung": "Halbe Nutzungsdauer des Hotelbads (12 Jahre); Features wirken über die ganze Lebensdauer"
   },
   "kosten_elektroanschluss": {
     "wert": 150,
@@ -568,18 +524,20 @@
   },
   "alba_ladenpreis": {
     "wert": 899,
-    "label": "Alba Ladenpreis (CH, brutto)",
-    "typ": "Fakt"
+    "label": "Alba Strassenpreis CH brutto (nur Referenz für das Preisniveau DE/AT, nicht auf den Folien)",
+    "typ": "Fakt",
+    "herleitung": "Projekt-Marktanalyse (CH-Händlerpreis, Momentaufnahme)"
   },
   "alba_richtpreis": {
     "wert": 1143,
     "label": "Alba Richtpreis (CH, brutto)",
-    "typ": "Fakt"
+    "typ": "Fakt",
+    "herleitung": "Projekt-Marktanalyse (Geberit-Richtpreis CH)"
   },
   "alba_listenpreis_privat_netto": {
     "wert": 1000,
     "label": "Alba Privatkunden-Listenpreis exkl. MwSt.",
-    "typ": "Teaminput",
+    "typ": "Interne Angabe",
     "herleitung": "Interner Listen-/Richtpreis Privatkunden; Basis für Szenario «Konstant»",
     "folien": "9"
   },
@@ -607,12 +565,8 @@
       }
     ],
     "label": "Direkte Peers (CH-Händlerpreise, brutto)",
-    "typ": "Fakt"
-  },
-  "mera_uvp_at_eur": {
-    "wert": 6234,
-    "label": "Mera Comfort UVP Österreich (EUR)",
-    "typ": "Fakt"
+    "typ": "Fakt",
+    "herleitung": "Projekt-Marktanalyse: CH-Händlerpreise brutto (Momentaufnahme)"
   },
   "strassenpreis_de_eur": {
     "wert": [
@@ -620,12 +574,14 @@
       900
     ],
     "label": "Alba online DE (EUR brutto)",
-    "typ": "Fakt"
+    "typ": "Fakt",
+    "herleitung": "Projekt-Marktanalyse: Online-Händler DE, Spanne"
   },
   "mwst_de": {
     "wert": 0.19,
     "label": "MwSt. Deutschland",
-    "typ": "Fakt"
+    "typ": "Fakt",
+    "herleitung": "Gesetzlicher Normalsatz Deutschland"
   },
   "strassenpreis_at_eur": {
     "wert": 850,
@@ -635,12 +591,14 @@
   "uvp_at_eur": {
     "wert": 1194,
     "label": "Alba UVP Österreich",
-    "typ": "Fakt"
+    "typ": "Fakt",
+    "herleitung": "Projekt-Marktanalyse: Geberit UVP Österreich"
   },
   "mwst_at": {
     "wert": 0.2,
     "label": "MwSt. Österreich",
-    "typ": "Fakt"
+    "typ": "Fakt",
+    "herleitung": "Gesetzlicher Normalsatz Österreich"
   },
   "wechselkurs_eur_chf": {
     "wert": 0.924,
@@ -648,30 +606,5 @@
     "typ": "Fakt",
     "herleitung": "Mittelkurs 18.11.2026 (1 EUR = 0.924 CHF)",
     "folien": "8, 9"
-  },
-  "ppf_installation": {
-    "wert": 150,
-    "label": "Pay-per-Flush: Installation",
-    "typ": "Annahme"
-  },
-  "ppf_abschreibung_jahre": {
-    "wert": 5,
-    "label": "Pay-per-Flush: Abschreibung (Jahre)",
-    "typ": "Annahme"
-  },
-  "ppf_service_jahr": {
-    "wert": 45,
-    "label": "Pay-per-Flush: Service pro Jahr",
-    "typ": "Annahme"
-  },
-  "ppf_connectivity_jahr": {
-    "wert": 25,
-    "label": "Pay-per-Flush: Connectivity/Admin pro Jahr",
-    "typ": "Annahme"
-  },
-  "ppf_gebuehr": {
-    "wert": 0.2,
-    "label": "Pay-per-Flush: Gebühr pro Nutzung",
-    "typ": "Annahme"
   }
 }
