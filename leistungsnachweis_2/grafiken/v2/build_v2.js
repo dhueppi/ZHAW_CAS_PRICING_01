@@ -205,7 +205,7 @@ pres.addSection({ title: "Einstieg" });
   bullets(s, [
     `DACH-Vertrieb ab ${J[0]} zum Hotel-MNSP ${eur(p1)}. Ab 2029 gilt der kostenbasierte MNSP von ${eur(cp)}.`,
     `10 Referenzhotels mit Pilotressourcen von ${eur(M.pilotBudget)}, davon ${eur(M.pilotCashKosten)} Cash.`,
-    "Features folgen erst nach bestandenem Gate. Der Barwert zeigt den Pilot-Cashfall, nicht den Roll-out.",
+    "Feature-Aufpreise folgen erst nach Nutzennachweis. Die Szenarien zeigen kumulierte Modellbeiträge, keinen vollständigen EBIT.",
   ], { x: 1.1, y: 4.04, w: 11.1, h: 0.98, fontSize: 13.5, color: C.background1, paraSpaceAfter: 2 });
   const steps = [["PHASE 1", "Basis-MNSP", eur(p1)], ["PHASE 2", "Cost-Plus-MNSP", eur(cp)], ["PHASE 3", "Fleet-MNSP", eur(M.fleetPaket)], ["PHASE 4", "Predict-MNSP", eur(M.predictPaket)]];
   steps.forEach((st, i) => {
@@ -221,7 +221,7 @@ pres.addSection({ title: "Big Picture" });
 {
   const yearLabel = (a, b) => a > L ? `nach ${J[L]}` : b <= a ? String(J[a]) : `${J[a]} bis ${J[Math.min(b, L)]}`;
   const s = content("Big Picture", "BIG PICTURE · PENETRATIONSSTRATEGIE", "Vom Preis eines normalen WCs zum belegten Hotelnutzen",
-    `Geberit legt den Nettopreis in EUR pro Gerät fest. Grosshandel und Installateure bestimmen ihren Weiterverkaufspreis; diese Preise sind nicht Teil der Berechnung. All-in-Kosten* und Consumer-MNSP* sind interne, vertrauliche, nicht bestätigte Schätzungen (Details in A1/A3).`);
+    `DACH-Modell: Geberit setzt den MNSP in EUR. Lokale Vertriebsgesellschaften verhandeln Konditionen mit Grosshandel und Installateuren eigenständig; sie variieren je Land und sind nicht modelliert. All-in-Kosten* und Consumer-MNSP* sind interne, vertrauliche, nicht bestätigte Schätzungen (A1/A3).`);
   txt(s, "Wir machen den Einstieg mit einem zeitlich begrenzten Hotelpreis leichter. Danach setzen wir den Preis auf Basis der gesamten Kosten fest. Höhere Preise für Zusatzfunktionen folgen erst, wenn der Nutzen im Hotel belegt ist.", {
     x: 0.6, y: 1.55, w: 12.1, h: 0.7, fontSize: 16, color: C.text1, margin: 0,
   });
@@ -248,7 +248,7 @@ pres.addSection({ title: "Big Picture" });
     }
   });
   const gates = [
-    ["G1 · 2029", "Einführung endet bei ausreichenden Referenzen und positivem Deckungsbeitrag je Gerät."],
+    ["G1 · 2029", "€ 450 gilt planmässig; G1 steuert die DACH-Ausweitung."],
     [`G2 · ${yr(iFleet)}`, "Fleet wird bepreist, sobald der Feldtest den betrieblichen Nutzen bestätigt."],
     [`G3 · ${yr(iWert)}`, "Predict folgt bei belegtem Hotelnutzen und bestätigter Zahlungsbereitschaft."],
   ];
@@ -291,7 +291,7 @@ pres.addSection({ title: "Angebot & Wert" });
       "Passt auf Geberit-Unterputztechnik ab 2013 – Renovation ohne Wandeingriff",
     ]],
     ["Zielkunde und Vertrieb", [
-      { b: "Preishoheit:", t: "Geberit gibt den MNSP vor. Grosshandel und Installateure bestimmen ihren Weiterverkaufspreis; dieser wird nicht modelliert." },
+      { b: "Preishoheit:", t: "DACH: Geberit setzt den MNSP. Vertriebsgesellschaften verhandeln eigenständig; Konditionen variieren je Land und werden nicht modelliert." },
       { b: "Zielsegment:", t: `4-Sterne-Ketten bei Renovation oder Neubau in DACH; Pipeline: ${f(M.pipeline.projekte)} Projekte, ${pct(M.pipeline.anteil45, 0)} davon 4/5★.` },
       { b: `Pilot ${J[0]}:`, t: `${v("pilot_hotels")} Hotels; Zahlungsbereitschaft und Betriebsnutzen validieren.` },
     ]],
@@ -337,7 +337,7 @@ pres.addSection({ title: "Angebot & Wert" });
       x: 6.78,
       label: "ZUSÄTZLICHE PREISSTRATEGIE",
       title: "Hotel B2B",
-      statement: "Vom Standard-WC\nzum Dusch-WC",
+      statement: "Mehr Hygiene & Komfort\nfür Hotelgäste",
       points: [
         { b: "Kaufkontext:", t: "Ausstattung vieler Zimmer, Projekte und Renovationen." },
         { b: "Bedarf:", t: "Gästeerlebnis, Hotelklassifizierung und betriebliche Anforderungen." },
@@ -359,7 +359,7 @@ pres.addSection({ title: "Angebot & Wert" });
   });
 
   card(s, 0.8, 5.82, 11.73, 0.66, C.text2);
-  txt(s, "Die Consumer-Strategie bleibt bestehen. Das Hotelgeschäft braucht eine eigene B2B-Preislogik für andere Kundenbedürfnisse.", {
+  txt(s, "Value Message: „Ein spürbares Hygiene- und Komfortplus für Gäste – als planbares Upgrade fürs Hotelportfolio.“", {
     x: 1.08, y: 5.97, w: 11.2, h: 0.32, fontSize: 15, bold: true, color: C.background1, margin: 0,
   });
 }
@@ -459,8 +459,8 @@ function phaseHead(s, x, label, fill, fc) {
     showLegend: false, showTitle: true, title: "EUR je Gerät · Geberit- vs. geschätzter Peer-MNSP", titleFontSize: 10, valAxisHidden: true, valGridLine: { style: "none" }, barGapWidthPct: 40,
   }));
   bullets(s, [
-    { b: `${eur(M.fleetPaket)} MNSP:`, t: `Cost-Plus ${eur(cp)} + Fleet-Aufpreis ${eur(M.preisFleet)} auf Basis des modellierten Hotelnutzens.` },
-    { b: "Peerpreise:", t: `MNSP-Schätzung = beobachteter Onlinepreis ÷ ${f(v("onlinepreis_mnsp_faktor"), 0)}; nur Orientierung, keine verifizierten Wettbewerber-MNSP.` },
+    { b: "Fleet:", t: "Jederzeitiger Überblick über den Zustand der Geräteflotte; Meldungen bei Ausfall oder Wartungsbedarf." },
+    { b: "Predict:", t: "Prädiktive Ausfallanalyse – handeln, bevor ein Ausfall eintritt." },
   ], { x: 0.6, y: 4.8, w: 5.95, h: 1.7, fontSize: 12 });
 
   phaseHead(s, 6.8, `PHASE 4 · WERTORIENTIERT · AB ${yr(iWert)}`, C.text2, C.background1);
@@ -474,7 +474,7 @@ function phaseHead(s, x, label, fill, fc) {
   card(s, 6.8, 4.95, 5.95, 1.55, "E9F0FB");
   txt(s, [
     { text: `MNSP-Treppe: ${eur(cp)} Basis + ${eur(M.preisFleet)} Fleet = ${eur(M.fleetPaket)}; danach +${eur(M.preisPredict)} Predict = ${eur(M.predictPaket)}.`, options: { bold: true, color: C.text2, breakLine: true } },
-    { text: `Nutzenmodell: ${v("nutzen_jahre")} Jahre, ${pct(v("kalkulationszins"), 0)} Diskontsatz; Kostenvermeidung bei Entkalkung, Service und Ausfällen. Annahmen in A3; WTP im Hotelpilot validieren.`, options: { color: C.text2 } },
+    { text: `Erwartete Einsparungen über ${v("nutzen_jahre")} Jahre, mit ${pct(v("kalkulationszins"), 0)} Kalkulationszins auf heute bezogen. Kostenvermeidung bei Entkalkung, Service und Ausfällen; Annahmen in A3, Zahlungsbereitschaft im Hotelpilot validieren.`, options: { color: C.text2 } },
   ], { x: 7.02, y: 5.08, w: 5.5, h: 1.27, fontSize: 11, margin: 0 });
 }
 
@@ -515,13 +515,13 @@ pres.addSection({ title: "Markt & Umsetzung" });
 // 9 GATE-GOVERNANCE
 pres.addSection({ title: "Entscheid" });
 {
-  const s = content("Entscheid", "LEITFRAGE 7 · GATE-GOVERNANCE", "Jeder Preisschritt hat klare Go/No-Go-Kriterien – die GL behält die Kontrolle",
-    "Gate-Schwellen basieren auf den Modellannahmen in Anhang A1. Internationale Preise werden lokal hergeleitet (Anhang A3); diese Freigabelogik gilt für alle Märkte.");
+  const s = content("Entscheid", "LEITFRAGE 7 · GATE-GOVERNANCE", "Preiswechsel nach Plan – Ausweitung und Features nur mit Nachweis",
+    "G1 steuert die DACH-Ausweitung, nicht den Wechsel auf € 450. G2/G3 steuern die Feature-Aufpreise. Lokale Vertriebsgesellschaften verhandeln Handels- und Installateurkonditionen eigenständig; diese variieren je Land und sind nicht modelliert.");
   const gates = [
     {
-      code: "G1 · 2029", name: "Cost-Plus-MNSP", price: `${eur(p1)} → ${eur(cp)}`,
-      go: `≥${pct(ga[0])} des Kategoriepotenzials (inkl. Vorziehen); ≥6 Hotels; Geräte-DB > 0.`,
-      no: "Ohne Nachweis keine Ausweitung; Einführungspreis wird nicht verlängert.",
+      code: "G1 · 2029 · MNSP-WECHSEL FIX", name: "DACH-Ausweitung", price: `${eur(p1)} → ${eur(cp)}`,
+      go: `≥${pct(ga[0])} Kategoriepotenzial inkl. Vorziehen; ≥6 Hotels, davon ≥3 Referenzfreigaben; Geräte-DB > 0.`,
+      no: `${eur(cp)} gilt wie geplant; ohne Nachweis keine DACH-Ausweitung.`,
     },
     {
       code: `G2 · ${yr(iFleet)}`, name: "Fleet-MNSP", price: `${eur(cp)} → ${eur(M.fleetPaket)}`,
@@ -698,12 +698,12 @@ pres.addSection({ title: "Anhang" });
 }
 // A1 GATES
 {
-  const s = content("Anhang", "ANHANG A1 · GATES UND KPI-COCKPIT", "Drei Preisschritte: feste Zeitpunkte, klare Go/No-Go-Gates",
-    `Einführungsangebot gilt für Projekte, die bis Ende ${J[iG1 - 1]} registriert und bestellt sind; Lieferung nach Bauprogramm, spätestens Ende ${J[iG1]}; Menge ≤ Zimmerzahl des Projekts (keine Vorratskäufe). Gate verfehlt → kein Feature-Schritt, keine Senkung; Ankündigung 6 Monate vorher.`);
+  const s = content("Anhang", "ANHANG A1 · GATES UND KPI-COCKPIT", "G1 steuert die Ausweitung; G2/G3 steuern die Feature-Aufpreise",
+    `Einführungspreis für Projekte, die bis Ende ${J[iG1 - 1]} registriert und bestellt sind (Lieferung spätestens Ende ${J[iG1]}, Menge ≤ Zimmerzahl). G1 verfehlt: ${eur(cp)} gilt planmässig, keine DACH-Ausweitung. G2/G3 verfehlt: keine Feature-Aufpreise. Keine Preissenkung; Ankündigung 6 Monate vorher.`);
   const g = M.gateGeraete;
   table(s, [
     ["Schritt", "Preisschritt", "Auslöser / Durchdringung", "Markt und Kunde", "Ökonomie"],
-    ["1", `Ende Einführung: ${eur(p1)} → ${eur(cp)} (${yr(iG1)})`, `≥${pct(ga[0])} Kategoriepotenzial inkl. Vorziehen; ≥6 Hotels`, "≥3 Referenzfreigaben; Pipeline für Cost-Plus-MNSP gesichert", "Überschuss je Gerät > 0; MNSP-Einhaltung 100 %"],
+    ["G1", `MNSP ${eur(p1)} → ${eur(cp)} (${yr(iG1)}, fix)`, `DACH-Ausweitung: ≥${pct(ga[0])} Kategoriepotenzial inkl. Vorziehen`, "≥6 Hotels, davon ≥3 Referenzfreigaben; Pipeline gesichert", "Überschuss je Gerät > 0; MNSP-Einhaltung 100 %"],
     ["G2", `Fleet-MNSP ${eur(M.fleetPaket)} (${yr(iFleet)})`, `Launch nach Plan; ≥${pct(ga[1])} des bis Vorjahr inkl. Vorziehfenster verfügbaren Kategoriepotenzials (≈${f(g[1])} Geräte)`, `Fleet-Feldtest: Alarm < 15 Min., Ausfallquote ≤ ${pct(v("ausfallrate_mit_entkalkung"))} (Q)`, `Fleet-Zusatzkosten ≤ ${eur(M.featureKosten.fleet)} pro Gerät`],
     ["G3", `Predict-MNSP ${eur(M.predictPaket)} (${yr(iWert)})`, `≥${pct(ga[2])} des bis Vorjahr inkl. Vorziehfenster verfügbaren Kategoriepotenzials (≈${f(g[2])} Geräte)`, "Hotelnutzen bestätigt (Interviews, Fleet-Daten)", `Predict-Zusatzkosten ≤ ${eur(M.featureKosten.predict)} pro Gerät`],
   ], { x: 0.6, y: 1.6, w: 12.15, h: 2.8 }, [0.8, 2.6, 2.75, 3.2, 2.8], { fs: 13, boldFirstCol: true });
@@ -751,8 +751,8 @@ pres.addSection({ title: "Anhang" });
     ["Wettbewerb", `p_W = ${M.bass.pW}, Spillover θ = ${M.bass.theta}`, "Annahme", "Konkurrenz teilt das Potenzial; θ = gegenseitiger Spillover", "10"],
     ["Pilot-Cashkosten, Diskontsatz", `T€ ${tEuro(prog[0])} in 2027; BC-Zins ${pct(v("kalkulationszins_bc"), 0)}`, "Annahme", `Pilot-Cashkosten ${eur(M.pilotCashKosten)}; PM-Kapazität ${eur(M.pmKosten)} bleibt Ressource; geplante Folgeausgaben ${eur(M.geplanteFolgekosten)} bis zum Gate ausgeschlossen.`, "10, 11"],
     ["Features", `Zusatzkosten ${eur(M.featureKosten.fleet)}/${eur(M.featureKosten.predict)}; Basis-Take ${pct(v("takerate_fleet"), 0)}/${pct(v("takerate_predict"), 0)}`, "Annahme", `Take-Rates skalieren mit dem beim Hotel verbleibenden Nutzen, Referenz ${pct(v("takerate_anker_abschoepfung"), 0)}. Paketpreis und -nutzen beeinflussen die Diffusion. Fleet ${yr(iFleet)}, Predict ${yr(iWert)}`, "7, 8, 10"],
-    ["Hotelnutzen", `Ausfall ${pct(v("ausfallrate_mit_entkalkung"))}/J. bzw. ${pct(v("ausfallrate_ohne_entkalkung"), 0)}`, "Fakt/ Intern", `${pct(v("entkalkung_vergessen_anteil"), 0)} vergessen; Entkalkung ${eur(v("entkalkung_kosten"))}; Defekt ${eur(M.kostenDefekt)}; Barwert ${pct(v("kalkulationszins"), 0)} über ${v("nutzen_jahre")} J.`, "7"],
-    ["Preisverantwortung", "Geberit-MNSP in EUR; kein Kanalabschlag", "Entscheid", "Grosshandel / Installateur setzen nachgelagerte Preise; diese sind nicht steuerbar und nicht modelliert.", "alle"],
+    ["Hotelnutzen", `Ausfall ${pct(v("ausfallrate_mit_entkalkung"))}/J. bzw. ${pct(v("ausfallrate_ohne_entkalkung"), 0)}`, "Fakt/ Intern", `${pct(v("entkalkung_vergessen_anteil"), 0)} vergessen; Entkalkung ${eur(v("entkalkung_kosten"))}; Defekt ${eur(M.kostenDefekt)}; 6 Jahre mit ${pct(v("kalkulationszins"), 0)} kalkuliert.`, "7"],
+    ["Preisverantwortung", "DACH-MNSP in EUR; kein Kanalabschlag", "Entscheid", "Lokale Vertriebsgesellschaften verhandeln eigenständig mit Grosshandel und Installateuren; Konditionen variieren je Land und sind nicht modelliert.", "alle"],
     ["Preisszenarien", `Skim ${eur(M.szenario("skimming").preise[0])} → ${eur(M.szenario("skimming").preise[L])}; konstant ${eur(M.szenario("konstant").preise[0])}`, "Annahme", "Szenario-Absätze reagieren auf den jeweiligen MNSP; gleiche Pilot-Cashkosten, Roll-out-Kosten ausgeschlossen.", "10"],
   ], { x: 0.6, y: 1.4, w: 12.15, h: 5.05 }, [2.45, 2.75, 1.0, 5.3, 0.65], { fs: 10, boldFirstCol: true });
 }
@@ -770,14 +770,14 @@ pres.addSection({ title: "Anhang" });
     ["5 · Behavioral Pricing", "8", "Ankerwechsel, Referenzpreis, Framing und Good/Better/Best"],
     ["6 · Preisdifferenzierung und Online", "8", "Projektpreis ab 5 Geräten; Features separat bepreist, Einzelkauf mit Aufschlag"],
     ["7 · Umsetzung", "9, A1", "Preishoheit, Konditionen, Vertriebsanreize, Controlling"],
-    ["8 · Internationale Preispolitik", "A3", "Einheitliche EUR-MNSP; keine Weiterverkaufspreise durch Handelspartner"],
+    ["8 · Internationale Preispolitik", "A3", "DACH-MNSP in EUR; lokale Vertriebsgesellschaften verhandeln Konditionen je Land eigenständig"],
     ["9 · Preisveränderungen", "3, 6, 10, A1", `Einführungsangebot ${M.einfuehrungJahre} J., dann Cost-Plus; Features über Gates`],
   ], { x: 0.6, y: 1.6, w: 12.15, h: 4.8 }, [3.6, 1.3, 7.25], { fs: 13, boldFirstCol: true });
 }
 
 // A5 MATHEMATISCHE GRUNDMODELLE AUS DER LITERATUR
 {
-  const s = content("Anhang", "ANHANG A5 · MATHEMATISCHE MODELLE", "Drei etablierte Modelle steuern die Rechnung",
+  const s = content("Anhang", "ANHANG A5 · MATHEMATISCHE MODELLE", "Zwei etablierte Modelle und die Preislogik",
     "Projektspezifische Erweiterungen für Wettbewerb, Marktzufluss, Vorziehen und Feature-Take sind Modellannahmen (A3), keine Literaturformeln.");
   const topCard = (x, title, formula, description, source, fontSize = 19) => {
     const y = 1.62, w = 5.95, h = 2.2;
@@ -802,19 +802,13 @@ pres.addSection({ title: "Anhang" });
     18,
   );
   card(s, 0.6, 4.0, 12.15, 2.15, "F7F9FC");
-  txt(s, "BARWERT · ZUKÜNFTIGE BETRÄGE IN HEUTIGE EURO UMWANDELN", {
+  txt(s, "WIE DER HOTELNUTZEN DIE FEATUREPREISE STÜTZT", {
     x: 0.82, y: 4.17, w: 11.7, h: 0.28, fontSize: 13, bold: true, color: C.accent1, margin: 0,
   });
-  txt(s, "Barwert = Σ CF_t / (1 + r)^t", {
-    x: 0.82, y: 4.62, w: 4.5, h: 0.45, fontSize: 20, bold: true, color: C.text2, margin: 0,
+  txt(s, `Die einmaligen Featurepreise beruhen auf erwarteten Einsparungen über ${v("nutzen_jahre")} Jahre. Künftige Einsparungen werden mit einem ${pct(v("kalkulationszins"), 0)} Kalkulationszins auf einen heutigen Vergleichswert umgerechnet. Das sind Modellannahmen, die der Hotelpilot validieren muss. Für den Pilot-Cashvergleich verwendet das Tool ${pct(v("kalkulationszins_bc"), 0)}.`, {
+    x: 0.82, y: 4.62, w: 11.7, h: 0.95, fontSize: 14, color: C.text2, margin: 0,
   });
-  const hotelRate = v("kalkulationszins"), hotelYears = v("nutzen_jahre");
-  const firstYearValue = f(100 / (1 + hotelRate));
-  const totalHotelValue = f(100 * (1 - Math.pow(1 + hotelRate, -hotelYears)) / hotelRate);
-  txt(s, `Ein Betrag in der Zukunft zählt heute weniger. Bei ${pct(hotelRate, 0)} sind € 100 in einem Jahr heute etwa € ${firstYearValue} wert. Sechs Jahresnutzen à € 100 ergeben zusammen rund € ${totalHotelValue} statt € ${f(100 * hotelYears)}. Das Tool nutzt diesen Hotelnutzen-Barwert für Featurepreise; Pilot-Cashflows werden mit ${pct(v("kalkulationszins_bc"), 0)} abgezinst und als heutiger Vergleichswert zusammengefasst.`, {
-    x: 5.35, y: 4.56, w: 7.1, h: 1.15, fontSize: 11, color: C.text2, margin: 0,
-  });
-  txt(s, "Standard-DCF/Rentenbarwert; siehe z. B. Brealey, Myers & Allen, Principles of Corporate Finance.", {
+  txt(s, "Vergleich zukünftiger Zahlungen: Brealey, Myers & Allen, Principles of Corporate Finance.", {
     x: 0.82, y: 5.85, w: 11.7, h: 0.18, fontSize: 8.5, color: C.accent4, margin: 0,
   });
   card(s, 0.6, 6.22, 12.15, 0.38, "E9F0FB");
