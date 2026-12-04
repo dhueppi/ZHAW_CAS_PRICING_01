@@ -520,7 +520,7 @@ pres.addSection({ title: "Entscheid" });
   const gates = [
     {
       code: "G1 · 2029", name: "Cost-Plus-MNSP", price: `${eur(p1)} → ${eur(cp)}`,
-      go: `≥${pct(ga[0])} Zielsegmentdurchdringung, mindestens 6 Referenzhotels und positiver Geräte-DB.`,
+      go: `≥${pct(ga[0])} des Kategoriepotenzials (inkl. Vorziehen); ≥6 Hotels; Geräte-DB > 0.`,
       no: "Ohne Nachweis keine Ausweitung; Einführungspreis wird nicht verlängert.",
     },
     {
@@ -698,12 +698,12 @@ pres.addSection({ title: "Anhang" });
 }
 // A1 GATES
 {
-  const s = content("Anhang", "ANHANG A1 · GATES UND KPI-COCKPIT", "Drei Preisschritte: einer nach Kalender, zwei nur mit Gate und neuer Leistung",
+  const s = content("Anhang", "ANHANG A1 · GATES UND KPI-COCKPIT", "Drei Preisschritte: feste Zeitpunkte, klare Go/No-Go-Gates",
     `Einführungsangebot gilt für Projekte, die bis Ende ${J[iG1 - 1]} registriert und bestellt sind; Lieferung nach Bauprogramm, spätestens Ende ${J[iG1]}; Menge ≤ Zimmerzahl des Projekts (keine Vorratskäufe). Gate verfehlt → kein Feature-Schritt, keine Senkung; Ankündigung 6 Monate vorher.`);
   const g = M.gateGeraete;
   table(s, [
     ["Schritt", "Preisschritt", "Auslöser / Durchdringung", "Markt und Kunde", "Ökonomie"],
-    ["1", `Ende Einführung: ${eur(p1)} → ${eur(cp)} (${yr(iG1)})`, `Review: ≥${pct(ga[0])} des bis Review inkl. Vorziehfenster verfügbaren Kategoriepotenzials (≈${f(g[0])} Geräte), ≥6 Referenzhotels`, "≥3 Referenzfreigaben; Pipeline für Cost-Plus-MNSP gesichert", "Überschuss je Gerät > 0; MNSP-Einhaltung 100 %"],
+    ["1", `Ende Einführung: ${eur(p1)} → ${eur(cp)} (${yr(iG1)})`, `≥${pct(ga[0])} Kategoriepotenzial inkl. Vorziehen; ≥6 Hotels`, "≥3 Referenzfreigaben; Pipeline für Cost-Plus-MNSP gesichert", "Überschuss je Gerät > 0; MNSP-Einhaltung 100 %"],
     ["G2", `Fleet-MNSP ${eur(M.fleetPaket)} (${yr(iFleet)})`, `Launch nach Plan; ≥${pct(ga[1])} des bis Vorjahr inkl. Vorziehfenster verfügbaren Kategoriepotenzials (≈${f(g[1])} Geräte)`, `Fleet-Feldtest: Alarm < 15 Min., Ausfallquote ≤ ${pct(v("ausfallrate_mit_entkalkung"))} (Q)`, `Fleet-Zusatzkosten ≤ ${eur(M.featureKosten.fleet)} pro Gerät`],
     ["G3", `Predict-MNSP ${eur(M.predictPaket)} (${yr(iWert)})`, `≥${pct(ga[2])} des bis Vorjahr inkl. Vorziehfenster verfügbaren Kategoriepotenzials (≈${f(g[2])} Geräte)`, "Hotelnutzen bestätigt (Interviews, Fleet-Daten)", `Predict-Zusatzkosten ≤ ${eur(M.featureKosten.predict)} pro Gerät`],
   ], { x: 0.6, y: 1.6, w: 12.15, h: 2.8 }, [0.8, 2.6, 2.75, 3.2, 2.8], { fs: 13, boldFirstCol: true });
@@ -778,7 +778,7 @@ pres.addSection({ title: "Anhang" });
 // A5 MATHEMATISCHE GRUNDMODELLE AUS DER LITERATUR
 {
   const s = content("Anhang", "ANHANG A5 · MATHEMATISCHE MODELLE", "Drei etablierte Modelle steuern die Rechnung",
-    "Nur etablierte Grundmodelle: projektspezifische Erweiterungen für Wettbewerb, Marktzufluss, Vorziehen und Feature-Take sind Annahmen – keine Literaturformeln (siehe A3).");
+    "Projektspezifische Erweiterungen für Wettbewerb, Marktzufluss, Vorziehen und Feature-Take sind Modellannahmen (A3), keine Literaturformeln.");
   const topCard = (x, title, formula, description, source, fontSize = 19) => {
     const y = 1.62, w = 5.95, h = 2.2;
     card(s, x, y, w, h, "F7F9FC");
@@ -817,6 +817,11 @@ pres.addSection({ title: "Anhang" });
   txt(s, "Standard-DCF/Rentenbarwert; siehe z. B. Brealey, Myers & Allen, Principles of Corporate Finance.", {
     x: 0.82, y: 5.85, w: 11.7, h: 0.18, fontSize: 8.5, color: C.accent4, margin: 0,
   });
+  card(s, 0.6, 6.22, 12.15, 0.38, "E9F0FB");
+  txt(s, [
+    { text: "Begleit-Tool: ", options: { bold: true, color: C.accent1 } },
+    { text: "Es erzeugt die Simulationen dieser Arbeit, wird mit der Abgabe eingereicht und ermöglicht, Parameter anzupassen sowie Szenarien und Prognosen neu zu berechnen." },
+  ], { x: 0.82, y: 6.25, w: 11.7, h: 0.3, fontSize: 10.5, color: C.text2, valign: "middle", margin: 0 });
 }
 
 // ---------- Prüfungen ausgeben und schreiben ----------
