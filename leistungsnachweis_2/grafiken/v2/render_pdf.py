@@ -93,7 +93,7 @@ def add_text(page, text, opts):
         if placeholder == "kicker" and page._ln2_dark:
             opts = {"x": 0.8, "y": 0.7, "w": 11, "h": 0.4, "fontSize": 12, "bold": True, "color": "96B4D2"}
         elif placeholder == "title" and page._ln2_dark:
-            opts = {"x": 0.8, "y": 1.2, "w": 11.7, "h": 1.5, "fontSize": 36, "bold": True, "color": WHITE}
+            opts = {"x": 0.8, "y": 1.2, "w": 11.7, "h": 0.8, "fontSize": 36, "bold": True, "color": WHITE}
         if not opts:
             return
 
@@ -297,11 +297,16 @@ def render_bar_chart(page, series, options, rect):
                     bar_rect = fitz.Rect(min(start_x, end_x), y, max(start_x, end_x), y + bar_h * 0.78)
                     page.draw_rect(bar_rect, color=chart_color(options, series_index), fill=chart_color(options, series_index))
                     if options.get("showValue"):
+                        label_x = end_x + 3 if value >= 0 else end_x - 35
+                        label_color = options.get("dataLabelColor", TEXT)
+                        if value < 0 and start_x - end_x >= 40:
+                            label_x = end_x + 2
+                            label_color = WHITE
                         add_text(page, f"{value:,.0f}", {
-                            "x": (end_x + (3 if value >= 0 else -35)) / INCH,
+                            "x": label_x / INCH,
                             "y": (y - 1) / INCH, "w": 35 / INCH, "h": (bar_h + 2) / INCH,
                             "fontSize": options.get("dataLabelFontSize", 8),
-                            "color": options.get("dataLabelColor", TEXT), "margin": 0,
+                            "color": label_color, "margin": 0,
                         })
             else:
                 current = 0
@@ -353,7 +358,7 @@ def render_line_chart(page, series, options, rect):
         return
     title_h = 24 if options.get("showTitle") else 4
     legend_h = draw_legend(page, series, options, rect)
-    plot = fitz.Rect(rect.x0 + 48, rect.y0 + title_h, rect.x1 - 8, rect.y1 - legend_h - 26)
+    plot = fitz.Rect(rect.x0 + 64, rect.y0 + title_h, rect.x1 - 8, rect.y1 - legend_h - 26)
     values = [float(value) for item in series for value in item.get("values", [])]
     low = float(options.get("valAxisMinVal", min(0, min(values, default=0))))
     high = float(options.get("valAxisMaxVal", max(values, default=1)))
@@ -412,6 +417,17 @@ def render_slide(doc, slide_data, index, logo_white, logo_blue):
         if method == "addText":
             text = args[0] if args else ""
             opts = args[1] if len(args) > 1 else {}
+            if index == 1 and text == "→":
+                opts = dict(opts, color=WHITE)
+            elif index == 1 and isinstance(text, list):
+                text = [
+                    dict(run, options=dict(run.get("options") or {}))
+                    if isinstance(run, dict) else run
+                    for run in text
+                ]
+                for run in text:
+                    if isinstance(run, dict) and "Empfehlung an die Geschäftsleitung" in str(run.get("text", "")):
+                        run["options"]["color"] = WHITE
             add_text(page, text, opts)
         elif method == "addShape":
             draw_shape(page, str(args[0]), args[1])

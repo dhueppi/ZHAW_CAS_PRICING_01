@@ -67,7 +67,7 @@ pres.defineSlideMaster({
   background: { color: HEX.navy },
   objects: [
     { placeholder: { options: { name: "kicker", type: "body", x: 0.8, y: 0.7, w: 11, h: 0.4, fontSize: 12, bold: true, color: C.accent3 }, text: "" } },
-    { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 1.2, w: 11.7, h: 1.5, fontSize: 36, bold: true, color: C.background1, valign: "top", align: "left" }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 1.2, w: 11.7, h: 0.8, fontSize: 36, bold: true, color: C.background1, valign: "top", align: "left" }, text: "" } },
   ],
 });
 pres.defineSlideMaster({
@@ -201,7 +201,7 @@ pres.addSection({ title: "Einstieg" });
   const steps = [["PHASE 1", "Basis-MNSP", eur(p1)], ["PHASE 2", "Cost-Plus-MNSP", eur(cp)], ["PHASE 3", "Fleet-MNSP", eur(M.fleetPaket)], ["PHASE 4", "Predict-MNSP", eur(M.predictPaket)]];
   steps.forEach((st, i) => {
     const x = 0.8 + i * 2.95;
-    txt(s, [{ text: st[0] + " · " + st[1], options: { fontSize: 11, bold: true, color: C.accent3, breakLine: true } }, { text: st[2], options: { fontSize: 20, bold: true, color: C.background1 } }], { x, y: 5.4, w: 2.8, h: 0.8 });
+    txt(s, [{ text: st[0] + " · " + st[1], options: { fontSize: 11, bold: true, color: C.accent3, breakLine: true } }, { text: st[2], options: { fontSize: 20, bold: true, color: C.background1 } }], { x, y: 5.4, w: 2.4, h: 0.8 });
     if (i < 3) txt(s, "→", { x: x + 2.45, y: 5.62, w: 0.4, h: 0.4, fontSize: 20, color: C.accent2, bold: true });
   });
   txt(s, "Dominic Hüppi  |  Einzelarbeit · Abgabe 04.12.2026 · Pitch 10 Min + Q&A 10 Min  |  Geberit-MNSP in EUR, exkl. MwSt.; keine Endkundenpreise", { x: 0.8, y: 6.75, w: 11.7, h: 0.35, fontSize: 11, color: HEX.mute });
