@@ -10,7 +10,6 @@ function berechne(P) {
   }
   const round10 = (x) => Math.round(x / 10) * 10;
   const schwelle = (x) => Math.floor(x / 10) * 10 - 1; // Schwellenpreis: 1'201.67 -> 1'199, 653 -> 649
-  const netto = (brutto, mwst) => brutto / (1 + mwst);
   const sum = (a) => a.reduce((x, y) => x + y, 0);
 
   const M = { P, v };
@@ -18,55 +17,44 @@ function berechne(P) {
   M.jahre = jahre;
   const jIdx = (jahr) => jahre.indexOf(jahr);
 
-  // ---------- Kosten und Cost-Plus ----------
-  M.hk = v("herstellkosten");
-  M.weitereVar = v("kosten_weitere_variabel");
-  M.varKosten = M.hk + M.weitereVar;
-  M.gemeinkostenProGeraet = v("gemeinkosten_pro_geraet");
-  M.vollkosten = M.varKosten + M.gemeinkostenProGeraet;
-  M.marge = v("geberit_ebitda_2025");                     // Benchmark: Konzernmarge
-  M.kanal = v("kanal_nettoanteil");
-  M.kanalF = 1;                                            // Features verkauft Geberit direkt (ohne Kanal)
-  M.netto_ = (hotelpreis) => hotelpreis * M.kanal;                 // Geberit-Nettoerlös Grundgerät
-  // Cost-Plus = (Vollkosten + Gewinnzuschlag) inkl. Kanal: Hotelpreis, bei dem Geberit nach Kanalmarge Vollkosten plus Zuschlag erhält
-  M.zuschlag = v("costplus_zuschlag");
-  M.costPlusExakt = M.vollkosten * (1 + M.zuschlag) / M.kanal;
+  // ---------- MNSP, All-in-Kosten und Cost-Plus ----------
+  M.vollkosten = v("hotel_total_cost_eur");
+  M.liste = v("consumer_mnsp_eur");
+  M.marge = 1 - M.vollkosten / M.liste;
+  M.zuschlag = M.marge / (1 - M.marge);
+  M.costPlusExakt = M.vollkosten / (1 - M.marge);
   M.preisCostPlus = round10(M.costPlusExakt);
-
-  M.liste = v("alba_listenpreis_privat_netto");
   M.einfuehrungRabatt = v("einfuehrung_rabatt");
-  M.p1 = round10(M.liste * (1 - M.einfuehrungRabatt));   // Einführungsangebot = Listenpreis − Rabatt
-  // Preispfad Grundgerät: Einführungsangebot (befristet) → Cost-Plus (Hotelpreis ab 5 Geräten)
+  M.p1 = round10(M.liste * (1 - M.einfuehrungRabatt));
   M.einfuehrungJahre = v("einfuehrung_jahre");
   M.stufenPreise = [M.p1, M.preisCostPlus];
   M.schritte = [M.preisCostPlus / M.p1 - 1];
   M.pG1 = M.preisCostPlus;
-  M.ebitda = (p) => p * M.kanal - M.vollkosten;                  // pro Gerät beim Referenzvolumen
-  M.dbGeraet = (p) => p * M.kanal - M.varKosten;
-  M.kanalmarge = (p) => p * (1 - M.kanal);
+  M.ebitda = (p) => p - M.vollkosten;
+  M.dbGeraet = (p) => p - M.vollkosten;
   M.schritt1 = M.schritte[0] || 0;
   M.schritt2 = M.schritte.length > 1 ? Math.max(...M.schritte.slice(1)) : 0;
-  M.penetrationsInvest = M.preisCostPlus - M.p1;                  // Hotelpreis-Differenz
-  M.penetrationsInvestNetto = M.penetrationsInvest * M.kanal;     // Verzicht auf Geberit-Nettoerlös
+  M.penetrationsInvest = M.preisCostPlus - M.p1;
+  M.penetrationsInvestNetto = M.penetrationsInvest;
 
-  // ---------- Preisanker und Wettbewerb ----------
-  const mw = v("mwst_ch");
-  M.netto = (b) => netto(b, mw);
+  // ---------- Onlinepreis-Anker als MNSP-Schätzung (Onlinepreis ≈ 2 × MNSP) ----------
+  const onlinepreisMnspFaktor = v("onlinepreis_mnsp_faktor");
+  if (!(onlinepreisMnspFaktor > 0)) throw new Error("onlinepreis_mnsp_faktor muss grösser als 0 sein");
   M.anker = {
-    hotelWC: M.netto(v("anker_hotel_wc")),
-    laden: M.netto(v("alba_ladenpreis")),
-    richt: M.netto(v("alba_richtpreis")),
+    hotelWCOnline: v("anker_hotel_wc"),
+    hotelWCMnsp: v("anker_hotel_wc") / onlinepreisMnspFaktor,
   };
-  M.peers = v("peers").map((p) => Object.assign({}, p, { netto: M.netto(p.brutto) })).sort((a, b) => a.netto - b.netto);
-  M.peerMin = M.peers[0];
-  const pn = M.peers.map((p) => p.netto);
-  M.peerMedianNetto = pn.length % 2 ? pn[(pn.length - 1) / 2] : (pn[pn.length / 2 - 1] + pn[pn.length / 2]) / 2;
+  M.peers = v("peers").map((p) => Object.assign({}, p, {
+    retailEur: p.beobachtet_eur,
+    mnspEstimateEur: p.beobachtet_eur / onlinepreisMnspFaktor,
+  })).sort((a, b) => a.mnspEstimateEur - b.mnspEstimateEur);
+  M.peerMnspMin = M.peers[0];
+  const pn = M.peers.map((p) => p.mnspEstimateEur);
+  M.peerMedianMnspEstimate = pn.length % 2 ? pn[(pn.length - 1) / 2] : (pn[pn.length / 2 - 1] + pn[pn.length / 2]) / 2;
 
   // ---------- Pakete ----------
-  M.fleetPaketPeer = schwelle(M.peerMin.netto);        // knapp unter dem günstigsten Peer
-  M.fleetPaket = M.fleetPaketPeer;                     // wird nach Hotelnutzen ggf. gekappt (s. unten)
-  M.preisFleet = M.fleetPaket - M.preisCostPlus;       // Wettbewerbsresidual
-  M.preisPredict = 0; M.predictPaket = 0;                 // werden nach dem Hotelnutzen gesetzt (Wertabschöpfung)
+  M.preisFleet = 0;
+  M.preisPredict = 0;
 
   // ---------- Mindestpreise (Kosten ÷ (1 − Marge)) ----------
   const fk = { fleet: v("featurekosten_fleet"), predict: v("featurekosten_predict") };
@@ -97,9 +85,9 @@ function berechne(P) {
     predict: (nj.predictEntkalkung + nj.predictBedarf + nj.predictFrueh) * M.rbf,
   };
   // Fleet-Aufpreis höchstens gleich dem Hotelnutzen: Paket = min(knapp unter Peer, Schwelle(Cost-Plus + Nutzen))
-  // Feature-Preise = Wertabschöpfung × Hotelnutzen (Schwellenpreise); Fleet-Paket höchstens knapp unter dem günstigsten Peer
+  // Feature-Preise = Wertabschöpfung × Hotelnutzen; Geberit setzt den MNSP, nicht den Endkundenpreis.
   M.wertanteil = v("wertabschoepfung_features");
-  M.fleetPaket = Math.min(M.fleetPaketPeer, schwelle(M.preisCostPlus + M.wertanteil * M.nutzen.fleet));
+  M.fleetPaket = schwelle(M.preisCostPlus + M.wertanteil * M.nutzen.fleet);
   M.preisFleet = M.fleetPaket - M.preisCostPlus;
   // Predict-Paket = Fleet-Paket + Predict (Wertabschöpfung, Schwellenpreis)
   M.predictPaket = schwelle(M.fleetPaket + M.wertanteil * M.nutzen.predict);
@@ -115,12 +103,6 @@ function berechne(P) {
   M.paybackFleet = M.preisFleet / (M.nutzenJahr.fleetAdmin + M.nutzenJahr.fleetReaktion);
   M.paybackPredict = M.preisPredict / (M.nutzenJahr.predictEntkalkung + M.nutzenJahr.predictBedarf + M.nutzenJahr.predictFrueh);
 
-  // ---------- Value Message ----------
-  M.mehrinvestition = M.p1 + v("kosten_elektroanschluss") - M.anker.hotelWC;   // Referenz: Hotel-Standard-WC Geberit iCon, netto
-  M.naechte = v("nutzungsdauer_jahre") * 365 * v("auslastung");
-  M.rappenProNacht = (M.mehrinvestition / M.naechte) * 100;
-  M.rappenGerundet = Math.round(M.rappenProNacht);
-
   // ---------- Markt und Gates ----------
   // Evidenz DACH-Hotelpipeline (TOPHOTELPROJECTS): Anteil 4/5-Sterne an den Projekten
   M.pipeline = { projekte: v("thp_projekte_dach"), anteil45: v("thp_projekte_4_5_sterne") / v("thp_projekte_dach"), planung: v("thp_projekte_planung"), eroeffnungen: v("thp_eroeffnungen_2027") };
@@ -131,22 +113,6 @@ function berechne(P) {
   M.neubau = M.pipeline.eroeffnungen * M.pipeline.anteil45 * M.zimmerProProjekt;
   M.zielsegment = M.renovationen + M.neubau;
   M.marktPotenzialHorizont = M.zielsegment * jahre.length; // Finite pool of annual renovation/new-build opportunities.
-  // ---------- International ----------
-  const de = v("strassenpreis_de_eur");
-  M.deStrasseNetto = netto((de[0] + de[1]) / 2, v("mwst_de"));
-  // DE/AT: gleicher Abstand zum lokalen Strassenpreis wie der Schweizer Einführungspreis
-  M.faktorStrasse = M.p1 / netto(v("alba_ladenpreis"), v("mwst_ch"));
-  M.preisDE = schwelle(M.deStrasseNetto * M.faktorStrasse);
-  M.atStrasseNetto = netto(v("strassenpreis_at_eur"), v("mwst_at"));
-  M.preisAT = schwelle(M.atStrasseNetto * M.faktorStrasse);
-  M.chStrasseNetto = M.anker.laden;
-  // Ländermix DACH: Volumen nach Zimmerbestand, Preise lokal (DE/AT in EUR, umgerechnet in CHF)
-  M.fx = v("wechselkurs_eur_chf");
-  M.laenderAnteil = { de: v("hotel_zimmer_de") / M.zimmerDACH, at: v("hotel_zimmer_at") / M.zimmerDACH, ch: v("hotel_zimmer_ch") / M.zimmerDACH };
-  // Preisniveau DE/AT relativ zur Schweiz aus den Strassenpreisen (unabhängig vom gewählten Einführungspreis)
-  M.laenderFaktor = { ch: 1, de: (M.deStrasseNetto * M.fx) / M.chStrasseNetto, at: (M.atStrasseNetto * M.fx) / M.chStrasseNetto };
-  M.preisfaktorDACH = ["ch", "de", "at"].reduce((a, k) => a + M.laenderAnteil[k] * M.laenderFaktor[k], 0);
-  M.dbGeraetDACH = (p) => p * M.preisfaktorDACH * M.kanal - M.varKosten;
   const ga = v("gate_anteile");
   M.gateGeraete = ga.map((a) => a * M.marktPotenzialHorizont);
   // Existing PM capacity is a resource request, not incremental cash spend in the pilot-only case.
@@ -171,15 +137,14 @@ function berechne(P) {
   // Wer schneller Referenzen aufbaut, besetzt das Potenzial, bevor die Konkurrenz es holt (First-Mover).
   const B = { p: v("bass_p"), q: v("bass_q"), smax: v("bass_smax"), eps: v("bass_eps"), delta: v("bass_delta"), ref: v("bass_referenzpreis"), pW: v("wettbewerb_p"), theta: v("wettbewerb_spillover"), zMax: v("bass_preiseffekt_max") };
   M.bass = B;
-  M.dbOptimalKurzfristig = B.eps > 1 ? (M.varKosten / M.kanal * B.eps) / (B.eps - 1) : Infinity; // Amoroso-Robinson ohne Diffusion, als Hotelpreis
+  M.dbOptimalKurzfristig = B.eps > 1 ? (M.vollkosten * B.eps) / (B.eps - 1) : Infinity; // Amoroso-Robinson, MNSP bei all-in Stückkosten
   const featDB = {
-    fleet: v("takerate_fleet") * (M.preisFleet * M.preisfaktorDACH * M.kanalF - fk.fleet),
-    wert: v("takerate_predict") * (M.preisPredict * M.preisfaktorDACH * M.kanalF - fk.predict),
+    fleet: v("takerate_fleet") * (M.preisFleet - fk.fleet),
+    wert: v("takerate_predict") * (M.preisPredict - fk.predict),
   };
-  M.kannibalisierungJeGeraet = v("kannibalisierung_chf");
   const featErl = {
-    fleet: v("takerate_fleet") * M.preisFleet * M.preisfaktorDACH,
-    wert: v("takerate_predict") * M.preisPredict * M.preisfaktorDACH,
+    fleet: v("takerate_fleet") * M.preisFleet,
+    wert: v("takerate_predict") * M.preisPredict,
   };
   // preisRegel(t, sVorjahr, stufe) → { preis, stufe }
   // mitFeatures: Feature-Pakete (Fleet/Predict) gibt es nur in der Penetrationsstrategie
@@ -209,10 +174,9 @@ function berechne(P) {
       bestand += neuverkaufteGeraete;
       r.preise.push(x.preis); r.anteil.push(s); r.wettbewerb.push(w); r.vol.push(neuverkaufteGeraete); r.bestand.push(bestand); r.stufe.push(stufe);
       r.fleet.push(fleet); r.wert.push(wert); r.zb.push(zb);
-      // Geberit-DB pro Gerät: Nettoerlös nach Kanal − variable Kosten + Feature-DB − entgangener DB Geberit-Keramik
-      r.db.push(x.preis * M.preisfaktorDACH * M.kanal - M.varKosten + (fleet ? featDB.fleet : 0) + (wert ? featDB.wert : 0) - M.kannibalisierungJeGeraet);
-      // Ø Netto-Erlös pro Gerät inkl. Features (Grundgerät + Take-Rate × Featurepreis) = Basis der DB-Rechnung
-      r.erloes.push(x.preis * M.preisfaktorDACH + (fleet ? featErl.fleet : 0) + (wert ? featErl.wert : 0));
+      // All-in unit cost is deducted once; channel resale prices are outside the model.
+      r.db.push(x.preis - M.vollkosten + (fleet ? featDB.fleet : 0) + (wert ? featDB.wert : 0));
+      r.erloes.push(x.preis + (fleet ? featErl.fleet : 0) + (wert ? featErl.wert : 0));
       // Listenpreis des höchsten verfügbaren Pakets (Grundgerät → Fleet-Paket → Predict-Paket)
       r.paket.push(wert ? M.predictPaket : fleet ? M.fleetPaket : x.preis);
       // Einmalige Featurepreise fallen nur bei neu verkauften Geräten an.
@@ -228,7 +192,7 @@ function berechne(P) {
     const be = kum.findIndex((x) => x >= 0);
     const zins = v("kalkulationszins_bc");
     const barwert = erg.reduce((a, x, t) => a + x / Math.pow(1 + zins, t + 1), 0);
-    const nettoUmsatz = r.vol.map((x, t) => x * (r.preise[t] * M.preisfaktorDACH * M.kanal + (r.fleet[t] ? featErl.fleet * M.kanalF : 0) + (r.wert[t] ? featErl.wert * M.kanalF : 0)));
+    const nettoUmsatz = r.vol.map((x, t) => x * (r.preise[t] + (r.fleet[t] ? featErl.fleet : 0) + (r.wert[t] ? featErl.wert : 0)));
     const ebitdaMarge = erg.map((x, t) => (nettoUmsatz[t] > 0 ? x / nettoUmsatz[t] : 0));
     const zielJ = ebitdaMarge.findIndex((x) => x >= M.marge);
     return Object.assign(r, { dbTotal, programm: prog, ergebnis: erg, kum, barwert, nettoUmsatz, ebitdaMarge, zielMargeJahr: zielJ >= 0 ? jahre[zielJ] : null, breakEvenJahr: be >= 0 ? jahre[be] : null, maxInvest: -Math.min(0, ...kum), endwert: kum[kum.length - 1] });
@@ -256,13 +220,13 @@ function berechne(P) {
   };
 
   // ---------- Preisszenarien ----------
-  const konstant = v("szenario_konstant_preis") > 0 ? v("szenario_konstant_preis") : v("alba_listenpreis_privat_netto");
+  const konstant = v("szenario_konstant_preis") > 0 ? v("szenario_konstant_preis") : v("consumer_mnsp_eur");
   const skim = v("szenario_skimming_preise");
   if (skim.length !== jahre.length) throw new Error("szenario_skimming_preise braucht " + jahre.length + " Werte");
   M.szenarien = [
     Object.assign({ key: "penetration", name: "Penetration (unsere Strategie)", kurz: "Penetration" }, M.plan),
     Object.assign({ key: "skimming", name: "Skimming: hoch einsteigen, dann senken", kurz: "Skimming" }, ergebnis(diffusion(fix(skim)))),
-    Object.assign({ key: "konstant", name: `Konstant: Privatkunden-Listenpreis ${Math.round(konstant)} halten`, kurz: "Konstant" }, ergebnis(diffusion(fix(jahre.map(() => konstant))))),
+    Object.assign({ key: "konstant", name: `Konstant: Consumer-MNSP ${Math.round(konstant)} halten`, kurz: "Konstant" }, ergebnis(diffusion(fix(jahre.map(() => konstant))))),
   ];
   M.szenario = (key) => M.szenarien.find((s) => s.key === key);
   M.pilotBudget = M.pilotCashKosten + M.pmKosten;
@@ -272,11 +236,10 @@ function berechne(P) {
   M.checks = [];
   const chk = (ok, msg) => M.checks.push({ ok, msg });
   chk(v("anteil_zielsegment") >= 0.3 && v("anteil_zielsegment") <= M.pipeline.anteil45, `4/5★-Anteil Bestand ${Math.round(v("anteil_zielsegment") * 100)} % zwischen 30 % und Neubau-Pipeline ${Math.round(M.pipeline.anteil45 * 100)} %`);
-  chk(M.dbGeraetDACH(M.p1) > 0, `Phase 1 im DACH-Mix: DB ${Math.round(M.dbGeraetDACH(M.p1))} pro Gerät (Ø ${Math.round(M.preisfaktorDACH * 100)} % des CH-Preises)`);
-  chk(M.dbGeraet(M.p1) > 0, `Phase 1: Geberit-Nettoerlös ${Math.round(M.netto_(M.p1))} über variablen Kosten ${M.varKosten} (DB ${Math.round(M.dbGeraet(M.p1))})`);
-  chk(M.preisCostPlus < M.peerMin.netto, `Cost-Plus-Hotelpreis ${M.preisCostPlus} unter günstigstem Peer ${Math.round(M.peerMin.netto)}`);
+  chk(M.dbGeraet(M.p1) > 0, `Hotel-Einführungs-MNSP ergibt EUR ${Math.round(M.dbGeraet(M.p1))} je Gerät nach All-in-Kosten`);
+  chk(Math.abs(M.preisCostPlus - v("consumer_mnsp_eur")) < 1e-6, `Cost-Plus-MNSP EUR ${M.preisCostPlus} entspricht dem Consumer-MNSP bei gleicher 50-%-Marge`);
   chk(M.einfuehrungJahre >= 1 && M.einfuehrungJahre <= 2, `Einführungsangebot ${M.einfuehrungJahre} Jahre (max. 2, sonst Dauerrabatt)`);
-  chk(M.preisCostPlus < v("alba_listenpreis_privat_netto"), `Hotel-Cost-Plus ${M.preisCostPlus} unter Privat-Listenpreis ${v("alba_listenpreis_privat_netto")} (Hotelpreis ab 5 Geräten)`);
+  chk(Math.abs(M.marge - 0.5) < 1e-9, `Consumer-MNSP und All-in-Kosten ergeben ${Math.round(M.marge * 100)} % Bruttomarge`);
   chk(M.preisFleet >= M.mindest.fleet, `Fleet ${M.preisFleet} ≥ Mindestpreis ${M.mindest.fleet.toFixed(0)}`);
   chk(M.preisPredict >= M.mindest.predict, `Predict ${M.preisPredict} ≥ Mindestpreis ${M.mindest.predict.toFixed(0)}`);
   chk(M.preisFleet <= M.nutzen.fleet && M.preisPredict <= M.nutzen.predict, "Featurepreise unter dem Hotelnutzen");
@@ -291,14 +254,14 @@ function berechne(P) {
   chk(M.phasen.g1 >= 0, `Cost-Plus ab ${M.phasen.g1 >= 0 ? jahre[M.phasen.g1] : "–"} (Ende Einführungsangebot)`);
   chk(M.phasen.g3 >= 0 && M.phasen.g4 >= 0, `Features starten im Horizont (Fleet ${M.phasen.g3 >= 0 ? jahre[M.phasen.g3] : "–"}, Predict ${M.phasen.g4 >= 0 ? jahre[M.phasen.g4] : "–"})`);
   chk(M.preisCostPlus < M.dbOptimalKurzfristig, `Endpreis ${M.preisCostPlus} unter dem kurzfristig DB-optimalen Preis ${Math.round(M.dbOptimalKurzfristig)} (bewusster Verzicht zugunsten der Diffusion)`);
-  M.szenarien.slice(1).forEach((s) => chk(M.plan.barwert > s.barwert, `Penetration schlägt ${s.kurz} im Barwert (${Math.round(M.plan.barwert / 1000)} vs. ${Math.round(s.barwert / 1000)} TCHF)`));
+  M.szenarien.slice(1).forEach((s) => chk(M.plan.barwert > s.barwert, `Penetration schlägt ${s.kurz} im Barwert (${Math.round(M.plan.barwert / 1000)} vs. ${Math.round(s.barwert / 1000)} T€)`));
   chk(M.einzel.fleet > M.preisFleet && M.einzel.predict > M.preisPredict, "Einzelpreise über Projektpreisen");
 
   return M;
 }
 
 // Sensitivität: Barwert der Penetration bei ±delta je Parameter («Was muss stimmen?»)
-const SENS_KEYS = ["bass_referenzpreis", "kanal_nettoanteil", "herstellkosten", "bass_smax", "renovationszyklus", "bass_q", "anteil_zielsegment", "entkalkung_vergessen_anteil"];
+const SENS_KEYS = ["bass_referenzpreis", "hotel_total_cost_eur", "bass_smax", "renovationszyklus", "bass_q", "anteil_zielsegment", "entkalkung_vergessen_anteil"];
 function sensitivitaet(P, delta) {
   const d = delta || 0.2, basis = berechne(P).plan.barwert;
   return SENS_KEYS.filter((k) => k in P).map((k) => {
@@ -314,15 +277,15 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = M;
   if (require.main === module) {
     const f = (x) => Math.round(x).toLocaleString("de-CH");
-    console.log("Vollkosten", f(M.vollkosten), "| Cost-Plus", f(M.preisCostPlus), "| Fleet-Paket", M.fleetPaket, "(Fleet", M.preisFleet + ")", "| Predict-Paket", M.predictPaket);
-    console.log("Mindestpreise F/P", f(M.mindest.fleet), f(M.mindest.predict), "| Hotelnutzen F/P", f(M.nutzen.fleet), f(M.nutzen.predict));
-    console.log("Value Message:", M.rappenProNacht.toFixed(1), "Rp. pro Nacht | Zielsegment", f(M.zielsegment), "Bäder/Jahr = Renovation", f(M.renovationen), "+ Neubau", f(M.neubau), "| DE", M.preisDE, "AT", M.preisAT);
-    console.log("Endlicher DACH-Markt", f(M.marktPotenzialHorizont), "Gelegenheiten über", M.jahre.length, "Jahre | Pilotressourcen", f(M.pilotBudget), "(Cash", f(M.pilotCashKosten), "+ PM", f(M.pmKosten), ") | geplante, nicht belastete Folgeausgaben", f(M.geplanteFolgekosten));
+    console.log("MNSP EUR: Hotel Intro", f(M.p1), "| Hotel Cost-Plus", f(M.preisCostPlus), "| Consumer", f(M.liste), "| all-in Kosten", f(M.vollkosten), "| Bruttomarge", (M.marge * 100).toFixed(1) + "%");
+    console.log("Feature-MNSP Fleet/Predict", f(M.preisFleet), f(M.preisPredict), "| Hotelnutzen", f(M.nutzen.fleet), f(M.nutzen.predict));
+    console.log("Zielsegment", f(M.zielsegment), "Bäder/Jahr = Renovation", f(M.renovationen), "+ Neubau", f(M.neubau));
+    console.log("Endlicher DACH-Markt", f(M.marktPotenzialHorizont), "Gelegenheiten über", M.jahre.length, "Jahre | Pilotressourcen", f(M.pilotBudget), "(Cash", f(M.pilotCashKosten), "+ PM", f(M.pmKosten), ") | geplante Folgeausgaben", f(M.geplanteFolgekosten), "EUR");
     console.log("Anteil Plan:", M.anteil.map((x) => (x * 100).toFixed(1) + "%").join(" / "));
     M.szenarien.forEach((z) => console.log("  Endanteil", z.kurz.padEnd(12), "Alba", (z.anteil[M.jahre.length - 1] * 100).toFixed(1) + "%", "Konkurrenz", (z.wettbewerb[M.jahre.length - 1] * 100).toFixed(1) + "%"));
-    console.log("Bass: p", M.bass.p, "q", M.bass.q, "s_max", M.bass.smax, "ε", M.bass.eps, "δ", M.bass.delta, "| Cost-Plus / Fleet / Predict:", ["g1", "g3", "g4"].map((g) => (M.phasen[g] >= 0 ? M.jahre[M.phasen[g]] : "–")).join(" / "), "| kurzfr. DB-opt.", Math.round(M.dbOptimalKurzfristig));
-    M.szenarien.forEach((s) => console.log(s.kurz.padEnd(12), "Pilot-Cash-Barwert", f(s.barwert / 1000), "TCHF | EBITDA-Marge-Ziel", s.zielMargeJahr || `bis ${M.jahre[M.jahre.length - 1]} nicht erreicht`, "|"));
-    M.szenarien.forEach((s) => console.log(s.kurz.padEnd(12), "Preis", s.preise.map((x) => f(x)).join(" / "), "| Absatz", s.vol.map((x) => f(x)).join(" / "), "| kum. TCHF", s.kum.map((x) => f(x / 1000)).join(" / "), "| BE", s.breakEvenJahr || `kein BE bis ${M.jahre[M.jahre.length - 1]}`));
+    console.log("Bass: p", M.bass.p, "q", M.bass.q, "s_max", M.bass.smax, "ε", M.bass.eps, "δ", M.bass.delta, "| Cost-Plus / Fleet / Predict:", ["g1", "g3", "g4"].map((g) => (M.phasen[g] >= 0 ? M.jahre[M.phasen[g]] : "–")).join(" / "), "| kurzfr. DB-opt.", Math.round(M.dbOptimalKurzfristig), "EUR");
+    M.szenarien.forEach((s) => console.log(s.kurz.padEnd(12), "Pilot-Cash-Barwert", f(s.barwert / 1000), "T€ | All-in-Marge-Ziel", s.zielMargeJahr || `bis ${M.jahre[M.jahre.length - 1]} nicht erreicht`, "|"));
+    M.szenarien.forEach((s) => console.log(s.kurz.padEnd(12), "MNSP", s.preise.map((x) => f(x)).join(" / "), "EUR | Absatz", s.vol.map((x) => f(x)).join(" / "), "| kum. T€", s.kum.map((x) => f(x / 1000)).join(" / "), "| BE", s.breakEvenJahr || `kein BE bis ${M.jahre[M.jahre.length - 1]}`));
     console.log("\nPrüfungen:");
     M.checks.forEach((c) => console.log((c.ok ? "  OK    " : "  WARN  ") + c.msg));
   }

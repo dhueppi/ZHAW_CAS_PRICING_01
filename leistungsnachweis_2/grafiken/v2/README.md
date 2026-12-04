@@ -5,10 +5,11 @@ Alle Zahlen im Deck `LN2_AquaClean_Alba_Hotel_Preiskonzept_2026_v2.pptx` kommen 
 | Datei | Aufgabe |
 |---|---|
 | `params.json` | **Einzige Stelle für Eingabewerte** (Kosten, Preise, Volumen, Annahmen). Jeder Wert hat `wert`, `label` und `typ` (Fakt / Interne Angabe / Annahme). |
-| `model.js` | Rechnet alles Abgeleitete: Vollkosten, Cost-Plus-Preis, Feature-Preise (Wertabschöpfung, Fleet-Paket unter dem günstigsten Peer), Mindestpreise, Hotelnutzen, Value Message, Business Case, DE/AT-Preise, Sensitivität. Enthält Konsistenzprüfungen. |
+| `model.js` | Rechnet All-in-Kosten, Euro-MNSP, Basis- und Cost-Plus-Preise, MNSP-Schätzungen aus Onlinepreisankern, Featurepreise, Hotelnutzen, Pilot-Cashfall und Sensitivität. Enthält Konsistenzprüfungen. |
 | `tool.html` | **Parameter-Tool im Browser**: alle Parameter mit Schiebereglern, alle Grafiken des Decks live, Konsistenzprüfungen, Änderungsliste, Export als SVG/PNG. Rechnet mit demselben `model.js`. |
 | `gui_server.js` | Kleiner lokaler Server für das Tool (ohne Zusatzpakete). Ermöglicht «Speichern» (mit Backup `params.backup.json`) und «Speichern + Deck bauen». |
-| `build_v2.js` | Baut das Deck (10 Hauptfolien + 5 Anhänge). Alle Diagramme sind native PowerPoint-Diagramme. Das Annahmenregister (Anhang A3) wird direkt aus `params.json` erzeugt. |
+| `build_v2.js` | Baut das Deck und startet anschliessend den Geberit-PPTX- und PDF-Export. Alle Diagramme im PPTX sind native PowerPoint-Diagramme. Das Annahmenregister (Anhang A3) wird direkt aus `params.json` erzeugt. |
+| `render_pdf.py` | Rendert dieselben Folien-Elemente direkt als PDF-Vektorseiten; das PPTX wird dabei weder eingelesen noch konvertiert. |
 
 ## Ablauf
 
@@ -16,10 +17,11 @@ Alle Zahlen im Deck `LN2_AquaClean_Alba_Hotel_Preiskonzept_2026_v2.pptx` kommen 
 cd grafiken/v2
 npm install          # einmalig, installiert pptxgenjs
 node model.js        # Kennzahlen anzeigen und Prüfungen laufen lassen
-node build_v2.js     # schreibt das Deck in den Ordner leistungsnachweis_2
+node build_v2.js     # schreibt PPTX, Geberit-PPTX und direkt gerenderte Geberit-PDF
 ```
 
 Optional mit eigenem Ausgabepfad: `node build_v2.js /pfad/zum/deck.pptx`
+Die gebrandeten Ausgaben liegen neben dem angegebenen PPTX: `*_Geberit_Design.pptx` und `*_Geberit_Design.pdf`.
 
 ## Parameter-Tool (GUI)
 
@@ -40,11 +42,17 @@ Dann **http://localhost:8080** im Browser öffnen.
 
 **Erweitern:** Ein neuer Parameter in `params.json` (Format `{ "wert": …, "label": …, "typ": … }`) erscheint automatisch im Tool unter «Weitere Parameter». In `model.js` verwenden, dann ist er im Deck und im Tool wirksam. Für einen Schieberegler mit passendem Bereich den Eintrag in `GROUPS` oben in `tool.html` ergänzen; neue Grafiken analog zu den bestehenden Karten in `render()`.
 
-## Beispiel: Herstellkosten ändern
+## Aktuelle Preislogik
 
-In `params.json` `"herstellkosten": { "wert": 250 … }` auf 300 setzen. Danach ändern sich automatisch:
-Vollkosten (650), Cost-Plus-Preis (CHF 1'080), Fleet-Aufpreis, Deckungsbeiträge, alle Szenarien, Break-even und das Annahmenregister.
-Preispfad Penetration: Einführungsangebot = Listenpreis × (1 − `einfuehrung_rabatt`) während `einfuehrung_jahre` (Kalender), danach Cost-Plus = Projektpreis ab 5 Geräten (`costplus_zuschlag`); Fleet-Paket ab `fleet_start_jahr` (2031), Predict-Paket ab `predict_start_jahr` (2033), jeweils sofern das Gate erreicht ist; Care entfällt. Feature-Preise = `wertabschoepfung_features` × Hotelnutzen (Schwellenpreise), Fleet-Paket höchstens knapp unter dem günstigsten Peer.
+- `hotel_total_cost_eur` ist der All-in-Kostenwert für ein Hotel-Alba: EUR 250, fixe und variable Kosten sind bereits enthalten.
+- `consumer_mnsp_eur` beträgt EUR 500. Daraus folgen 50 % Bruttomarge; der Cost-Plus-MNSP bleibt bei EUR 500.
+- Der Hotel-Einführungs-MNSP beträgt EUR 350 (30 % unter dem Consumer-MNSP) und lässt EUR 100 je Gerät nach All-in-Kosten.
+- Geberit-Preise im Modell sind Hersteller-MNSP in EUR. Nachgelagerte Handelsspannen und Endkundenpreise werden nicht berechnet.
+- Für Preisanker wird ein beobachteter Onlinepreis durch `onlinepreis_mnsp_faktor` geteilt. Der Faktor 2 ist eine Annahme: Grosshandel und Installateur schlagen zusammen ungefähr nochmals einen MNSP auf.
+
+## Generator-Fehlerdiagnose
+
+Der aktuelle Generator erwartet `hotel_total_cost_eur`; `herstellkosten` ist ein veralteter Parametername und wird im aktuellen Modell nicht verwendet. Bei «Parameter fehlt in params.json: herstellkosten» läuft wahrscheinlich noch ein alter Generator oder eine alte Modellkopie. Server aus `grafiken/v2` starten und dort `npm run build` ausführen; nicht `params.backup.json` oder die v1-Skripte aus `grafiken/` verwenden.
 
 ## Absatzmodell: Bass-Diffusion («Create the Category», Folie 9)
 
@@ -75,31 +83,22 @@ Wer schneller Referenzen aufbaut, besetzt das Potenzial, bevor die Konkurrenz es
 | `wettbewerb_spillover` | θ: Anteil von Albas Kategorieaufbau, der der Konkurrenz zugutekommt |
 | `risiko_faktor_imitation` | Risiko-Szenario: Referenzeffekt q × Faktor |
 
-**Penetration = drei Preisschritte:** Ende des Einführungsangebots nach `einfuehrung_jahre` (Kalender) → Cost-Plus; Fleet 2031, Predict 2033, jeweils mit Gate als Mindestbedingung (`gate_anteile`: Review Einführung, G2 Fleet, G3 Predict). Fleet startet bei G3, Predict/Care bei G4 (frühestens `fleet_ab_jahr` / `wert_ab_jahr`). Höchstens ein Schritt pro Jahr.
+## Preisstrategie und Szenarien
 
-**Drei Preisszenarien** (Grafiken «Preis über Zeit» und «Absatz über Zeit»):
+- **Basis-Pricing / Penetration:** Hotel-Einführungs-MNSP EUR 350 für 2027–2028 (30 % unter Consumer-MNSP EUR 500).
+- **Cost-Plus:** ab 2029 EUR 500. Rechnung: EUR 250 All-in-Kosten ÷ (1 − 50 % Bruttomarge).
+- **Feature-Schritte:** Fleet ab 2031 und Predict ab 2033, jeweils nur nach bestandenem Gate; Feature-MNSP basieren auf dem modellierten Hotelnutzen.
+- **Vergleichsszenarien:** Skimming folgt `szenario_skimming_preise`; der konstante Grundgerät-MNSP ist über `szenario_konstant_preis` unabhängig einstellbar (0 = Consumer-MNSP). Beide Preisverläufe werden gegen Penetration verglichen; Fixkostenlogik und Penetrationskosten bleiben unverändert.
 
-| Szenario | Preis Grundgerät | Parameter |
-|---|---|---|
-| Penetration (unsere Strategie) | 700 (Liste −30 %, 2 Jahre) → 900 (Projektpreis) → + Fleet (2031) → + Predict (2033) | `einfuehrung_rabatt`, `einfuehrung_jahre`, `costplus_zuschlag`, `wertabschoepfung_features`, `gate_anteile` |
-| Skimming | hoch einsteigen, dann senken | `szenario_skimming_preise` (ein Preis pro Jahr) |
-| Konstant | heutiger Privatkunden-Listenpreis netto (CHF 1'000), gehalten | `szenario_konstant_preis` (0 = automatisch `alba_listenpreis_privat_netto`) |
+Der Business Case ist ein **Pilot-Cashfall**. Die geplanten Folgeausgaben und bestehende PM-Kapazität sind nicht im Barwert enthalten. Sie werden im Ressourcenbudget separat ausgewiesen. Ergebniswerte sind daher kein vollständiger Roll-out-Barwert.
 
-Programmkosten sind in allen Szenarien gleich; Feature-Pakete (Fleet, Predict) gibt es nur in der Penetration. Programmkosten enthalten nur **zusätzliche** Kosten (Relevanzprinzip): `b2b_pm_anzahl` (1 B2B-PM pro Land) × `b2b_pm_kosten_fte` × `b2b_pm_zeitanteil` (20 %) plus die Positionen `prog_*` (Referenzprogramm, Schulungen, Marktforschung, Fleet/Predict). Cost-Plus rechnet dagegen bewusst mit Vollkosten inkl. geteiltem Vertrieb (`gemeinkosten_pro_geraet`).
+## Marktanker und MNSP-Schätzungen
 
-**Kanal, Kannibalisierung, Barwert:** Geberit erhält beim Grundgerät nur `kanal_nettoanteil` (70 %) des Hotelpreises; Features laufen direkt (100 %, fix). Cost-Plus = Vollkosten × (1 + `costplus_zuschlag`) ÷ Kanalanteil (klassisches Cost-Plus mit Gewinnzuschlag). Pro verkauftem Alba fällt `kannibalisierung_chf` (20 % × CHF 120) an entgangenem Geberit-Keramik-DB weg. Szenarien werden über den Barwert (`kalkulationszins_bc`, 8 %) verglichen. Warum die Penetration gewinnt: Ein tiefer Einstieg beschleunigt die Referenzen (q), Alba besetzt mehr vom Markt, bevor die Konkurrenz ihn holt (Endanteil 17.5 % statt 13–15 %), und danach erntet die Penetration über den höheren Preis. Theorie: Bei starkem Imitationseffekt ist ein steigender Preispfad optimal (Dolan & Jeuland 1981).
+Für Geberit iCon und die Wettbewerber liegen Online-/Händlerpreisbeobachtungen vor, aber keine verifizierten Wettbewerber-MNSP. `onlinepreis_mnsp_faktor` (aktuell 2) teilt den beobachteten Onlinepreis, um einen ungefähren MNSP zu schätzen. Annahme: Grosshandel und Installateur schlagen zusammen etwa nochmals einen MNSP auf. Die geschätzten Vergleichswerte sind als Annahmen gekennzeichnet und keine bestätigten Herstellerpreise.
 
-## DACH-Ausrichtung (Markt und Ländermix)
+## Was Eingabe und was Ergebnis ist
 
-- **Marktvolumen:** Zielsegment-Bäder pro Jahr = Renovation (Hotelzimmer DE + AT + CH × 4/5★-Anteil ÷ Renovationszyklus) + Neubau (Eröffnungen × 4/5★-Anteil × Ø Zimmer pro Projekt). Quellen in `params.json`.
-- **Ländermix im Business Case:** Volumen nach Zimmerbestand gewichtet; DE/AT zu lokalen Preisen (`preisDE`/`preisAT` in EUR × `wechselkurs_eur_chf`). Daraus `preisfaktorDACH` (Ø Erlös in % des CH-Preises), der auf Gerät und Features wirkt. Der Preispfad selbst ist als CH-Listenpreis angegeben; DE/AT folgen ihm proportional.
-
-## Was bewusst Eingabe ist und was gerechnet wird
-
-- **Eingabe (Entscheide/Annahmen):** Einführungsrabatt 30 % und Dauer 2 Jahre, Cost-Plus-Zuschlag, Wertabschöpfung Features 60 %, Bündelrabatt, Einzelpreise, Take-Rates, Programmkosten, Bass-Parameter, Gate-Schwellen.
-- **Gerechnet:** Absatz je Szenario (Bass-Diffusion), Zeitpunkte der Gates, Cost-Plus-Preis (gerundet auf 10), Fleet-Paket (Schwellenpreis unter dem günstigsten Peer netto), DE/AT-Preise (Schwellenpreis aus 95 % des Strassenpreises netto), alle Nutzen-, Margen- und Business-Case-Werte.
-
-## Hinweise
-
-- Texte und Layout stehen in `build_v2.js`; Zahlen dort nie direkt eintippen, sondern über `params.json` / `model.js`.
-- Die v1-Skripte im Ordner `grafiken/` (matplotlib + `insert_charts.py`) gehören zur v1 und sind unabhängig davon. `insert_charts.py` nicht auf die v2 anwenden.
+- **Eingaben:** All-in-Kosten, Consumer-MNSP, Einführungsrabatt, Onlinepreis-Faktor, Featurekosten und -nutzen, Marktannahmen, Gates und Programmkosten.
+- **Abgeleitet:** Bruttomarge, Cost-Plus-MNSP, Einführungs-MNSP, iCon-/Peer-MNSP-Schätzungen, Absatz je Szenario, Gate-Zeitpunkte, Pilot-Cash-Barwerte und Sensitivitäten.
+- Texte und Layout stehen in `build_v2.js`; Zahlen dort nicht direkt ändern. `params.json` ist die Quelle der Eingaben, `model.js` rechnet dieselbe Logik für Generator und Browser-Tool.
+- Die eigenständigen v1-Skripte im Ordner `grafiken/` sind nicht Teil des v2-Generators.

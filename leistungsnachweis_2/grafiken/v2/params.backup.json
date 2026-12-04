@@ -1,5 +1,5 @@
 {
-  "_hinweis": "ZENTRALE PARAMETER fuer LN2 v2. Nur hier Werte aendern, dann 'node model.js' (Pruefung) und 'node build_v2.js' (Deck neu bauen). Der aktuelle Business Case ist ein Pilot-Cashfall: nur direkte Pilotkosten 2027, keine Folgeausgaben und keine bestehenden PM-Kosten im Barwert; PM-Kapazitaet bleibt im Ressourcenbudget. Folgeausgaben bleiben Planung und sind nicht freigegeben. DACH-Vertrieb ab 2027 neben dem 10-Hotel-Referenzpilot. Der Bass-Markt ist der endliche 8-Jahres-Pool aus dem jaehrlichen Renovations-/Neubaupotenzial. Typ: Fakt | Interne Angabe | Annahme.",
+  "_hinweis": "ZENTRALE PARAMETER fuer LN2 v2. Geberit- und Peerpreise werden als MNSP in EUR ausgewiesen; beobachtete Onlinepreise werden fuer Preisanker durch den Faktor 2 geteilt (Annahme: Handel und Installation schlagen zusammen etwa einen MNSP auf). Der Alba-Hotel-Kostenwert von EUR 250 enthaelt variable und fixe Kosten. Der Consumer-MNSP EUR 500 ergibt daraus 50 % Bruttomarge. Hotel-Einfuehrungs-MNSP = 30 % darunter; Cost-Plus = 50 % Marge. Der Business Case bleibt ein Pilot-Cashfall: Folgeausgaben und bestehende PM-Kapazitaet sind nicht im Barwert.",
   "_favoriten": [],
   "jahre": {
     "wert": [
@@ -16,53 +16,19 @@
     "typ": "Annahme",
     "herleitung": "Planungshorizont 2027–2034 (8 Jahre)"
   },
-  "mwst_ch": {
-    "wert": 0.081,
-    "label": "MwSt. Schweiz",
-    "typ": "Fakt",
-    "herleitung": "Gesetzlicher Normalsatz Schweiz ab 2024"
-  },
-  "herstellkosten": {
+  "hotel_total_cost_eur": {
     "wert": 250,
-    "label": "Herstellkosten",
+    "label": "All-in-Kosten Hotel-Alba je Gerät (fix + variabel), EUR",
     "typ": "Interne Angabe",
-    "herleitung": "Interne Angabe; mit Controlling als Ist-Kosten bestätigen",
-    "folien": "6"
-  },
-  "kosten_weitere_variabel": {
-    "wert": 50,
-    "label": "Weitere variable Kosten pro Gerät (Logistik, Garantie, Projektsupport)",
-    "typ": "Interne Angabe",
-    "herleitung": "Vorgabe: variable Kosten total max. CHF 300 (HK 250 + 50)",
+    "herleitung": "Pricing-Gespräch: kompletter Kostenwert; keine weiteren Hardware-, Logistik-, Garantie- oder Gemeinkosten pro Gerät addieren",
     "folien": "6, 10"
   },
-  "kanal_nettoanteil": {
-    "wert": 0.7,
-    "label": "Kanal: Geberit-Nettoerlös in % des Hotelpreises (Grundgerät, über Grosshandel/Installateur)",
-    "typ": "Annahme",
-    "herleitung": "Dreistufiger Vertrieb; 30 % bleiben bei Grosshandel und Installateur",
-    "folien": "6, 10"
-  },
-  "kannibalisierung_chf": {
-    "wert": 24,
-    "label": "Kannibalisierung: entgangener Geberit-DB pro verkauftem Alba",
-    "typ": "Annahme",
-    "herleitung": "20 % der ersetzten WCs wären sonst eine Geberit-Keramik × CHF 120 DB",
-    "folien": "10"
-  },
-  "gemeinkosten_pro_geraet": {
-    "wert": 300,
-    "label": "Programm- und Gemeinkosten pro Gerät beim Referenzvolumen (für Cost-Plus)",
-    "typ": "Annahme",
-    "herleitung": "Vollkostensicht inkl. geteiltem Vertrieb/Overhead (~300k bei ~1'000 Geräten)",
-    "folien": "6"
-  },
-  "costplus_zuschlag": {
-    "wert": 0.05,
-    "label": "Gewinnzuschlag auf Vollkosten (Cost-Plus)",
-    "typ": "Annahme",
-    "herleitung": "Projektpreis ab 5 Geräten ≈ Listenpreis −10 %; Platzhalter, bis Projekt-Vollkosten (Logistik/Support pro Projekt statt pro Gerät) ausgearbeitet sind",
-    "folien": "3, 6"
+  "consumer_mnsp_eur": {
+    "wert": 500,
+    "label": "Consumer Alba MNSP, EUR netto",
+    "typ": "Interne Angabe",
+    "herleitung": "Pricing-Gespräch. Mit all-in Kosten von EUR 250 entspricht dies 50 % Bruttomarge.",
+    "folien": "3, 6, 10"
   },
   "wertabschoepfung_features": {
     "wert": 0.6,
@@ -71,17 +37,11 @@
     "herleitung": "Einheitliche Regel: Geberit schöpft 60 % des Hotelnutzens ab, 40 % bleiben als Kaufanreiz beim Hotel; im Pilot zu validieren",
     "folien": "7, A3"
   },
-  "geberit_ebitda_2025": {
-    "wert": 0.294,
-    "label": "Geberit EBITDA-Marge 2025",
-    "typ": "Fakt",
-    "herleitung": "Geberit Geschäftsbericht 2025 (EBITDA-Marge 29.4 %)"
-  },
   "einfuehrung_rabatt": {
     "wert": 0.3,
     "label": "Einführungsrabatt auf Listenpreis («Geberit AquaClean Jahre»)",
     "typ": "Interne Angabe",
-    "herleitung": "30 % auf den Privat-Listenpreis CHF 1'000 = CHF 700; öffentlicher Listenpreis als Anker",
+    "herleitung": "30 % unter dem Consumer-MNSP von EUR 500; Hotel-Einführungs-MNSP EUR 350",
     "folien": "3, 6"
   },
   "einfuehrung_jahre": {
@@ -113,15 +73,16 @@
     "folien": "8"
   },
   "featurekosten_fleet": {
-    "wert": 40,
-    "label": "Kosten Fleet pro Gerät",
+    "wert": 43,
+    "label": "Zusatzkosten Fleet pro Gerät, EUR",
     "typ": "Annahme",
-    "herleitung": "Software auf vorhandener App-Hardware: Plattform- und Supportanteil pro Gerät"
+    "herleitung": "Bisherige Waehrungsannahme fuer Product/Controlling in EUR umgerechnet und zu validieren"
   },
   "featurekosten_predict": {
-    "wert": 45,
-    "label": "Kosten Predict pro Gerät",
-    "typ": "Annahme"
+    "wert": 49,
+    "label": "Zusatzkosten Predict pro Gerät, EUR",
+    "typ": "Annahme",
+    "herleitung": "Bisherige Waehrungsannahme fuer Product/Controlling in EUR umgerechnet und zu validieren"
   },
   "takerate_fleet": {
     "wert": 0.5,
@@ -140,22 +101,22 @@
   },
   "szenario_skimming_preise": {
     "wert": [
-      1149,
-      1049,
-      999,
-      949,
-      899,
-      849,
-      849,
-      849
+      800,
+      660,
+      570,
+      520,
+      490,
+      470,
+      460,
+      460
     ],
-    "label": "Szenario Skimming: Preis Grundgerät pro Jahr (netto) – hoch einsteigen, dann senken",
+    "label": "Szenario Skimming: Grundgerät-MNSP pro Jahr, EUR",
     "typ": "Annahme",
     "folien": "10"
   },
   "szenario_konstant_preis": {
-    "wert": 0,
-    "label": "Szenario Konstant: Preis Grundgerät (netto); 0 = automatisch Privatkunden-Listenpreis",
+    "wert": 550,
+    "label": "Konstant-Szenario: eigener, konstanter Grundgerät-MNSP in EUR (0 = Consumer-MNSP)",
     "typ": "Annahme",
     "folien": "10"
   },
@@ -167,10 +128,10 @@
     "folien": "10, A3"
   },
   "b2b_pm_kosten_fte": {
-    "wert": 140000,
-    "label": "Kosten pro FTE B2B-PM (CHF/Jahr, inkl. Sozialleistungen)",
+    "wert": 151500,
+    "label": "Kosten pro FTE B2B-PM (EUR/Jahr, inkl. Sozialleistungen)",
     "typ": "Annahme",
-    "herleitung": "Aus interner Angabe 2027 (0.5 FTE = 70k) abgeleitet",
+    "herleitung": "Bisherige Waehrungsannahme fuer Finance in EUR umgerechnet und zu validieren",
     "folien": "A3"
   },
   "b2b_pm_zeitanteil": {
@@ -182,61 +143,61 @@
   },
   "prog_referenzprogramm": {
     "wert": [
-      40000,
-      50000,
-      60000,
-      70000,
-      80000,
-      80000,
-      80000,
-      80000
+      43300,
+      54100,
+      64900,
+      75800,
+      86600,
+      86600,
+      86600,
+      86600
     ],
-    "label": "Referenzprogramm, CHF/Jahr (Folgejahre nur Planung; nicht im Pilot-NPV)",
+    "label": "Referenzprogramm, EUR/Jahr (Folgejahre nur Planung; nicht im Pilot-NPV)",
     "typ": "Annahme",
     "folien": "A3"
   },
   "prog_schulungen": {
     "wert": [
       0,
-      30000,
-      30000,
-      40000,
-      40000,
-      30000,
-      30000,
-      30000
+      32500,
+      32500,
+      43300,
+      43300,
+      32500,
+      32500,
+      32500
     ],
-    "label": "Installateur-Schulungen, CHF/Jahr (Folgejahre nur Planung; nicht im Pilot-NPV)",
+    "label": "Installateur-Schulungen, EUR/Jahr (Folgejahre nur Planung; nicht im Pilot-NPV)",
     "typ": "Annahme",
     "folien": "A3"
   },
   "prog_marktforschung": {
     "wert": [
-      20000,
-      10000,
-      10000,
+      21600,
+      10800,
+      10800,
       0,
       0,
       0,
       0,
       0
     ],
-    "label": "Marktforschung, CHF/Jahr (Folgejahre nur Planung; nicht im Pilot-NPV)",
+    "label": "Marktforschung, EUR/Jahr (Folgejahre nur Planung; nicht im Pilot-NPV)",
     "typ": "Annahme",
     "folien": "A3"
   },
   "prog_fleet_care": {
     "wert": [
-      40000,
-      20000,
-      60000,
-      60000,
-      80000,
-      70000,
-      70000,
-      70000
+      43300,
+      21600,
+      64900,
+      64900,
+      86600,
+      75800,
+      75800,
+      75800
     ],
-    "label": "Fleet/Predict: Feldtest, Entwicklung, Plattformbetrieb, CHF/Jahr (Folgejahre nur Planung)",
+    "label": "Fleet/Predict: Feldtest, Entwicklung, Plattformbetrieb, EUR/Jahr (Folgejahre nur Planung)",
     "typ": "Annahme",
     "folien": "A3"
   },
@@ -299,8 +260,8 @@
     "folien": "10"
   },
   "bass_referenzpreis": {
-    "wert": 790,
-    "label": "Zahlungsbereitschaft der Hotels heute (Start-Referenzpreis der Diffusion)",
+    "wert": 500,
+    "label": "Hotel-WTP-Hypothese heute, EUR (Start-Referenzpreis der Diffusion)",
     "typ": "Annahme",
     "folien": "10"
   },
@@ -444,10 +405,10 @@
     "folien": "7, A3"
   },
   "entkalkung_kosten": {
-    "wert": 50,
-    "label": "Kosten einer Entkalkung pro Gerät (Personal/Techniker inkl. Mittel)",
+    "wert": 54,
+    "label": "Kosten einer Entkalkung pro Gerät, EUR (Personal/Techniker inkl. Mittel)",
     "typ": "Interne Angabe",
-    "herleitung": "Eigene Einschätzung: ca. CHF 50",
+    "herleitung": "Eigene Schaetzung, fuer Vergleichbarkeit in EUR umgerechnet",
     "folien": "7, A3"
   },
   "predict_entkalkung_einsparung": {
@@ -458,8 +419,8 @@
     "folien": "7, A3"
   },
   "kosten_pro_vorfall": {
-    "wert": 400,
-    "label": "Kosten pro Vorfall (Service + Gästewiedergutmachung)",
+    "wert": 433,
+    "label": "Kosten pro Vorfall, EUR (Service + Gästewiedergutmachung)",
     "typ": "Annahme"
   },
   "vermeidbar_fleet": {
@@ -473,14 +434,14 @@
     "typ": "Annahme"
   },
   "admin_ersparnis_jahr": {
-    "wert": 35,
-    "label": "Fleet: eingesparte Kontrollgänge/Koordination pro Gerät und Jahr (CHF)",
+    "wert": 38,
+    "label": "Fleet: eingesparte Kontrollgänge/Koordination pro Gerät und Jahr (EUR)",
     "typ": "Annahme",
-    "herleitung": "ca. 0.5 h Haustechnik pro Gerät und Jahr à CHF 70 (Status, Fehlercodes, Entkalkungsstand zentral statt Kontrollgang im Zimmer)"
+    "herleitung": "Bisherige Waehrungsannahme in EUR umgerechnet; im Hotelpilot validieren"
   },
   "zimmer_db_nacht": {
-    "wert": 150,
-    "label": "Zimmer-Deckungsbeitrag pro Nacht",
+    "wert": 162,
+    "label": "Zimmer-Deckungsbeitrag pro Nacht, EUR",
     "typ": "Annahme"
   },
   "naechte_ausfall_vorfall": {
@@ -501,8 +462,8 @@
     "herleitung": "Halbe Nutzungsdauer des Hotelbads (12 Jahre); Features wirken über die ganze Lebensdauer"
   },
   "kosten_elektroanschluss": {
-    "wert": 150,
-    "label": "Elektroanschluss pro Zimmer",
+    "wert": 162,
+    "label": "Elektroanschluss pro Zimmer, EUR",
     "typ": "Annahme"
   },
   "nutzungsdauer_jahre": {
@@ -515,96 +476,45 @@
     "label": "Zimmerauslastung",
     "typ": "Annahme"
   },
+  "onlinepreis_mnsp_faktor": {
+    "wert": 2,
+    "label": "Onlinepreis ÷ MNSP-Faktor (Schätzung)",
+    "typ": "Annahme",
+    "herleitung": "Onlinepreis je Hersteller ca. 2× MNSP; Grosshandel und Installateur schlagen zusammen etwa nochmals einen MNSP auf.",
+    "folien": "4, 6, 7, A3"
+  },
   "anker_hotel_wc": {
-    "wert": 464.28,
-    "label": "Hotel-Standard-WC Geberit iCon Set Wand-WC Tiefspüler 503.045.00.8 (CH, brutto)",
+    "wert": 502,
+    "label": "Geberit iCon WC Onlinepreis CH, in EUR umgerechnet (inkl. MwSt.)",
     "typ": "Fakt",
-    "herleitung": "Reuter.com CH, CHF 464.28 inkl. MwSt. (höherer von zwei Händlerpreisen; xTWOstore.ch CHF 326.15), Stand 11/2026",
-    "folien": "4, 5, 6"
-  },
-  "alba_ladenpreis": {
-    "wert": 899,
-    "label": "Alba Strassenpreis CH brutto (nur Referenz für das Preisniveau DE/AT, nicht auf den Folien)",
-    "typ": "Fakt",
-    "herleitung": "Projekt-Marktanalyse (CH-Händlerpreis, Momentaufnahme)"
-  },
-  "alba_richtpreis": {
-    "wert": 1143,
-    "label": "Alba Richtpreis (CH, brutto)",
-    "typ": "Fakt",
-    "herleitung": "Projekt-Marktanalyse (Geberit-Richtpreis CH)"
-  },
-  "alba_listenpreis_privat_netto": {
-    "wert": 1000,
-    "label": "Alba Privatkunden-Listenpreis exkl. MwSt.",
-    "typ": "Interne Angabe",
-    "herleitung": "Interner Listen-/Richtpreis Privatkunden; Basis für Szenario «Konstant»",
-    "folien": "10"
+    "herleitung": "Schweizer Händlerpreis inkl. MwSt. in EUR umgerechnet; MNSP-Anker wird mit dem Onlinepreis-MNSP-Faktor geschätzt.",
+    "folien": "4, 6, A3"
   },
   "peers": {
     "wert": [
       {
         "name": "VitrA V-Care Comfort",
         "kurz": "VitrA V-Care",
-        "brutto": 1299
+        "beobachtet_eur": 1406
       },
       {
         "name": "Duravit ME SensoWash",
         "kurz": "Duravit SensoWash",
-        "brutto": 1390
+        "beobachtet_eur": 1504
       },
       {
         "name": "Grohe Sensia Arena",
         "kurz": "Grohe Sensia",
-        "brutto": 1999
+        "beobachtet_eur": 2163
       },
       {
         "name": "Laufen Cleanet Navia",
         "kurz": "Laufen Navia",
-        "brutto": 1999
+        "beobachtet_eur": 2163
       }
     ],
-    "label": "Direkte Peers (CH-Händlerpreise, brutto)",
+    "label": "Direkte Peers (beobachtete Onlinepreise, EUR inkl. MwSt.)",
     "typ": "Fakt",
-    "herleitung": "Projekt-Marktanalyse: CH-Händlerpreise brutto (Momentaufnahme)"
-  },
-  "strassenpreis_de_eur": {
-    "wert": [
-      735,
-      900
-    ],
-    "label": "Alba online DE (EUR brutto)",
-    "typ": "Fakt",
-    "herleitung": "Projekt-Marktanalyse: Online-Händler DE, Spanne"
-  },
-  "mwst_de": {
-    "wert": 0.19,
-    "label": "MwSt. Deutschland",
-    "typ": "Fakt",
-    "herleitung": "Gesetzlicher Normalsatz Deutschland"
-  },
-  "strassenpreis_at_eur": {
-    "wert": 850,
-    "label": "Alba Strassenpreis AT (EUR brutto)",
-    "typ": "Annahme"
-  },
-  "uvp_at_eur": {
-    "wert": 1194,
-    "label": "Alba UVP Österreich",
-    "typ": "Fakt",
-    "herleitung": "Projekt-Marktanalyse: Geberit UVP Österreich"
-  },
-  "mwst_at": {
-    "wert": 0.2,
-    "label": "MwSt. Österreich",
-    "typ": "Fakt",
-    "herleitung": "Gesetzlicher Normalsatz Österreich"
-  },
-  "wechselkurs_eur_chf": {
-    "wert": 0.924,
-    "label": "Wechselkurs CHF pro EUR",
-    "typ": "Fakt",
-    "herleitung": "Mittelkurs 18.11.2026 (1 EUR = 0.924 CHF)",
-    "folien": "9, 10"
+    "herleitung": "Schweizer Händlerpreise inkl. MwSt. aus der Projekt-Marktanalyse in EUR umgerechnet; Peer-MNSP werden als Onlinepreis ÷ Faktor geschätzt."
   }
 }
