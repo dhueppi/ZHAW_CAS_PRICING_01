@@ -20,10 +20,11 @@ function berechne(P) {
   // ---------- MNSP, All-in-Kosten und Cost-Plus ----------
   M.vollkosten = v("hotel_total_cost_eur");
   M.liste = v("consumer_mnsp_eur");
-  M.marge = 1 - M.vollkosten / M.liste;
+  M.preisCostPlus = v("hotel_cost_plus_mnsp_eur");
+  if (!(M.preisCostPlus > 0)) throw new Error("hotel_cost_plus_mnsp_eur muss grösser als 0 sein");
+  M.marge = 1 - M.vollkosten / M.preisCostPlus;
   M.zuschlag = M.marge / (1 - M.marge);
-  M.costPlusExakt = M.vollkosten / (1 - M.marge);
-  M.preisCostPlus = round10(M.costPlusExakt);
+  M.costPlusExakt = M.preisCostPlus;
   M.einfuehrungRabatt = v("einfuehrung_rabatt");
   M.p1 = round10(M.liste * (1 - M.einfuehrungRabatt));
   M.einfuehrungJahre = v("einfuehrung_jahre");
@@ -237,9 +238,9 @@ function berechne(P) {
   const chk = (ok, msg) => M.checks.push({ ok, msg });
   chk(v("anteil_zielsegment") >= 0.3 && v("anteil_zielsegment") <= M.pipeline.anteil45, `4/5★-Anteil Bestand ${Math.round(v("anteil_zielsegment") * 100)} % zwischen 30 % und Neubau-Pipeline ${Math.round(M.pipeline.anteil45 * 100)} %`);
   chk(M.dbGeraet(M.p1) > 0, `Hotel-Einführungs-MNSP ergibt EUR ${Math.round(M.dbGeraet(M.p1))} je Gerät nach All-in-Kosten`);
-  chk(Math.abs(M.preisCostPlus - v("consumer_mnsp_eur")) < 1e-6, `Cost-Plus-MNSP EUR ${M.preisCostPlus} entspricht dem Consumer-MNSP bei gleicher 50-%-Marge`);
+  chk(M.preisCostPlus > M.vollkosten, `Hotel-Cost-Plus-MNSP EUR ${M.preisCostPlus} liegt über den All-in-Kosten EUR ${M.vollkosten}; Bruttomarge ${Math.round(M.marge * 1000) / 10} %`);
+  chk(M.preisCostPlus < M.liste, `Hotel-Cost-Plus-MNSP EUR ${M.preisCostPlus} bleibt unter dem fixen Consumer-MNSP EUR ${M.liste}`);
   chk(M.einfuehrungJahre >= 1 && M.einfuehrungJahre <= 2, `Einführungsangebot ${M.einfuehrungJahre} Jahre (max. 2, sonst Dauerrabatt)`);
-  chk(Math.abs(M.marge - 0.5) < 1e-9, `Consumer-MNSP und All-in-Kosten ergeben ${Math.round(M.marge * 100)} % Bruttomarge`);
   chk(M.preisFleet >= M.mindest.fleet, `Fleet ${M.preisFleet} ≥ Mindestpreis ${M.mindest.fleet.toFixed(0)}`);
   chk(M.preisPredict >= M.mindest.predict, `Predict ${M.preisPredict} ≥ Mindestpreis ${M.mindest.predict.toFixed(0)}`);
   chk(M.preisFleet <= M.nutzen.fleet && M.preisPredict <= M.nutzen.predict, "Featurepreise unter dem Hotelnutzen");

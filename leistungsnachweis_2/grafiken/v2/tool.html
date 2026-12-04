@@ -140,7 +140,7 @@
 // [key, min, max, step, format]   format: "pct" (Anteil als %), "year", "int"
 // Parameter, die hier fehlen, erscheinen automatisch unter «Weitere Parameter».
 const GROUPS = [
-  ["1 · Unsere Entscheide", [["consumer_mnsp_eur", 250, 1500, 10], ["hotel_total_cost_eur", 100, 600, 5], ["einfuehrung_rabatt", 0, 0.5, 0.01, "pct"], ["einfuehrung_jahre", 1, 5, 1, "int"], ["fleet_start_jahr", 2027, 2034, 1, "int"], ["predict_start_jahr", 2027, 2034, 1, "int"], ["wertabschoepfung_features", 0.2, 1, 0.05, "pct"], ["b2b_pm_zeitanteil", 0, 1, 0.05, "pct"], ["gate_anteile", 0, 0, 0.005, "pct"]]],
+  ["1 · Unsere Entscheide (Consumer-MNSP fix)", [["hotel_cost_plus_mnsp_eur", 300, 600, 10], ["hotel_total_cost_eur", 100, 600, 5], ["einfuehrung_rabatt", 0, 0.5, 0.01, "pct"], ["einfuehrung_jahre", 1, 5, 1, "int"], ["fleet_start_jahr", 2027, 2034, 1, "int"], ["predict_start_jahr", 2027, 2034, 1, "int"], ["wertabschoepfung_features", 0.2, 1, 0.05, "pct"], ["b2b_pm_zeitanteil", 0, 1, 0.05, "pct"], ["gate_anteile", 0, 0, 0.005, "pct"]]],
   ["2 · Kritische Annahmen (im Pilot prüfen)", [["bass_referenzpreis", 250, 1500, 10], ["bass_smax", 0.05, 0.6, 0.01, "pct"], ["renovationszyklus", 5, 25, 1, "int"], ["bass_q", 0, 2, 0.05], ["anteil_zielsegment", 0.1, 1, 0.05, "pct"], ["entkalkung_vergessen_anteil", 0, 1, 0.05, "pct"], ["ausfallrate_ohne_entkalkung", 0, 0.5, 0.01, "pct"], ["entkalkung_kosten", 0, 200, 5], ["kosten_pro_vorfall", 0, 1500, 10]]],
   ["Details · Kosten und Programm", [["b2b_pm_kosten_fte", 50000, 250000, 5000, "int"], ["prog_referenzprogramm"], ["prog_schulungen"], ["prog_marktforschung"], ["prog_fleet_care"], ["kalkulationszins_bc", 0, 0.2, 0.005, "pct"], ["pilot_hotels", 1, 50, 1, "int"], ["exit_min_geraete", 0, 200, 5, "int"]]],
   ["Details · Preise und Features", [["einzelkauf_aufschlag", 0, 2, 0.05, "pct"], ["featurekosten_fleet", 0, 300, 5], ["featurekosten_predict", 0, 200, 5], ["takerate_fleet", 0, 1, 0.05, "pct"], ["takerate_predict", 0, 1, 0.05, "pct"], ["staffel_fleet_ab", 2, 20, 1, "int"]]],
@@ -148,6 +148,7 @@ const GROUPS = [
   ["Details · Hotelnutzen und Value Message", [["predict_entkalkung_einsparung", 0, 1, 0.05, "pct"], ["vermeidbar_fleet", 0, 1, 0.05, "pct"], ["vermeidbar_predict", 0, 1, 0.05, "pct"], ["admin_ersparnis_jahr", 0, 100, 1], ["zimmer_db_nacht", 0, 500, 5], ["naechte_ausfall_vorfall", 0, 5, 0.5], ["kalkulationszins", 0, 0.15, 0.005, "pct"], ["nutzen_jahre", 1, 10, 1, "int"], ["kosten_elektroanschluss", 0, 500, 10], ["nutzungsdauer_jahre", 5, 25, 1, "int"], ["auslastung", 0.3, 1, 0.01, "pct"]]],
   ["Details · Szenarien und International", [["szenario_konstant_preis", 0, 1500, 10], ["szenario_skimming_preise", 0, 0, 10]]],
 ];
+const FIXED_PARAMS = new Set(["consumer_mnsp_eur"]);
 const isFakt = (k) => P[k] && P[k].typ === "Fakt";
 
 // ======================= Zustand =======================
@@ -199,9 +200,9 @@ function cfgFor(key, val) {
 }
 function buildInputs() {
   const box = $("params"); box.innerHTML = "";
-  const fav = (Array.isArray(P._favoriten) ? P._favoriten : []).filter((k) => P[k] && typeof P[k] === "object" && "wert" in P[k]);
+  const fav = (Array.isArray(P._favoriten) ? P._favoriten : []).filter((k) => !FIXED_PARAMS.has(k) && P[k] && typeof P[k] === "object" && "wert" in P[k]);
   const used = new Set(); GROUPS.forEach((g) => g[1].forEach((c) => used.add(c[0])));
-  const rest = Object.keys(P).filter((k) => !used.has(k) && !isFakt(k) && P[k] && typeof P[k] === "object" && "wert" in P[k] && k !== "jahre");
+  const rest = Object.keys(P).filter((k) => !used.has(k) && !FIXED_PARAMS.has(k) && !isFakt(k) && P[k] && typeof P[k] === "object" && "wert" in P[k] && k !== "jahre");
   const groups = (fav.length ? [["★ Favoriten", fav.map((k) => [k]), true]] : [])
     .concat(GROUPS.map((g) => [g[0], g[1].filter((c) => !fav.includes(c[0]) && !isFakt(c[0]))]))
     .concat(rest.length ? [["Weitere Parameter", rest.filter((k) => !fav.includes(k)).map((k) => [k])]] : [])
@@ -431,10 +432,10 @@ function render() {
     { label: "All-in-Kosten Hotel-Alba", value: M.vollkosten, color: C.mute }]);
   $("c_kosten").innerHTML = waterfallCol([
     { label: "All-in-Kosten", value: eur(M.vollkosten), from: 0, to: M.vollkosten, color: C.mute },
-    { label: "Bruttomarge 50 %", value: "+ " + eur(M.preisCostPlus - M.vollkosten), from: M.vollkosten, to: M.preisCostPlus, color: C.gold },
+    { label: `Bruttomarge ${pct(M.marge, 1)}`, value: "+ " + eur(M.preisCostPlus - M.vollkosten), from: M.vollkosten, to: M.preisCostPlus, color: C.gold },
     { label: "Cost-Plus-MNSP", value: eur(M.preisCostPlus), from: 0, to: M.preisCostPlus, color: C.teal },
   ]);
-  $("f_kosten").innerHTML = `Cost-Plus: EUR ${f(M.vollkosten)} All-in-Kosten ÷ (1 − ${pct(M.marge, 0)} Marge) = <b>${eur(M.preisCostPlus)} Hotel-MNSP</b>. Consumer-MNSP: ${eur(M.liste)}; Einführungs-MNSP: ${eur(M.p1)} (${pct(M.einfuehrungRabatt, 0)} darunter).`;
+  $("f_kosten").innerHTML = `Hotel-Cost-Plus-MNSP: (${eur(M.preisCostPlus)} − ${eur(M.vollkosten)}) ÷ ${eur(M.preisCostPlus)} = <b>${pct(M.marge, 1)} Bruttomarge</b>. Consumer-MNSP ${eur(M.liste)} bleibt fix; Einführungs-MNSP ${eur(M.p1)} (${pct(M.einfuehrungRabatt, 0)} darunter).`;
   $("c_peers").innerHTML = hbar([{ label: "Alba Hotel-MNSP", value: M.preisCostPlus, color: C.teal }].concat(M.peers.map((p) => ({ label: p.kurz + " (MNSP ≈)", value: p.mnspEstimateEur, color: C.mute }))));
   $("f_peers").innerHTML = `Peer-MNSP ≈ beobachteter Onlinepreis ÷ ${f(M.v("onlinepreis_mnsp_faktor"))}; grobe Annahme, keine veröffentlichten Wettbewerber-MNSP.`;
   $("c_wert").innerHTML = groupCol(["Fleet", "Predict"], [

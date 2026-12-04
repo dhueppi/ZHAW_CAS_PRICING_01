@@ -1,5 +1,5 @@
 {
-  "_hinweis": "ZENTRALE PARAMETER fuer LN2 v2. Geberit- und Peerpreise werden als MNSP in EUR ausgewiesen; beobachtete Onlinepreise werden fuer Preisanker durch den Faktor 2 geteilt (Annahme: Handel und Installation schlagen zusammen etwa einen MNSP auf). Der Alba-Hotel-Kostenwert von EUR 250 enthaelt variable und fixe Kosten. Der Consumer-MNSP EUR 500 ergibt daraus 50 % Bruttomarge. Hotel-Einfuehrungs-MNSP = 30 % darunter; Cost-Plus = 50 % Marge. Der Business Case bleibt ein Pilot-Cashfall: Folgeausgaben und bestehende PM-Kapazitaet sind nicht im Barwert.",
+  "_hinweis": "ZENTRALE PARAMETER fuer LN2 v2. Geberit- und Peerpreise werden als MNSP in EUR ausgewiesen; beobachtete Onlinepreise werden fuer Preisanker durch den Faktor 2 geteilt. Der Consumer-MNSP EUR 500 ist fix und dient als Preisreferenz. Hotel-Einfuehrungs-MNSP = 30 % darunter (EUR 350). Der Hotel-Cost-Plus-MNSP ist separat einstellbar (aktuell EUR 450); bei All-in-Kosten von EUR 250 ergibt das 44.4 % Bruttomarge. Der Business Case bleibt ein Pilot-Cashfall.",
   "_favoriten": [],
   "jahre": {
     "wert": [
@@ -25,9 +25,16 @@
   },
   "consumer_mnsp_eur": {
     "wert": 500,
-    "label": "Consumer Alba MNSP, EUR netto",
+    "label": "Consumer Alba MNSP (fix), EUR netto",
     "typ": "Interne Angabe",
-    "herleitung": "Pricing-Gespräch. Mit all-in Kosten von EUR 250 entspricht dies 50 % Bruttomarge.",
+    "herleitung": "Feste interne Preisreferenz aus dem Pricing-Gespräch; im Tool nicht anpassbar. Vertraulich und nicht bestätigte Schätzung.",
+    "folien": "3, 6, 10"
+  },
+  "hotel_cost_plus_mnsp_eur": {
+    "wert": 450,
+    "label": "Hotel-Alba Cost-Plus-MNSP, EUR netto",
+    "typ": "Entscheid",
+    "herleitung": "Separat vom fixen Consumer-MNSP einstellbar. Bei EUR 250 All-in-Kosten ergibt EUR 450 eine Bruttomarge von 44.4 %.",
     "folien": "3, 6, 10"
   },
   "wertabschoepfung_features": {
@@ -115,7 +122,7 @@
     "folien": "10"
   },
   "szenario_konstant_preis": {
-    "wert": 550,
+    "wert": 500,
     "label": "Konstant-Szenario: eigener, konstanter Grundgerät-MNSP in EUR (0 = Consumer-MNSP)",
     "typ": "Annahme",
     "folien": "10"
@@ -219,7 +226,7 @@
     "typ": "Annahme"
   },
   "bass_p": {
-    "wert": 0.0165,
+    "wert": 0.01,
     "label": "Bass p: Innovationskoeffizient (Hotels, die ohne Vorbild kaufen)",
     "typ": "Annahme",
     "herleitung": "Annahme für die Kategorie-Diffusion; gilt für alle Preisstrategien. Die Preise und Elastizität erzeugen je Szenario unterschiedliche Absätze; den Pilotabsatz validieren.",
@@ -240,7 +247,7 @@
     "folien": "10"
   },
   "bass_eps": {
-    "wert": 1.5,
+    "wert": 1.2,
     "label": "Preisreaktion ε der Diffusion (Elastizität)",
     "typ": "Annahme",
     "herleitung": "Elastische Nachfrage in der Einführungsphase",
@@ -272,7 +279,7 @@
     "folien": "10"
   },
   "wettbewerb_p": {
-    "wert": 0.005,
+    "wert": 0.01,
     "label": "Wettbewerb: Innovationskoeffizient der Konkurrenz (TOTO, VitrA, Duravit …)",
     "typ": "Annahme",
     "herleitung": "Konkurrenz gewinnt Hotels auch ohne Alba; im Pilot über Win/Loss messen",

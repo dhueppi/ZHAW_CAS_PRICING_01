@@ -223,7 +223,7 @@ pres.addSection({ title: "Big Picture" });
   });
   const phases = [
     { year: yearLabel(0, iG1 - 1), name: "Einführungspreis", price: eur(p1), why: "30 % unter dem Consumerpreis", fill: C.accent2, color: C.background1 },
-    { year: yearLabel(iG1, iFleet - 1), name: "Kostenbasierter Preis", price: eur(cp), why: "50 % Marge bei EUR 250 Gesamtkosten", fill: C.accent3, color: C.text2 },
+    { year: yearLabel(iG1, iFleet - 1), name: "Kostenbasierter Preis", price: eur(cp), why: `${pct(M.marge, 1)} Bruttomarge bei ${eur(M.vollkosten)} Kosten`, fill: C.accent3, color: C.text2 },
     { year: yearLabel(iFleet, iWert - 1), name: "Preis für Fleet", price: eur(M.fleetPaket), why: "Zusatzfunktionen mit belegtem Nutzen", fill: C.accent1, color: C.background1 },
     { year: `ab ${yr(iWert)}`, name: "Preis für Predict", price: eur(M.predictPaket), why: "Erst nach bestätigtem Hotelnutzen", fill: C.text2, color: C.background1 },
   ];
@@ -378,18 +378,32 @@ function phaseHead(s, x, label, fill, fc) {
     chartColors: [HEX.gray, HEX.gold], showValue: true, dataLabelPosition: "inEnd", dataLabelFormatCode: "#,##0;;", dataLabelColor: HEX.white, dataLabelFontSize: 10,
     showLegend: false, showTitle: true, title: "Geschätzter MNSP in EUR je Gerät", titleFontSize: 11, valAxisHidden: true, valGridLine: { style: "none" }, barGapWidthPct: 40,
   }));
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, {
-    x: 0.6, y: 4.42, w: 5.95, h: 0.54, rectRadius: 0.05,
-    fill: { color: HEX.red }, line: { type: "none" }, objectName: "launch_discount",
+  const axisStartX = 2.37, axisEndX = 6.25;
+  const axisMax = Math.max(M.anker.hotelWCMnsp, M.liste, M.peerMnspMin.mnspEstimateEur);
+  const priceX = (value) => axisStartX + (value / axisMax) * (axisEndX - axisStartX);
+  const discountStartX = priceX(p1), discountEndX = priceX(M.liste), discountY = 2.88;
+  const arrowHeadLength = 0.11, arrowHeadHalfHeight = 0.07;
+  const discountLine = { color: HEX.red, width: 1.8 };
+  s.addShape(pres.shapes.LINE, {
+    x: discountStartX, y: discountY, w: discountEndX - discountStartX, h: 0,
+    line: discountLine, objectName: "discountArrowLine",
   });
-  txt(s, `Befristeter Einführungsrabatt · ${span(0, iG1 - 1)}\n${pct(M.einfuehrungRabatt, 0)} Rabatt auf ${eur(M.liste)}* = ${eur(M.liste * M.einfuehrungRabatt)} Rabatt → Hotel-MNSP ${eur(p1)}`, {
-    x: 0.78, y: 4.45, w: 5.6, h: 0.46, fontSize: 11.5, bold: true,
-    color: C.background1, align: "center", margin: 0,
+  s.addShape(pres.shapes.LINE, {
+    x: discountStartX, y: discountY - arrowHeadHalfHeight, w: arrowHeadLength, h: arrowHeadHalfHeight, flipV: true,
+    line: discountLine, objectName: "discountArrowHeadUpper",
+  });
+  s.addShape(pres.shapes.LINE, {
+    x: discountStartX, y: discountY, w: arrowHeadLength, h: arrowHeadHalfHeight,
+    line: discountLine, objectName: "discountArrowHeadLower",
+  });
+  txt(s, `${pct(M.einfuehrungRabatt, 0)} Rabatt`, {
+    x: discountStartX, y: discountY - 0.24, w: discountEndX - discountStartX, h: 0.18,
+    fontSize: 9, bold: true, color: HEX.red, align: "center", margin: 0,
   });
   bullets(s, [
     { b: "iCon-Anker:", t: `Onlinepreis ÷ ${f(v("onlinepreis_mnsp_faktor"), 0)} ≈ ${eur(M.anker.hotelWCMnsp)} MNSP; Alba-Einstieg liegt ${eur(p1 - M.anker.hotelWCMnsp)} darüber.` },
     { b: "Marge:", t: `${eur(M.dbGeraet(p1))} je Gerät bzw. ${pct(M.dbGeraet(p1) / p1, 1)} beim Einführungs-MNSP.` },
-  ], { x: 0.6, y: 5.02, w: 5.95, h: 1.5, fontSize: 12 });
+  ], { x: 0.6, y: 4.58, w: 5.95, h: 1.84, fontSize: 12 });
 
   phaseHead(s, 6.8, `PHASE 2 · COST-PLUS · ${span(iG1, iFleet - 1)}`, C.accent3, C.text2);
   txt(s, `All-in-Kosten ${eur(M.vollkosten)} grob aufgeteilt nach Material, Fertigung, Verwaltung und Vertrieb`, {
@@ -403,7 +417,7 @@ function phaseHead(s, x, label, fill, fc) {
     { label: "Material\nca. 70 %", value: `ca. ${eur(material)}`, from: 0, to: material, fill: HEX.gray },
     { label: "Fertigung\nca. 20 %", value: `+ ca. ${eur(manufacturing)}`, from: material, to: material + manufacturing, fill: HEX.mute },
     { label: "Verwaltung\n& Vertrieb\nca. 10 %", value: `+ ca. ${eur(adminAndSales)}`, from: material + manufacturing, to: M.vollkosten, fill: C.accent3 },
-    { label: "Bruttomarge\n50 %", value: "+" + eur(cp - M.vollkosten), from: M.vollkosten, to: cp, fill: C.accent2 },
+    { label: `Bruttomarge\n${pct(M.marge, 1)}`, value: "+" + eur(cp - M.vollkosten), from: M.vollkosten, to: cp, fill: C.accent2 },
     { label: "Cost-Plus\nMNSP", value: eur(cp), from: 0, to: cp, total: true, fill: C.accent1 },
   ];
   waterfall.forEach((bar, i) => {
@@ -418,7 +432,7 @@ function phaseHead(s, x, label, fill, fc) {
       s.addShape(pres.shapes.LINE, { x: x + barW, y: baseY - end * scale, w: gap, h: 0, line: { color: HEX.gray, width: 0.75 }, objectName: id("connector") });
     }
   });
-  txt(s, `Cost-Plus: ${eur(M.vollkosten)} ÷ (1 − ${pct(M.marge, 0)} Marge) = ${eur(cp)} MNSP. Die 50-%-Marge folgt aus Consumer-MNSP ${eur(M.liste)}* und All-in-Kosten.`, {
+  txt(s, `Hotel-Cost-Plus-MNSP ${eur(cp)}: ${eur(M.vollkosten)} All-in-Kosten + ${eur(cp - M.vollkosten)} Bruttomarge (${pct(M.marge, 1)} vom MNSP). Consumer-MNSP ${eur(M.liste)}* bleibt fix.`, {
     x: 6.82, y: 5.12, w: 5.95, h: 0.68, fontSize: 11, bold: true, color: C.text2, margin: 0,
   });
 }
@@ -669,8 +683,8 @@ pres.addSection({ title: "Anhang" });
   table(s, [
     ["Grösse", "Wert", "Typ", "Herleitung / Prüfung", "Folie"],
     ["All-in-Kosten Hotel-Alba", eur(M.vollkosten), T("hotel_total_cost_eur"), M.P.hotel_total_cost_eur.herleitung, "6, 10"],
-    ["Consumer-MNSP* / Bruttomarge", `${eur(M.liste)} / ${pct(M.marge, 0)}`, "Intern, vertraulich", `Interne Schätzung, nicht bestätigt. All-in-Kosten ${eur(M.vollkosten)}; Marge = (${f(M.liste)} − ${f(M.vollkosten)}) ÷ ${f(M.liste)}.`, "3, 6"],
-    ["Hotel-MNSP", `${eur(p1)} Einführung / ${eur(cp)} Cost-Plus`, "Modell*", `Einführungspreis basiert auf Consumer-MNSP*, ${consumerMnspDisclosure}; Cost-Plus = ${eur(M.vollkosten)} ÷ (1 − ${pct(M.marge, 0)}).`, "3, 6"],
+    ["Consumer-MNSP*", eur(M.liste), "Intern, vertraulich", `Feste Preisreferenz; ${consumerMnspDisclosure}.`, "3, 6"],
+    ["Hotel-MNSP", `${eur(p1)} Einführung / ${eur(cp)} Cost-Plus`, "Modell*", `Einführungspreis basiert auf Consumer-MNSP*, ${consumerMnspDisclosure}; Cost-Plus-MNSP ist separat einstellbar. Bei All-in-Kosten ${eur(M.vollkosten)} beträgt die Bruttomarge ${pct(M.marge, 1)}.`, "3, 6"],
     ["Marktvergleich", `iCon-WC ≈${eur(M.anker.hotelWCMnsp)}; Peer-MNSP ≈${eur(M.peerMnspMin.mnspEstimateEur)}–${eur(Math.max(...M.peers.map((p) => p.mnspEstimateEur)))}`, "Fakt / Annahme", `Onlinepreise in EUR durch den Faktor ${f(v("onlinepreis_mnsp_faktor"), 0)} geteilt; MNSP-Vergleichswerte sind Schätzungen, keine veröffentlichten Wettbewerber-MNSP.`, "4, 6, 7"],
     ["Endlicher DACH-Markt", `~${k3(M.zielsegment)}/Jahr; ~${k3(M.marktPotenzialHorizont)} über ${J.length} Jahre`, "Quelle/ Annahme", `Jährliche Renovationen ${k3(M.renovationen)} + Neubau ${k3(M.neubau)}; endlicher Pool = Jahrespotenzial × ${J.length}. DACH-Vertrieb ab ${J[0]}.`, "3, 10"],
     ["Bass-Diffusion", `p ${M.bass.p}, q ${M.bass.q}, s_max ${pct(M.bass.smax, 0)}, ε ${M.bass.eps}, δ ${M.bass.delta}`, "Annahme", `s_max = Hotelstars-Kriterium 147; q knapp über Literatur (0.38)`, "3, 10"],
@@ -683,41 +697,15 @@ pres.addSection({ title: "Anhang" });
   ], { x: 0.6, y: 1.4, w: 12.15, h: 5.05 }, [2.45, 2.75, 1.0, 5.3, 0.65], { fs: 10, boldFirstCol: true });
 }
 
-// A4 WAS MUSS STIMMEN? (Sensitivität)
+// A4 NAVIGATOR
 {
-  const sens = M.sensitivitaet(M.P, 0.2), basis = M.plan.barwert;
-  const s = content("Anhang", "ANHANG A4 · SENSITIVITÄT: WAS MUSS STIMMEN?", `Der grösste Hebel ist die heutige Zahlungsbereitschaft der Hotels – genau die misst der Pilot`,
-    `Pilot-Cash-Barwert Penetration (Basis € ${mio(basis)}) bei −20 % / +20 % je Annahme; keine Roll-out-Kosten. Die Preissensitivität betrifft ausschliesslich Euro-MNSP.`);
-  const KURZ = { bass_referenzpreis: "Hotel-WTP heute", hotel_total_cost_eur: "All-in-Kosten Hotel-Alba", bass_smax: "Obergrenze s_max", renovationszyklus: "Renovationszyklus", bass_q: "Referenzeffekt q", anteil_zielsegment: "4/5★-Anteil Bestand", entkalkung_vergessen_anteil: "Vergessene Entkalkung" };
-  const wtxt = (x) => (typeof x.wert === "number" && x.wert < 1 ? pct(x.wert, 0) : f(x.wert));
-  const labels = sens.map((x) => `${KURZ[x.key] || x.key} (${wtxt(x)})`);
-  s.addChart(pres.charts.BAR, [
-    { name: "Annahme −20 %", labels, values: sens.map((x) => Math.round((x.minus - basis) / 1000)) },
-    { name: "Annahme +20 %", labels, values: sens.map((x) => Math.round((x.plus - basis) / 1000)) },
-  ], chartOpts({
-    x: 0.5, y: 1.55, w: 7.6, h: 5.0, barDir: "bar", barGrouping: "clustered", catAxisOrientation: "maxMin", catAxisLabelFontSize: 10, catAxisLabelPos: "low",
-    chartColors: [HEX.red, HEX.teal], showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 9, dataLabelFormatCode: "#,##0",
-    showLegend: true, legendPos: "b", legendFontSize: 10, showTitle: true, title: "Veränderung Barwert, T€", titleFontSize: 11, valAxisLabelFontSize: 9, barGapWidthPct: 40,
-  }));
-  head(s, "Was das für den Pilot heisst", 8.4, 1.6, 4.4);
-  const top = sens[0], neg = sens.filter((x) => Math.min(x.minus, x.plus) < 0);
-  bullets(s, [
-    { b: "Zahlungsbereitschaft:", t: `heute angenommen ${eur(M.bass.ref)} – Gabor-Granger mit 8–10 Hoteliers im Pilot.` },
-    { b: "Kosten:", t: `${eur(M.vollkosten)} all-in mit Controlling validieren; keine zusätzliche Kostenzerlegung.` },
-    { b: "Markt:", t: "Obergrenze, Renovationszyklus und 4/5★-Anteil über die Projektliste (Pipeline) prüfen." },
-    { b: "Robustheit:", t: basis > 0 ? "Der Basisfall und die geprüften ±20%-Varianten bleiben positiv." : `Keine einzelne +20%-Sensitivität dreht den Barwert ins Positive (Bestwert ${eur(Math.round(Math.max(...sens.map((x) => x.plus))))}). Mehrere Annahmen müssen validiert werden.` },
-  ], { x: 8.4, y: 2.0, w: 4.4, h: 4.5, fontSize: 12 });
-}
-
-// A5 NAVIGATOR
-{
-  const s = content("Anhang", "ANHANG A5 · LEITFRAGEN-NAVIGATOR UND QUELLEN", "Wo jede Leitfrage des Auftrags beantwortet wird",
+  const s = content("Anhang", "ANHANG A4 · LEITFRAGEN-NAVIGATOR UND QUELLEN", "Wo jede Leitfrage des Auftrags beantwortet wird",
     "Quellen: Aufgabenstellung CAS Pricing LN2 (Heim); Zatta, Vom Value Pricing zum Value Selling (14.11.2026); Seyfang, Value-Based Pricing (14.11.2026); Geberit Geschäftsbericht 2025; Projekt-Marktanalyse AquaClean Alba; LN1-Daten; Hotelstars Union 2025.");
   table(s, [
     ["Leitfrage", "Folien", "Kernaussage"],
     ["1 · Angebot und Geschäftsmodell", "4", "B2B-Objektgeschäft; Zielkunde Hotelier mit Flotte; Hauptgegner Standard-WC"],
     ["2 · Positionierung und Value Message", "5", `Einführung ${eur(p1)}; Cost-Plus ${eur(cp)}; Weiterverkaufspreis nicht modelliert`],
-    ["3 · Analyse und Informationen", "A2, A3, A4", "Kosten und Wettbewerb ausreichend; Hotelier-WTP kommt aus dem Pilot"],
+    ["3 · Analyse und Informationen", "A2, A3", "Kosten und Wettbewerb ausreichend; Hotelier-WTP kommt aus dem Pilot"],
     ["4 · Preisfestsetzung", "6, 7", "Ein Preismodell pro Phase: Basis, Cost-Plus, Mitbewerber, wertorientiert"],
     ["5 · Behavioral Pricing", "8", "Ankerwechsel, Referenzpreis, Framing und Good/Better/Best"],
     ["6 · Preisdifferenzierung und Online", "8", "Projektpreis ab 5 Geräten; Features separat bepreist, Einzelkauf mit Aufschlag"],
