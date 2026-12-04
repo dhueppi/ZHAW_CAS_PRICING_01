@@ -116,10 +116,10 @@
 
       <div class="card" data-chart="preiszeit"><h2>Folie 9 · Preis über Zeit <span class="dl"></span></h2><div class="sub">Preis pro Gerät je Szenario, Penetration inkl. Feature-Pakete (nur dort), CH-Liste, CHF netto · ▲ = Preiserhöhung über Feature-Paket (Penetration)</div><div id="c_preiszeit"></div></div>
       <div class="card" data-chart="absatzzeit"><h2>Folie 9 · Absatz über Zeit <span class="dl"></span></h2><div class="sub">Alba-Geräte pro Jahr je Szenario (Bass-Diffusion mit Wettbewerb) · ▲ = Start Feature-Paket</div><div id="c_absatzzeit"></div></div>
-      <div class="card wide" data-chart="bc"><h2>Folie 9 · Business Case je Szenario <span class="dl"></span></h2><div class="sub">Kumulierter Deckungsbeitrag nach Programmkosten, TCHF</div><div id="c_bc"></div><div id="t_bc"></div><div id="t_paf"></div></div>
+      <div class="card wide" data-chart="bc"><h2>Folie 9 · Strategievergleich: Pilot-Cash-Szenario <span class="dl"></span></h2><div class="sub">DACH-Vertrieb ist ab 2027 offen; 10 Referenzhotels sind nicht der Absatzdeckel. Folge-Roll-out-Kosten und bestehende PM-Kapazität sind nicht im Barwert, TCHF</div><div id="c_bc"></div><div id="t_bc"></div><div id="t_paf"></div></div>
 
       <div class="card"><h2>Folie 8 · International</h2><div id="t_int"></div><div class="formula" id="f_int"></div></div>
-      <div class="card" data-chart="sens"><h2>Anhang A4 · Was muss stimmen? <span class="dl"></span></h2><div class="sub">Barwert Penetration bei −20 % / +20 % je kritischer Annahme, TCHF</div><div id="c_sens"></div></div>
+      <div class="card" data-chart="sens"><h2>Anhang A4 · Was muss stimmen? <span class="dl"></span></h2><div class="sub">Pilot-Cash-Barwert Penetration bei −20 % / +20 % je kritischer Annahme, TCHF</div><div id="c_sens"></div></div>
     </div>
   </main>
 </div>
@@ -367,7 +367,7 @@ function treppe(M) {
     if (i > 0) out += `<circle cx="${x}" cy="${y}" r="9" fill="${C.red}"/>` + t(x, y, i === 1 ? "1" : "G" + i, { anchor: "middle", size: 8, fill: "#fff", bold: true });
   });
   out += `<line x1="10" x2="${W - 10}" y1="${base}" y2="${base}" stroke="${C.navy}"/>`;
-  out += t(10, h - 14, `Einführung bis ${J[i1 - 1]} → Cost-Plus ${yr(i1)} · G2 Fleet ${pct(ga[1])} → ${yr(iF)} · G3 Predict ${pct(ga[2])} → ${yr(iW)} · Zielsegment ~${f(M.zielsegment)} Bäder/Jahr (Renovation ${f(M.renovationen)} + Neubau ${f(M.neubau)})`, { size: 10, fill: C.gray });
+  out += t(10, h - 14, `Einführung bis ${J[i1 - 1]} → Cost-Plus ${yr(i1)} · G2 Fleet ${pct(ga[1])} → ${yr(iF)} · G3 Predict ${pct(ga[2])} → ${yr(iW)} · Markt: ${f(M.zielsegment)}/Jahr, ${f(M.marktPotenzialHorizont)} Chancen über ${J.length} Jahre`, { size: 10, fill: C.gray });
   return svg(h, out);
 }
 
@@ -388,9 +388,9 @@ function render() {
     [chf(M.vollkosten), "Vollkosten pro Gerät", M.vollkosten, B.vollkosten],
     [chf(M.fleetPaket), "Fleet-Paket", M.fleetPaket, B.fleetPaket],
     [chf(M.predictPaket), "Predict-Paket", M.predictPaket, B.predictPaket],
-    [String(be(PL)), "Break-even (Plan)", PL.breakEvenJahr || 0, B.plan.breakEvenJahr || 0],
-    ["CHF " + (PL.barwert / 1e6).toFixed(2) + " Mio.", `Barwert ${pct(M.v("kalkulationszins_bc"), 0)} (Penetration)`, PL.barwert, B.plan.barwert],
-    ["CHF " + (PL.endwert / 1e6).toFixed(2) + " Mio.", `kumuliert bis ${J[J.length - 1]}`, PL.endwert, B.plan.endwert],
+    [String(be(PL)), "Pilot-only Break-even", PL.breakEvenJahr || 0, B.plan.breakEvenJahr || 0],
+    ["CHF " + (PL.barwert / 1e6).toFixed(2) + " Mio.", `Pilot-Cash-Barwert ${pct(M.v("kalkulationszins_bc"), 0)} (Penetration)`, PL.barwert, B.plan.barwert],
+    ["CHF " + (PL.endwert / 1e6).toFixed(2) + " Mio.", `Pilot-Cashfall kumuliert bis ${J[J.length - 1]}`, PL.endwert, B.plan.endwert],
     ["CHF " + f(PL.maxInvest / 1000) + "k", "max. Investition", PL.maxInvest, B.plan.maxInvest],
     [M.rappenProNacht.toFixed(1) + " Rp.", "pro Gästenacht", M.rappenProNacht, B.rappenProNacht],
   ];
@@ -415,7 +415,7 @@ function render() {
     { label: M.peerMin.kurz + " (günstigster Peer)", value: M.peerMin.netto, color: C.mute }]);
   const pr = [M.p1, M.preisCostPlus];
   $("c_kosten").innerHTML = stackH(pr.map((p, i) => ({ label: ["Einführung · ", "Cost-Plus · "][i] + f(p), parts: [M.kanalmarge(p), M.hk, M.weitereVar, M.dbGeraet(p)] })), ["Kanalmarge", "Herstellkosten", "Weitere var. Kosten", "DB Geberit"], [C.mute, C.gold, C.lgold, C.teal]);
-  $("f_kosten").innerHTML = `Cost-Plus = Vollkosten ${chf(M.vollkosten)} × (1 + ${pct(M.zuschlag, 1)} Zuschlag) ÷ Kanalanteil ${pct(M.kanal, 0)} = ${chf(M.costPlusExakt)} → gerundet <b>${chf(M.preisCostPlus)}</b> · Einführung ${M.einfuehrungJahre} J. → +${pct(M.schritt1, 0)} · Gemeinkosten ${J[J.length - 1]}: ${chf(M.programmkosten[J.length - 1] / M.volumen[J.length - 1])}/Gerät`;
+  $("f_kosten").innerHTML = `Cost-Plus = Vollkosten ${chf(M.vollkosten)} × (1 + ${pct(M.zuschlag, 1)} Zuschlag) ÷ Kanalanteil ${pct(M.kanal, 0)} = ${chf(M.costPlusExakt)} → gerundet <b>${chf(M.preisCostPlus)}</b> · Pilot-Cashkosten ${chf(M.pilotCashKosten)}; PM-Kapazität ${chf(M.pmKosten)} und Folgeausgaben nicht im Barwert.`;
   $("c_peers").innerHTML = hbar([{ label: "Alba Grundgerät", value: M.preisCostPlus, color: C.teal }, { label: "Alba Fleet-Paket", value: M.fleetPaket, color: C.teal }].concat(M.peers.map((p) => ({ label: p.kurz, value: p.netto, color: C.mute }))));
   $("f_peers").innerHTML = `Fleet-Paket = Schwellenpreis unter günstigstem Peer (${chf(M.peerMin.netto)}) → Fleet-Aufpreis <b>${chf(M.preisFleet)}</b> (Mindestpreis ${chf(M.mindest.fleet)})`;
   $("c_wert").innerHTML = groupCol(["Fleet", "Predict"], [
@@ -441,11 +441,11 @@ function render() {
   W = 1100;
   const lc = lineChart(J.map(String), M.szenarien.map((z) => ({ name: z.kurz, color: SC[z.key], values: z.kum.map((x) => x / 1000) })).concat([{ name: "Penetration, halber Referenzeffekt", color: C.lteal, values: M.halb.kum.map((x) => x / 1000) }]), { zero: true });
   $("c_bc").innerHTML = lc.svg; W = 640;
-  $("t_paf").innerHTML = `<table><tr><th>Diffusion (Bass)</th>${J.map((j) => `<th>${j}</th>`).join("")}</tr>${M.szenarien.map((z) => row(esc(z.kurz) + ": Anteil Alba / Konkurrenz", z.anteil.map((x, k) => pct(x) + " / " + pct(z.wettbewerb[k], 0)), (x) => x)).join("")}${row("Penetration: Preisstufe", M.plan.stufe.map((x, k) => (M.plan.wert[k] ? "Predict" : M.plan.fleet[k] ? "Fleet" : ["Einführung", "Cost-Plus"][x])), (x) => x)}${row("Zahlungsbereitschaft (ZB)", M.plan.zb, (x) => f(x))}</table>
+  $("t_paf").innerHTML = `<table><tr><th>Diffusion (Anteil am 2027–2034-Marktpool)</th>${J.map((j) => `<th>${j}</th>`).join("")}</tr>${M.szenarien.map((z) => row(esc(z.kurz) + ": Anteil Alba / Konkurrenz", z.anteil.map((x, k) => pct(x) + " / " + pct(z.wettbewerb[k], 0)), (x) => x)).join("")}${row("Penetration: Preisstufe", M.plan.stufe.map((x, k) => (M.plan.wert[k] ? "Predict" : M.plan.fleet[k] ? "Fleet" : ["Einführung", "Cost-Plus"][x])), (x) => x)}${row("Zahlungsbereitschaft (ZB)", M.plan.zb, (x) => f(x))}</table>
     <div class="formula">Jedes Szenario eigenständig (Entweder-oder) · ΔAlba = (p + q·Alba/s<sub>max</sub>)·frei<sub>Alba</sub>·min(z<sub>max</sub>, (Preis/ZB)<sup>−ε</sup>) · frei<sub>Alba</sub> = s<sub>max</sub>·min(1, (ZB/Preis)<sup>ε</sup>) − Alba − Konk. (Kalish) · ΔKonkurrenz = (p<sub>W</sub> + q·(Konk. + θ·Alba)/s<sub>max</sub>)·frei · ZB = Referenzpreis·(1 + δ·(Alba + θ·Konk.)/s<sub>max</sub>) · kurzfristig DB-optimal (ohne Diffusion): ${chf(M.dbOptimalKurzfristig)}</div>`;
   const best = M.szenarien.reduce((a, b) => (b.barwert > a.barwert ? b : a));
-  $("t_bc").innerHTML = `<table><tr><th>Szenario</th>${J.map((j) => `<th>${j}</th>`).join("")}<th>Break-even</th></tr>${M.szenarien.map((z) => `<tr><td colspan="${J.length + 2}" style="background:#F6F9FA"><b style="color:${SC[z.key]}">${esc(z.name)}</b></td></tr>${row("&nbsp;&nbsp;Preis Grundgerät", z.preise.concat([""]), (x) => (x === "" ? "" : f(x)))}${row("&nbsp;&nbsp;Ø Erlös inkl. Features", z.erloes.concat([""]), (x) => (x === "" ? "" : f(x)))}${row("&nbsp;&nbsp;Absatz", z.vol.concat([""]), (x) => (x === "" ? "" : f(x)))}${row("&nbsp;&nbsp;davon Fleet / Predict", z.vol.map((_, k) => f(z.absatzFleet[k]) + " / " + f(z.absatzPredict[k])).concat([""]), (x) => x)}${row("&nbsp;&nbsp;DB pro Gerät", z.db.concat([""]), (x) => (x === "" ? "" : f(x)))}${row("&nbsp;&nbsp;DB vor Programmkosten (TCHF)", z.dbTotal.concat([""]), (x) => (x === "" ? "" : f(x / 1000)))}${row("&nbsp;&nbsp;Ergebnis nach Programmkosten (TCHF)", z.ergebnis.concat([""]), (x) => (x === "" ? "" : f(x / 1000)))}<tr${z === best ? ' class="hl"' : ""}><td>&nbsp;&nbsp;Kumuliert (TCHF)</td>${z.kum.map((x) => `<td>${f(x / 1000)}</td>`).join("")}<td>${be(z)}</td></tr><tr><td>&nbsp;&nbsp;Barwert ${pct(M.v("kalkulationszins_bc"), 0)} (TCHF)</td><td colspan="${J.length}" style="text-align:left"><b>${f(z.barwert / 1000)}</b></td><td></td></tr>`).join("")}</table>
-    <div class="formula">Bestes Szenario (Barwert): <b>${esc(best.kurz)}</b> · Penetration mit halbem Referenzeffekt: Break-even ${be(M.halb)}</div>`;
+  $("t_bc").innerHTML = `<table><tr><th>Szenario</th>${J.map((j) => `<th>${j}</th>`).join("")}<th>Pilot-only BE</th></tr>${M.szenarien.map((z) => `<tr><td colspan="${J.length + 2}" style="background:#F6F9FA"><b style="color:${SC[z.key]}">${esc(z.name)}</b></td></tr>${row("&nbsp;&nbsp;Preis Grundgerät", z.preise.concat([""]), (x) => (x === "" ? "" : f(x)))}${row("&nbsp;&nbsp;Ø Erlös inkl. Features", z.erloes.concat([""]), (x) => (x === "" ? "" : f(x)))}${row("&nbsp;&nbsp;Absatz", z.vol.concat([""]), (x) => (x === "" ? "" : f(x)))}${row("&nbsp;&nbsp;davon Fleet / Predict", z.vol.map((_, k) => f(z.absatzFleet[k]) + " / " + f(z.absatzPredict[k])).concat([""]), (x) => x)}${row("&nbsp;&nbsp;DB pro Gerät", z.db.concat([""]), (x) => (x === "" ? "" : f(x)))}${row("&nbsp;&nbsp;DB vor Pilot-Cashkosten (TCHF)", z.dbTotal.concat([""]), (x) => (x === "" ? "" : f(x / 1000)))}${row("&nbsp;&nbsp;Ergebnis nach Pilot-Cashkosten (TCHF)", z.ergebnis.concat([""]), (x) => (x === "" ? "" : f(x / 1000)))}<tr${z === best ? ' class="hl"' : ""}><td>&nbsp;&nbsp;Kumuliert (TCHF)</td>${z.kum.map((x) => `<td>${f(x / 1000)}</td>`).join("")}<td>${be(z)}</td></tr><tr><td>&nbsp;&nbsp;Pilot-Cash-Barwert ${pct(M.v("kalkulationszins_bc"), 0)} (TCHF)</td><td colspan="${J.length}" style="text-align:left"><b>${f(z.barwert / 1000)}</b></td><td></td></tr>`).join("")}</table>
+    <div class="formula">Höchster Pilot-Cash-Barwert: <b>${esc(best.kurz)}</b> · Folgekosten und bestehende PM-Kapazität sind nicht eingerechnet.</div>`;
 
   const de = M.v("strassenpreis_de_eur");
   $("t_int").innerHTML = `<table><tr><th></th><th>CH</th><th>DE</th><th>AT</th></tr>
@@ -456,7 +456,7 @@ function render() {
 
   const sens = AlbaModell.sensitivitaet(P, 0.2);
   const mx = Math.max(...sens.map((x) => Math.max(Math.abs(x.minus - x.basis), Math.abs(x.plus - x.basis)))) || 1;
-  $("c_sens").innerHTML = `<table><tr><th>Annahme (Wert)</th><th style="text-align:right">−20 %</th><th style="text-align:right">+20 %</th></tr>${sens.map((x) => { const a = (x.minus - x.basis) / 1000, b = (x.plus - x.basis) / 1000; const cell = (d) => `<td style="text-align:right;color:${d < 0 ? C.red : C.teal}">${d > 0 ? "+" : ""}${f(d)}</td>`; return `<tr><td>${esc((x.label || x.key).replace(/\s*\(.*\)\s*$/, ""))} (${typeof x.wert === "number" && x.wert < 1 ? pct(x.wert, 0) : f(x.wert)})</td>${cell(a)}${cell(b)}</tr>`; }).join("")}</table><div class="formula">Basis-Barwert ${f(sens[0] ? sens[0].basis / 1000 : 0)} TCHF; Fakten werden nicht variiert.</div>`;
+  $("c_sens").innerHTML = `<table><tr><th>Annahme (Wert)</th><th style="text-align:right">−20 %</th><th style="text-align:right">+20 %</th></tr>${sens.map((x) => { const a = (x.minus - x.basis) / 1000, b = (x.plus - x.basis) / 1000; const cell = (d) => `<td style="text-align:right;color:${d < 0 ? C.red : C.teal}">${d > 0 ? "+" : ""}${f(d)}</td>`; return `<tr><td>${esc((x.label || x.key).replace(/\s*\(.*\)\s*$/, ""))} (${typeof x.wert === "number" && x.wert < 1 ? pct(x.wert, 0) : f(x.wert)})</td>${cell(a)}${cell(b)}</tr>`; }).join("")}</table><div class="formula">Pilot-Cash-Basis-Barwert ${f(sens[0] ? sens[0].basis / 1000 : 0)} TCHF; Fakten werden nicht variiert.</div>`;
 }
 function show(x) { return Array.isArray(x) ? x.map((y) => (typeof y === "object" ? y.brutto : y)).join(" / ") : x; }
 

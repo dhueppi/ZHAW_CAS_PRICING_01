@@ -180,7 +180,7 @@ pres.addSection({ title: "Einstieg" });
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.8, y: 3.6, w: 11.7, h: 1.5, rectRadius: 0.08, fill: { color: "1E3A52" }, line: { type: "none" }, objectName: "rec_box" });
   txt(s, [
     { text: "Empfehlung an die Geschäftsleitung: ", options: { bold: true, color: C.accent2 } },
-    { text: `Penetrationsstrategie in vier Preisphasen freigeben – Start ${J[0]} mit ${chf(p1)} netto pro Gerät, zwei Jahre Einführungsangebot, danach Cost-Plus; Feature-Stufen erst nach erreichtem Durchdringungs-Gate, Pilotbudget ${chf(M.pilotBudget)}, Break-even ${beJ(M.plan)}.`, options: { color: C.background1 } },
+    { text: `DACH-Vertrieb ab ${J[0]} mit ${chf(p1)}, ab 2029 Cost-Plus; Features nur nach Gates. 10 Referenzhotels; Pilotressourcen ${chf(M.pilotBudget)} (${chf(M.pilotCashKosten)} Cash). Barwert = Pilot-Cashfall, nicht Roll-out.`, options: { color: C.background1 } },
   ], { x: 1.1, y: 3.8, w: 11.1, h: 1.1, fontSize: 18 });
   const steps = [["PHASE 1", "Basis-Pricing", chf(p1)], ["PHASE 2", "Cost-Plus", chf(cp)], ["PHASE 3", "Mitbewerber", chf(M.fleetPaket)], ["PHASE 4", "Wertorientiert", chf(M.predictPaket)]];
   steps.forEach((st, i) => {
@@ -520,11 +520,9 @@ pres.addSection({ title: "Entscheid" });
   const S = M.szenarien, P = M.plan, B = M.bass;
   const COL = { penetration: HEX.teal, skimming: HEX.red, konstant: HEX.gray };
   const best = S.reduce((a, b) => (b.barwert > a.barwert ? b : a));
-  const titel = best.key === "penetration" && best.barwert < 0
-    ? `Penetration schlägt die Alternativen – doch keine Strategie erreicht bis ${J[L]} den Break-even`
-    : `Business Case: ${best.kurz} bringt bis ${J[L]} den höchsten Barwert`;
+  const titel = `${best.kurz} führt im Pilot-Cashfall – Roll-out-Kosten sind nicht enthalten`;
   const s = content("Entscheid", "BUSINESS CASE · PREISSZENARIEN", titel,
-    `Korrektur: einmalige Geräte- und Featurepreise werden nur auf Neuverkäufe gerechnet; bestehende Installationen werden nicht jedes Jahr erneut als Absatz gezählt. Jährliche Programmkosten und Kannibalisierung sind enthalten; Modellannahmen in A3.`);
+    `Pilot-only-Cashfall: nur ${chf(M.pilotCashKosten)} direkte Pilotkosten 2027 im Barwert; ${chf(M.pmKosten)} bestehende PM-Kapazität und ${chf(M.geplanteFolgekosten)} geplante Folgeausgaben sind ausgeschlossen. DACH-Vertrieb ab ${J[0]} parallel zum 10-Hotel-Referenzpilot; endlicher Marktpool ~${f(M.marktPotenzialHorizont)} Chancen (${f(M.zielsegment)}/Jahr × ${J.length}). Kein vollständiger Roll-out-Barwert.`);
   const labels = J.map(String);
   const base = (extra) => chartOpts(Object.assign({
     lineSize: 2.5, lineDataSymbol: "circle", lineDataSymbolSize: 5,
@@ -565,7 +563,7 @@ pres.addSection({ title: "Entscheid" });
     x: 0.8, y: 2.25, w: 4.35, h: 0.8, fontSize: 38, bold: true,
     color: C.background1, margin: 0,
   });
-  txt(s, `Ressourcenfreigabe ${J[0]} · ${v("pilot_hotels")} Referenzhotels`, {
+  txt(s, `Ressourcenfreigabe ${J[0]} · ${v("pilot_hotels")} Referenzhotels; DACH-Vertrieb offen`, {
     x: 0.82, y: 3.15, w: 4.4, h: 0.38, fontSize: 15, bold: true,
     color: C.accent3, margin: 0,
   });
@@ -600,7 +598,7 @@ pres.addSection({ title: "Entscheid" });
     x: 1.05, y: 5.94, w: 11.2, h: 0.4, fontSize: 15, bold: true,
     color: C.background1, align: "center", margin: 0,
   });
-  txt(s, `Aktueller Modellstand: Barwert Penetration ${chf(M.plan.barwert)} · kein Break-even bis ${J[L]}. Der Pilot ist eine begrenzte Validierungsinvestition, keine Rentabilitätszusage.`, {
+  txt(s, `Pilot-only Cash-Barwert Penetration ${chf(M.plan.barwert)}; PM-Kapazität und Folge-Roll-out-Kosten nicht enthalten. Keine Rentabilitätszusage für den Roll-out.`, {
     x: 0.82, y: 6.62, w: 11.6, h: 0.3, fontSize: 10, color: C.accent3, margin: 0,
   });
 }
@@ -614,9 +612,9 @@ pres.addSection({ title: "Anhang" });
   const g = M.gateGeraete;
   table(s, [
     ["Schritt", "Preisschritt", "Auslöser / Durchdringung", "Markt und Kunde", "Ökonomie"],
-    ["1", `Ende Einführung: ${f(p1)} → ${f(cp)} (${yr(iG1)})`, `Review: ≥${pct(ga[0])} vom Jahrespotenzial (≈${f(g[0])} Geräte), ≥6 Referenzhotels`, "≥3 Referenzfreigaben; Pipeline für Cost-Plus-Preis gesichert", "DB pro Gerät > 0; Nettopreis-Realisierung ≥95 %"],
-    ["G2", `Fleet-Paket ${chf(M.fleetPaket)} (${yr(iFleet)})`, `Launch nach Plan; ≥${pct(ga[1])} vom Jahrespotenzial (≈${f(g[1])} Geräte)`, `Fleet-Feldtest: Alarm < 15 Min., Ausfallquote ≤ ${pct(v("ausfallrate_mit_entkalkung"))} (Q)`, `Fleet-Kosten ≤ ${chf(M.featureKosten.fleet)} pro Gerät`],
-    ["G3", `Predict-Paket ${chf(M.predictPaket)} (${yr(iWert)})`, `≥${pct(ga[2])} vom Jahrespotenzial (≈${f(g[2])} Geräte)`, "Hotelnutzen bestätigt (Interviews, Fleet-Daten)", `Predict-Kosten ≤ ${chf(M.featureKosten.predict)} pro Gerät`],
+    ["1", `Ende Einführung: ${f(p1)} → ${f(cp)} (${yr(iG1)})`, `Review: ≥${pct(ga[0])} vom Horizontpotenzial (≈${f(g[0])} Geräte), ≥6 Referenzhotels`, "≥3 Referenzfreigaben; Pipeline für Cost-Plus-Preis gesichert", "DB pro Gerät > 0; Nettopreis-Realisierung ≥95 %"],
+    ["G2", `Fleet-Paket ${chf(M.fleetPaket)} (${yr(iFleet)})`, `Launch nach Plan; ≥${pct(ga[1])} vom Horizontpotenzial (≈${f(g[1])} Geräte)`, `Fleet-Feldtest: Alarm < 15 Min., Ausfallquote ≤ ${pct(v("ausfallrate_mit_entkalkung"))} (Q)`, `Fleet-Kosten ≤ ${chf(M.featureKosten.fleet)} pro Gerät`],
+    ["G3", `Predict-Paket ${chf(M.predictPaket)} (${yr(iWert)})`, `≥${pct(ga[2])} vom Horizontpotenzial (≈${f(g[2])} Geräte)`, "Hotelnutzen bestätigt (Interviews, Fleet-Daten)", `Predict-Kosten ≤ ${chf(M.featureKosten.predict)} pro Gerät`],
   ], { x: 0.6, y: 1.6, w: 12.15, h: 2.8 }, [0.8, 2.6, 2.75, 3.2, 2.8], { fs: 13, boldFirstCol: true });
   head(s, "KPI-Cockpit für den Quartals-Review", 0.6, 4.6, 12);
   const k = [["Durchdringung", "Geräte, Hotels, Anteil Zielsegment"], ["Preis", "Nettopreis nach Rabatten, Price Waterfall"], ["Ökonomie", "DB pro Gerät und Projekt, Payback"], ["Vertrieb", "Win-Rate, Pipeline, Folgeaufträge, Take-Rate Features"]];
@@ -658,16 +656,16 @@ pres.addSection({ title: "Anhang" });
     ["Weitere variable Kosten", `${chf(M.weitereVar)} pro Gerät`, "Intern", "Logistik, Garantie, Projektsupport; Vorgabe total max. CHF 300", "6, 10"],
     ["Programm- und Gemeinkosten", `${chf(M.gemeinkostenProGeraet)} pro Gerät`, "Annahme", M.P.gemeinkosten_pro_geraet.herleitung, "6"],
     ["Vergleichspreise Schweiz", `CHF ${f(v("anker_hotel_wc"))}–${f(Math.max(...peersB))} inkl. MwSt.`, "Fakt", `Händlerpreise (Momentaufnahme); ÷ ${(1 + v("mwst_ch")).toFixed(3)} auf netto umgerechnet`, "4, 6, 7"],
-    ["Zielsegment-Bäder DACH", `~${k3(M.zielsegment)} pro Jahr`, "Quelle/ Annahme", `Renov. ${f(M.zimmerDACH / 1e6, 2)} Mio. × ${pct(v("anteil_zielsegment"), 0)} ÷ ${v("renovationszyklus")} J. = ${k3(M.renovationen)}; Neubau ${f(M.pipeline.eroeffnungen)} × ${pct(M.pipeline.anteil45, 0)} × ${f(M.zimmerProProjekt)} = ${k3(M.neubau)}`, "3, 10"],
+    ["Endlicher DACH-Markt", `~${k3(M.zielsegment)}/Jahr; ~${k3(M.marktPotenzialHorizont)} über ${J.length} Jahre`, "Quelle/ Annahme", `Jährliche Renovationen ${k3(M.renovationen)} + Neubau ${k3(M.neubau)}; endlicher Pool = Jahrespotenzial × ${J.length}. DACH-Vertrieb ab ${J[0]}.`, "3, 10"],
     ["Bass-Diffusion", `p ${M.bass.p}, q ${M.bass.q}, s_max ${pct(M.bass.smax, 0)}, ε ${M.bass.eps}, δ ${M.bass.delta}`, "Annahme", `s_max = Hotelstars-Kriterium 147; q knapp über Literatur (0.38)`, "3, 10"],
     ["Wettbewerb", `p_W = ${M.bass.pW}, Spillover θ = ${M.bass.theta}`, "Annahme", "Konkurrenz teilt das Potenzial; θ = gegenseitiger Spillover", "10"],
-    ["Programmkosten, Zins", `TCHF ${tchf(prog[0])} → ${tchf(prog[prog.length - 1])}; Barwert @ ${pct(v("kalkulationszins_bc"), 0)}`, "Intern/ Annahme", `Zusatzkosten: ${v("b2b_pm_anzahl")} PM × ${pct(v("b2b_pm_zeitanteil"), 0)} × ${tchf(v("b2b_pm_kosten_fte"))}k + Referenz, Schulung, Fleet`, "10, 11"],
+    ["Pilot-Cashkosten, Zins", `TCHF ${tchf(prog[0])} in 2027; keine Folgeausgaben im Basisfall`, "Annahme", `Barwert belastet nur direkte Pilot-Cashkosten. CHF ${f(M.pmKosten)} bestehende PM-Kapazität ist Ressource, nicht Cash; geplante Folgeausgaben CHF ${f(M.geplanteFolgekosten)} bleiben bis zum Gate unberücksichtigt.`, "10, 11"],
     ["Features", `Take ${pct(v("takerate_fleet"), 0)}/${pct(v("takerate_predict"), 0)}; Kosten ${M.featureKosten.fleet}/${M.featureKosten.predict}`, "Annahme", `Preis = ${pct(M.wertanteil, 0)} des Hotelnutzens (${M.preisFleet}/${M.preisPredict}); Fleet ${yr(iFleet)}, Predict ${yr(iWert)}`, "7, 8, 10"],
     ["Hotelnutzen", `Ausfall ${pct(v("ausfallrate_mit_entkalkung"))}/J. (Q, mit Entkalkung) bzw. ${pct(v("ausfallrate_ohne_entkalkung"), 0)}`, "Fakt/ Intern", `${pct(v("entkalkung_vergessen_anteil"), 0)} vergessen; Entkalkung ${chf(v("entkalkung_kosten"))}; Defekt ${chf(M.kostenDefekt)}`, "7"],
     ["Kanal, Kannibalisierung", `${pct(M.kanal, 0)} Nettoanteil; ${chf(M.kannibalisierungJeGeraet)}/Gerät`, "Annahme", "Features direkt; Kannib. = 20 % × CHF 120 Keramik-DB", "6, 10"],
     ["Value Message", `${chf(M.mehrinvestition)} ÷ ${f(M.naechte)} Nächte`, "Annahme", `Alba ${f(p1)} + Elektro ~${v("kosten_elektroanschluss")} − Geberit iCon ${f(M.anker.hotelWC)}; ${v("nutzungsdauer_jahre")} J. × 365 × ${pct(v("auslastung"), 0)}`, "5"],
     ["Ländermix DE / AT / CH", `€ ${f(M.preisDE)} / € ${f(M.preisAT)} / CHF ${f(M.p1)}`, "Annahme", `Gewicht ${pct(M.laenderAnteil.de, 0)} / ${pct(M.laenderAnteil.at, 0)} / ${pct(M.laenderAnteil.ch, 0)} (Zimmer); DE/AT lokal → Ø ${pct(M.preisfaktorDACH, 0)} des CH-Preises`, "10, A3"],
-    ["Preisszenarien", `Skim ${f(M.szenario("skimming").preise[0])} → ${f(M.szenario("skimming").preise[L])}; konstant ${f(M.szenario("konstant").preise[0])}`, "Annahme", "Features nur bei Penetration; gleiche Programmkosten", "10"],
+    ["Preisszenarien", `Skim ${f(M.szenario("skimming").preise[0])} → ${f(M.szenario("skimming").preise[L])}; konstant ${f(M.szenario("konstant").preise[0])}`, "Annahme", "Szenario-Absätze reagieren auf den jeweiligen Preis; gleiche Pilot-Cashkosten, Roll-out-Kosten ausgeschlossen.", "10"],
   ], { x: 0.6, y: 1.4, w: 12.15, h: 5.05 }, [2.45, 2.75, 1.0, 5.3, 0.65], { fs: 10, boldFirstCol: true });
 }
 
@@ -675,7 +673,7 @@ pres.addSection({ title: "Anhang" });
 {
   const sens = M.sensitivitaet(M.P, 0.2), basis = M.plan.barwert;
   const s = content("Anhang", "ANHANG A4 · SENSITIVITÄT: WAS MUSS STIMMEN?", `Der grösste Hebel ist die heutige Zahlungsbereitschaft der Hotels – genau die misst der Pilot`,
-    `Barwert Penetration (Basis ${mio(basis)}) bei −20 % / +20 % je Annahme, alle übrigen Werte unverändert. Sortiert nach Wirkung. Fakten (Zimmerbestand, Peers, Preise, Wechselkurs) sind belegt und nicht variiert.`);
+    `Pilot-Cash-Barwert Penetration (Basis ${mio(basis)}) bei −20 % / +20 % je Annahme; keine Roll-out-Kosten. Fakten (Zimmerbestand, Peers, Preise, Wechselkurs) sind belegt und nicht variiert.`);
   const KURZ = { bass_referenzpreis: "Zahlungsbereitschaft heute", kanal_nettoanteil: "Kanalanteil", herstellkosten: "Herstellkosten", bass_smax: "Obergrenze s_max", renovationszyklus: "Renovationszyklus", bass_q: "Referenzeffekt q", anteil_zielsegment: "4/5★-Anteil Bestand", entkalkung_vergessen_anteil: "Vergessene Entkalkung" };
   const wtxt = (x) => (typeof x.wert === "number" && x.wert < 1 ? pct(x.wert, 0) : f(x.wert));
   const labels = sens.map((x) => `${KURZ[x.key] || x.key} (${wtxt(x)})`);

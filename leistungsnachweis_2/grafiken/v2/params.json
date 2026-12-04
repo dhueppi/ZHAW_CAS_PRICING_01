@@ -1,5 +1,5 @@
 {
-  "_hinweis": "ZENTRALE PARAMETER fuer LN2 v2. Nur hier Werte aendern, dann 'node model.js' (Pruefung) und 'node build_v2.js' (Deck neu bauen). Alle abgeleiteten Zahlen (Vollkosten, Cost-Plus-Preis, Fleet-Preis, Mindestpreise, Hotelnutzen, Business Case, DE/AT-Preise, Value Message) werden in model.js berechnet. Typ: Fakt | Interne Angabe | Annahme.",
+  "_hinweis": "ZENTRALE PARAMETER fuer LN2 v2. Nur hier Werte aendern, dann 'node model.js' (Pruefung) und 'node build_v2.js' (Deck neu bauen). Der aktuelle Business Case ist ein Pilot-Cashfall: nur direkte Pilotkosten 2027, keine Folgeausgaben und keine bestehenden PM-Kosten im Barwert; PM-Kapazitaet bleibt im Ressourcenbudget. Folgeausgaben bleiben Planung und sind nicht freigegeben. DACH-Vertrieb ab 2027 neben dem 10-Hotel-Referenzpilot. Der Bass-Markt ist der endliche 8-Jahres-Pool aus dem jaehrlichen Renovations-/Neubaupotenzial. Typ: Fakt | Interne Angabe | Annahme.",
   "_favoriten": [],
   "jahre": {
     "wert": [
@@ -51,7 +51,7 @@
     "folien": "10"
   },
   "gemeinkosten_pro_geraet": {
-    "wert": 300,
+    "wert": 200,
     "label": "Programm- und Gemeinkosten pro Gerät beim Referenzvolumen (für Cost-Plus)",
     "typ": "Annahme",
     "herleitung": "Vollkostensicht inkl. geteiltem Vertrieb/Overhead (~300k bei ~1'000 Geräten)",
@@ -191,7 +191,7 @@
       80000,
       80000
     ],
-    "label": "Referenzprogramm (Referenzhotels, Messen, Value-Selling-Kit), CHF/Jahr",
+    "label": "Referenzprogramm, CHF/Jahr (Folgejahre nur Planung; nicht im Pilot-NPV)",
     "typ": "Annahme",
     "folien": "A3"
   },
@@ -206,7 +206,7 @@
       30000,
       30000
     ],
-    "label": "Installateur-Schulungen, CHF/Jahr",
+    "label": "Installateur-Schulungen, CHF/Jahr (Folgejahre nur Planung; nicht im Pilot-NPV)",
     "typ": "Annahme",
     "folien": "A3"
   },
@@ -221,7 +221,7 @@
       0,
       0
     ],
-    "label": "Marktforschung (Interviews, Gabor-Granger), CHF/Jahr",
+    "label": "Marktforschung, CHF/Jahr (Folgejahre nur Planung; nicht im Pilot-NPV)",
     "typ": "Annahme",
     "folien": "A3"
   },
@@ -236,7 +236,7 @@
       70000,
       70000
     ],
-    "label": "Fleet/Predict: Feldtest, Entwicklung, Plattformbetrieb, CHF/Jahr",
+    "label": "Fleet/Predict: Feldtest, Entwicklung, Plattformbetrieb, CHF/Jahr (Folgejahre nur Planung)",
     "typ": "Annahme",
     "folien": "A3"
   },
@@ -261,7 +261,7 @@
     "wert": 0.0165,
     "label": "Bass p: Innovationskoeffizient (Hotels, die ohne Vorbild kaufen)",
     "typ": "Annahme",
-    "herleitung": "Kalibriert auf ~100 Geräte im Pilotjahr (bei s_max 20 %)",
+    "herleitung": "Annahme für die Kategorie-Diffusion; gilt für alle Preisstrategien. Die Preise und Elastizität erzeugen je Szenario unterschiedliche Absätze; den Pilotabsatz validieren.",
     "folien": "10"
   },
   "bass_q": {
@@ -273,7 +273,7 @@
   },
   "bass_smax": {
     "wert": 0.3,
-    "label": "Sättigung: maximaler Alba-Anteil an den Zielsegment-Bädern",
+    "label": "Sättigung: maximaler Alba-Anteil am Marktpotenzial über den Horizont",
     "typ": "Annahme (Quelle)",
     "herleitung": "Hotelstars Union Kriterium 147 (2025–2030): «30 % der Zimmer mit Dusch-WC» = 5 Klassifikationspunkte, optional. Wer die Punkte will, rüstet ≥30 % der Zimmer aus → Obergrenze 30 % der renovierten Zielsegment-Bäder (alle Marken)",
     "folien": "10"

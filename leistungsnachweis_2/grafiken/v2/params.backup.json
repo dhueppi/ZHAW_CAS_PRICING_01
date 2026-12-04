@@ -1,0 +1,610 @@
+{
+  "_hinweis": "ZENTRALE PARAMETER fuer LN2 v2. Nur hier Werte aendern, dann 'node model.js' (Pruefung) und 'node build_v2.js' (Deck neu bauen). Der aktuelle Business Case ist ein Pilot-Cashfall: nur direkte Pilotkosten 2027, keine Folgeausgaben und keine bestehenden PM-Kosten im Barwert; PM-Kapazitaet bleibt im Ressourcenbudget. Folgeausgaben bleiben Planung und sind nicht freigegeben. DACH-Vertrieb ab 2027 neben dem 10-Hotel-Referenzpilot. Der Bass-Markt ist der endliche 8-Jahres-Pool aus dem jaehrlichen Renovations-/Neubaupotenzial. Typ: Fakt | Interne Angabe | Annahme.",
+  "_favoriten": [],
+  "jahre": {
+    "wert": [
+      2027,
+      2028,
+      2029,
+      2030,
+      2031,
+      2032,
+      2033,
+      2034
+    ],
+    "label": "Planjahre",
+    "typ": "Annahme",
+    "herleitung": "Planungshorizont 2027–2034 (8 Jahre)"
+  },
+  "mwst_ch": {
+    "wert": 0.081,
+    "label": "MwSt. Schweiz",
+    "typ": "Fakt",
+    "herleitung": "Gesetzlicher Normalsatz Schweiz ab 2024"
+  },
+  "herstellkosten": {
+    "wert": 250,
+    "label": "Herstellkosten",
+    "typ": "Interne Angabe",
+    "herleitung": "Interne Angabe; mit Controlling als Ist-Kosten bestätigen",
+    "folien": "6"
+  },
+  "kosten_weitere_variabel": {
+    "wert": 50,
+    "label": "Weitere variable Kosten pro Gerät (Logistik, Garantie, Projektsupport)",
+    "typ": "Interne Angabe",
+    "herleitung": "Vorgabe: variable Kosten total max. CHF 300 (HK 250 + 50)",
+    "folien": "6, 10"
+  },
+  "kanal_nettoanteil": {
+    "wert": 0.7,
+    "label": "Kanal: Geberit-Nettoerlös in % des Hotelpreises (Grundgerät, über Grosshandel/Installateur)",
+    "typ": "Annahme",
+    "herleitung": "Dreistufiger Vertrieb; 30 % bleiben bei Grosshandel und Installateur",
+    "folien": "6, 10"
+  },
+  "kannibalisierung_chf": {
+    "wert": 24,
+    "label": "Kannibalisierung: entgangener Geberit-DB pro verkauftem Alba",
+    "typ": "Annahme",
+    "herleitung": "20 % der ersetzten WCs wären sonst eine Geberit-Keramik × CHF 120 DB",
+    "folien": "10"
+  },
+  "gemeinkosten_pro_geraet": {
+    "wert": 300,
+    "label": "Programm- und Gemeinkosten pro Gerät beim Referenzvolumen (für Cost-Plus)",
+    "typ": "Annahme",
+    "herleitung": "Vollkostensicht inkl. geteiltem Vertrieb/Overhead (~300k bei ~1'000 Geräten)",
+    "folien": "6"
+  },
+  "costplus_zuschlag": {
+    "wert": 0.05,
+    "label": "Gewinnzuschlag auf Vollkosten (Cost-Plus)",
+    "typ": "Annahme",
+    "herleitung": "Projektpreis ab 5 Geräten ≈ Listenpreis −10 %; Platzhalter, bis Projekt-Vollkosten (Logistik/Support pro Projekt statt pro Gerät) ausgearbeitet sind",
+    "folien": "3, 6"
+  },
+  "wertabschoepfung_features": {
+    "wert": 0.6,
+    "label": "Wertabschöpfung Features (Anteil des Hotelnutzens im Preis)",
+    "typ": "Annahme",
+    "herleitung": "Einheitliche Regel: Geberit schöpft 60 % des Hotelnutzens ab, 40 % bleiben als Kaufanreiz beim Hotel; im Pilot zu validieren",
+    "folien": "7, A3"
+  },
+  "geberit_ebitda_2025": {
+    "wert": 0.294,
+    "label": "Geberit EBITDA-Marge 2025",
+    "typ": "Fakt",
+    "herleitung": "Geberit Geschäftsbericht 2025 (EBITDA-Marge 29.4 %)"
+  },
+  "einfuehrung_rabatt": {
+    "wert": 0.3,
+    "label": "Einführungsrabatt auf Listenpreis («Geberit AquaClean Jahre»)",
+    "typ": "Interne Angabe",
+    "herleitung": "30 % auf den Privat-Listenpreis CHF 1'000 = CHF 700; öffentlicher Listenpreis als Anker",
+    "folien": "3, 6"
+  },
+  "einfuehrung_jahre": {
+    "wert": 2,
+    "label": "Dauer Einführungsangebot (Jahre)",
+    "typ": "Interne Angabe",
+    "herleitung": "2 Jahre (2027–2028): länger wäre ein Dauerrabatt und würde Vorratsbestellungen fördern",
+    "folien": "3, 6, A1"
+  },
+  "fleet_start_jahr": {
+    "wert": 2031,
+    "label": "Launch Fleet-Paket (Jahr)",
+    "typ": "Interne Angabe",
+    "herleitung": "Fleet-Funktion technisch fast fertig entwickelt → Launch 2031 inkl. Preiserhöhung (2-Jahres-Rhythmus)",
+    "folien": "3, 7, 10"
+  },
+  "predict_start_jahr": {
+    "wert": 2033,
+    "label": "Launch Predict (Jahr)",
+    "typ": "Interne Angabe",
+    "herleitung": "Zweites Feature im 2-Jahres-Abstand; Care entfällt (durch B2B-Betreuung teilweise abgedeckt)",
+    "folien": "3, 7, 10"
+  },
+  "einzelkauf_aufschlag": {
+    "wert": 0.5,
+    "label": "Aufschlag Einzelkauf (1–4 Geräte) auf die Paket-Featurepreise",
+    "typ": "Annahme",
+    "herleitung": "Features einzeln 50 % teurer als im Paket: Anreiz zur Mindestmenge",
+    "folien": "8"
+  },
+  "featurekosten_fleet": {
+    "wert": 40,
+    "label": "Kosten Fleet pro Gerät",
+    "typ": "Annahme",
+    "herleitung": "Software auf vorhandener App-Hardware: Plattform- und Supportanteil pro Gerät"
+  },
+  "featurekosten_predict": {
+    "wert": 45,
+    "label": "Kosten Predict pro Gerät",
+    "typ": "Annahme"
+  },
+  "takerate_fleet": {
+    "wert": 0.5,
+    "label": "Take-Rate Fleet",
+    "typ": "Annahme"
+  },
+  "takerate_predict": {
+    "wert": 0.3,
+    "label": "Take-Rate Predict",
+    "typ": "Annahme"
+  },
+  "staffel_fleet_ab": {
+    "wert": 5,
+    "label": "Projektpreis und Feature-Pakete ab Geräten je Standort",
+    "typ": "Annahme"
+  },
+  "szenario_skimming_preise": {
+    "wert": [
+      1149,
+      1049,
+      999,
+      949,
+      899,
+      849,
+      849,
+      849
+    ],
+    "label": "Szenario Skimming: Preis Grundgerät pro Jahr (netto) – hoch einsteigen, dann senken",
+    "typ": "Annahme",
+    "folien": "10"
+  },
+  "szenario_konstant_preis": {
+    "wert": 0,
+    "label": "Szenario Konstant: Preis Grundgerät (netto); 0 = automatisch Privatkunden-Listenpreis",
+    "typ": "Annahme",
+    "folien": "10"
+  },
+  "b2b_pm_anzahl": {
+    "wert": 3,
+    "label": "B2B-Produktmanager (1 pro Land: DE, AT, CH)",
+    "typ": "Fakt",
+    "herleitung": "Geberit-Organisation: ein B2B-PM pro Land; Stellen bestehen bereits",
+    "folien": "10, A3"
+  },
+  "b2b_pm_kosten_fte": {
+    "wert": 140000,
+    "label": "Kosten pro FTE B2B-PM (CHF/Jahr, inkl. Sozialleistungen)",
+    "typ": "Annahme",
+    "herleitung": "Aus interner Angabe 2027 (0.5 FTE = 70k) abgeleitet",
+    "folien": "A3"
+  },
+  "b2b_pm_zeitanteil": {
+    "wert": 0.2,
+    "label": "Zeitanteil der B2B-PMs für das Alba-Programm",
+    "typ": "Interne Angabe",
+    "herleitung": "PMs betreuen Hotels über alle Produkte und sind ohnehin da; dem Programm wird nur der Opportunitätsanteil von max. 20 % belastet",
+    "folien": "10, A3"
+  },
+  "prog_referenzprogramm": {
+    "wert": [
+      40000,
+      50000,
+      60000,
+      70000,
+      80000,
+      80000,
+      80000,
+      80000
+    ],
+    "label": "Referenzprogramm, CHF/Jahr (Folgejahre nur Planung; nicht im Pilot-NPV)",
+    "typ": "Annahme",
+    "folien": "A3"
+  },
+  "prog_schulungen": {
+    "wert": [
+      0,
+      30000,
+      30000,
+      40000,
+      40000,
+      30000,
+      30000,
+      30000
+    ],
+    "label": "Installateur-Schulungen, CHF/Jahr (Folgejahre nur Planung; nicht im Pilot-NPV)",
+    "typ": "Annahme",
+    "folien": "A3"
+  },
+  "prog_marktforschung": {
+    "wert": [
+      20000,
+      10000,
+      10000,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "label": "Marktforschung, CHF/Jahr (Folgejahre nur Planung; nicht im Pilot-NPV)",
+    "typ": "Annahme",
+    "folien": "A3"
+  },
+  "prog_fleet_care": {
+    "wert": [
+      40000,
+      20000,
+      60000,
+      60000,
+      80000,
+      70000,
+      70000,
+      70000
+    ],
+    "label": "Fleet/Predict: Feldtest, Entwicklung, Plattformbetrieb, CHF/Jahr (Folgejahre nur Planung)",
+    "typ": "Annahme",
+    "folien": "A3"
+  },
+  "kalkulationszins_bc": {
+    "wert": 0.08,
+    "label": "Kalkulationszins für den Barwert des Business Case",
+    "typ": "Annahme",
+    "herleitung": "Orientierung an üblichen Industrie-WACC (7–9 %)",
+    "folien": "10"
+  },
+  "pilot_hotels": {
+    "wert": 10,
+    "label": "Pilot-Hotels 2027",
+    "typ": "Interne Angabe"
+  },
+  "exit_min_geraete": {
+    "wert": 50,
+    "label": "Stopp-Kriterium: Mindestgeräte nach 12 Monaten",
+    "typ": "Annahme"
+  },
+  "bass_p": {
+    "wert": 0.0165,
+    "label": "Bass p: Innovationskoeffizient (Hotels, die ohne Vorbild kaufen)",
+    "typ": "Annahme",
+    "herleitung": "Annahme für die Kategorie-Diffusion; gilt für alle Preisstrategien. Die Preise und Elastizität erzeugen je Szenario unterschiedliche Absätze; den Pilotabsatz validieren.",
+    "folien": "10"
+  },
+  "bass_q": {
+    "wert": 0.5,
+    "label": "Bass q: Imitationskoeffizient (Kauf wegen Referenzen = Create the Category)",
+    "typ": "Annahme",
+    "herleitung": "Referenzeffekt (Imitation); Literaturmittel q ≈ 0.38 (Sultan/Farley/Lehmann 1990), leicht höher wegen Sichtbarkeit im Hotel (Gäste, Kettenrollout)",
+    "folien": "10"
+  },
+  "bass_smax": {
+    "wert": 0.3,
+    "label": "Sättigung: maximaler Alba-Anteil am Marktpotenzial über den Horizont",
+    "typ": "Annahme (Quelle)",
+    "herleitung": "Hotelstars Union Kriterium 147 (2025–2030): «30 % der Zimmer mit Dusch-WC» = 5 Klassifikationspunkte, optional. Wer die Punkte will, rüstet ≥30 % der Zimmer aus → Obergrenze 30 % der renovierten Zielsegment-Bäder (alle Marken)",
+    "folien": "10"
+  },
+  "bass_eps": {
+    "wert": 1.5,
+    "label": "Preisreaktion ε der Diffusion (Elastizität)",
+    "typ": "Annahme",
+    "herleitung": "Elastische Nachfrage in der Einführungsphase",
+    "folien": "10"
+  },
+  "bass_preiseffekt_max": {
+    "wert": 1.5,
+    "label": "Max. Beschleunigung durch Preis unter Zahlungsbereitschaft (Faktor)",
+    "typ": "Annahme",
+    "herleitung": "Ein Preis unter der Zahlungsbereitschaft beschleunigt die Adoption mit (Preis/ZB)^−ε, begrenzt auf ×1.5 (Kapazität Vertrieb, Projektzyklen)",
+    "folien": "10, A3"
+  },
+  "bass_delta": {
+    "wert": 1,
+    "label": "δ: Zahlungsbereitschaft steigt mit der Durchdringung (ZB = Referenzpreis × (1 + δ·s/s_max))",
+    "typ": "Annahme",
+    "folien": "10"
+  },
+  "bass_referenzpreis": {
+    "wert": 790,
+    "label": "Zahlungsbereitschaft der Hotels heute (Start-Referenzpreis der Diffusion)",
+    "typ": "Annahme",
+    "folien": "10"
+  },
+  "risiko_faktor_imitation": {
+    "wert": 0.5,
+    "label": "Risiko-Szenario: Imitationseffekt q × Faktor",
+    "typ": "Annahme",
+    "folien": "10"
+  },
+  "wettbewerb_p": {
+    "wert": 0.005,
+    "label": "Wettbewerb: Innovationskoeffizient der Konkurrenz (TOTO, VitrA, Duravit …)",
+    "typ": "Annahme",
+    "herleitung": "Konkurrenz gewinnt Hotels auch ohne Alba; im Pilot über Win/Loss messen",
+    "folien": "10"
+  },
+  "wettbewerb_spillover": {
+    "wert": 0.3,
+    "label": "Wettbewerb: Anteil von Albas Kategorieaufbau, der der Konkurrenz zugutekommt (θ)",
+    "typ": "Annahme",
+    "herleitung": "Hotels lernen die Kategorie bei Alba kennen, kaufen aber teils bei der Konkurrenz",
+    "folien": "10"
+  },
+  "hotel_zimmer_de": {
+    "wert": 755000,
+    "label": "Hotelzimmer Bestand Deutschland",
+    "typ": "Fakt",
+    "herleitung": "CoStar via Hotel Inside, «Wie entwickelt sich der Hotelmarkt im DACH-Raum?» (24.10.2023): fast 755'000 Zimmer in 11'280 Betrieben",
+    "folien": "A3"
+  },
+  "hotel_zimmer_at": {
+    "wert": 153000,
+    "label": "Hotelzimmer Bestand Österreich",
+    "typ": "Fakt",
+    "herleitung": "CoStar via Hotel Inside, «Wie entwickelt sich der Hotelmarkt im DACH-Raum?» (24.10.2023): über 153'000 Zimmer in 2'783 Betrieben",
+    "folien": "A3"
+  },
+  "hotel_zimmer_ch": {
+    "wert": 128000,
+    "label": "Hotelzimmer Bestand Schweiz",
+    "typ": "Fakt",
+    "herleitung": "CoStar via Hotel Inside, «Wie entwickelt sich der Hotelmarkt im DACH-Raum?» (24.10.2023): knapp 128'000 Zimmer (BFS 2024: 135'170 verfügbare Zimmer)",
+    "folien": "A3"
+  },
+  "renovationszyklus": {
+    "wert": 15,
+    "label": "Renovationszyklus Hotelbad (Jahre)",
+    "typ": "Annahme (Quelle)",
+    "herleitung": "Hotelbäder nach 15–20 Jahren renovierungsbedürftig (Furnirent, Hogapage); Bäder im Schnitt alle 10 Jahre renoviert (Hogapage 2018) → Mitte 15 Jahre",
+    "folien": "A3"
+  },
+  "anteil_zielsegment": {
+    "wert": 0.45,
+    "label": "Anteil 4/5-Sterne-Zimmer am Bestand",
+    "typ": "Annahme (Quelle)",
+    "herleitung": "CH 37 % (50'582 Zimmer 4/5★ von 135'170; HotellerieSuisse/BFS), AT 51 % (5/4★-Betten 2025; Statistik Austria); Neubau-Pipeline 56 % → Bestand 45 %",
+    "folien": "A3"
+  },
+  "thp_projekte_dach": {
+    "wert": 661,
+    "label": "Aktive Hotelprojekte DACH (Pipeline)",
+    "typ": "Fakt",
+    "herleitung": "TOPHOTELPROJECTS, «Die DACH-Pipeline in Zahlen» (16.11.2026): DE 494, AT 78, CH 89",
+    "folien": "4, A2"
+  },
+  "thp_projekte_4_5_sterne": {
+    "wert": 371,
+    "label": "davon 4- und 5-Sterne-Projekte",
+    "typ": "Fakt",
+    "herleitung": "TOPHOTELPROJECTS, «Die DACH-Pipeline in Zahlen» (16.11.2026): 283 × 4★ + 88 × 5★",
+    "folien": "4, A3"
+  },
+  "thp_projekte_planung": {
+    "wert": 385,
+    "label": "Projekte in Vorplanung/Planung (vor Sanitärspezifikation)",
+    "typ": "Fakt",
+    "herleitung": "TOPHOTELPROJECTS, «Die DACH-Pipeline in Zahlen» (16.11.2026): Vorplanung 124 + Planung 261",
+    "folien": "9"
+  },
+  "thp_eroeffnungen_2027": {
+    "wert": 239,
+    "label": "Geplante Hoteleröffnungen 2027 DACH",
+    "typ": "Fakt",
+    "herleitung": "TOPHOTELPROJECTS, «Die DACH-Pipeline in Zahlen» (16.11.2026): 162 im Bau + 70 Planung + 7 Vorplanung; als jährliches Neubauniveau angenommen",
+    "folien": "A2"
+  },
+  "costar_pipeline_zimmer": {
+    "wert": 152780,
+    "label": "Pipeline DACH: Zimmer",
+    "typ": "Fakt",
+    "herleitung": "CoStar via Hotel Inside, «Wie entwickelt sich der Hotelmarkt im DACH-Raum?» (24.10.2023): 152'780 Zimmer",
+    "folien": "A3"
+  },
+  "costar_pipeline_projekte": {
+    "wert": 1724,
+    "label": "Pipeline DACH: Projekte",
+    "typ": "Fakt",
+    "herleitung": "CoStar via Hotel Inside, «Wie entwickelt sich der Hotelmarkt im DACH-Raum?» (24.10.2023): 1'724 Betriebe → Ø 89 Zimmer pro Projekt",
+    "folien": "A3"
+  },
+  "gate_anteile": {
+    "wert": [
+      0.008,
+      0.03,
+      0.06
+    ],
+    "label": "Gates: Review Einführung, G2 Fleet (Mindestanteil Vorjahr), G3 Predict",
+    "typ": "Annahme"
+  },
+  "hotelstars_punkte": {
+    "wert": 5,
+    "label": "Hotelstars-Punkte für Dusch-WC",
+    "typ": "Fakt",
+    "herleitung": "Hotelstars Union Kriterienkatalog 2025–2030, Kriterium 147"
+  },
+  "hotelstars_schwelle": {
+    "wert": 0.3,
+    "label": "Anteil Bäder mit Dusch-WC für Punkte",
+    "typ": "Fakt",
+    "herleitung": "Hotelstars Union Kriterienkatalog 2025–2030, Kriterium 147: «30 % der Zimmer mit Dusch-WC» (optional, 5 Punkte)"
+  },
+  "ausfallrate_mit_entkalkung": {
+    "wert": 0.027,
+    "label": "Ausfallrate pro Gerät und Jahr bei jährlicher Entkalkung",
+    "typ": "Fakt",
+    "herleitung": "Q-Abteilung Geberit: 3–8 % kumuliert über 3 Jahre (1–2.7 %/Jahr); wir rechnen mit der oberen Grenze 2.7 %/Jahr. Badewannenkurve: Jahr 1 1.5–3 %, Jahr 2 0.5–2 %, Jahr 3 1–3 %. Gilt nur bei jährlicher Entkalkung",
+    "folien": "7, A3"
+  },
+  "ausfallrate_ohne_entkalkung": {
+    "wert": 0.15,
+    "label": "Ausfallrate pro Gerät und Jahr bei vergessener Entkalkung",
+    "typ": "Interne Angabe",
+    "herleitung": "Eigene Einschätzung (verkalkte Ventile/Düsen, v. a. bei hartem Wasser)",
+    "folien": "7, A3"
+  },
+  "entkalkung_vergessen_anteil": {
+    "wert": 0.3333333333333333,
+    "label": "Anteil Geräte, deren Entkalkung ohne Predict vergessen/verschoben wird",
+    "typ": "Interne Angabe",
+    "herleitung": "Eigene Einschätzung: ein Drittel",
+    "folien": "7, A3"
+  },
+  "entkalkung_kosten": {
+    "wert": 50,
+    "label": "Kosten einer Entkalkung pro Gerät (Personal/Techniker inkl. Mittel)",
+    "typ": "Interne Angabe",
+    "herleitung": "Eigene Einschätzung: ca. CHF 50",
+    "folien": "7, A3"
+  },
+  "predict_entkalkung_einsparung": {
+    "wert": 0.3,
+    "label": "Predict: eingesparte Entkalkungen durch Bedarf statt Kalender",
+    "typ": "Annahme",
+    "herleitung": "Wasserhärte und Nutzung bestimmen den Zeitpunkt; weiches Wasser/wenig belegte Zimmer brauchen seltener",
+    "folien": "7, A3"
+  },
+  "kosten_pro_vorfall": {
+    "wert": 400,
+    "label": "Kosten pro Vorfall (Service + Gästewiedergutmachung)",
+    "typ": "Annahme"
+  },
+  "vermeidbar_fleet": {
+    "wert": 0.5,
+    "label": "Fleet: durch schnelle Reaktion vermiedener Anteil der Defektfolgen",
+    "typ": "Annahme"
+  },
+  "vermeidbar_predict": {
+    "wert": 0.5,
+    "label": "Predict: durch Früherkennung vermeidbarer Anteil der Defekte",
+    "typ": "Annahme"
+  },
+  "admin_ersparnis_jahr": {
+    "wert": 35,
+    "label": "Fleet: eingesparte Kontrollgänge/Koordination pro Gerät und Jahr (CHF)",
+    "typ": "Annahme",
+    "herleitung": "ca. 0.5 h Haustechnik pro Gerät und Jahr à CHF 70 (Status, Fehlercodes, Entkalkungsstand zentral statt Kontrollgang im Zimmer)"
+  },
+  "zimmer_db_nacht": {
+    "wert": 150,
+    "label": "Zimmer-Deckungsbeitrag pro Nacht",
+    "typ": "Annahme"
+  },
+  "naechte_ausfall_vorfall": {
+    "wert": 2,
+    "label": "Gesperrte Nächte pro Vorfall",
+    "typ": "Annahme",
+    "herleitung": "Techniker und Ersatzteil: realistisch 2 Nächte"
+  },
+  "kalkulationszins": {
+    "wert": 0.05,
+    "label": "Kalkulationszins",
+    "typ": "Annahme"
+  },
+  "nutzen_jahre": {
+    "wert": 6,
+    "label": "Bewertungszeitraum Hotelnutzen",
+    "typ": "Annahme",
+    "herleitung": "Halbe Nutzungsdauer des Hotelbads (12 Jahre); Features wirken über die ganze Lebensdauer"
+  },
+  "kosten_elektroanschluss": {
+    "wert": 150,
+    "label": "Elektroanschluss pro Zimmer",
+    "typ": "Annahme"
+  },
+  "nutzungsdauer_jahre": {
+    "wert": 12,
+    "label": "Nutzungsdauer Hotelbad",
+    "typ": "Annahme"
+  },
+  "auslastung": {
+    "wert": 0.7,
+    "label": "Zimmerauslastung",
+    "typ": "Annahme"
+  },
+  "anker_hotel_wc": {
+    "wert": 464.28,
+    "label": "Hotel-Standard-WC Geberit iCon Set Wand-WC Tiefspüler 503.045.00.8 (CH, brutto)",
+    "typ": "Fakt",
+    "herleitung": "Reuter.com CH, CHF 464.28 inkl. MwSt. (höherer von zwei Händlerpreisen; xTWOstore.ch CHF 326.15), Stand 11/2026",
+    "folien": "4, 5, 6"
+  },
+  "alba_ladenpreis": {
+    "wert": 899,
+    "label": "Alba Strassenpreis CH brutto (nur Referenz für das Preisniveau DE/AT, nicht auf den Folien)",
+    "typ": "Fakt",
+    "herleitung": "Projekt-Marktanalyse (CH-Händlerpreis, Momentaufnahme)"
+  },
+  "alba_richtpreis": {
+    "wert": 1143,
+    "label": "Alba Richtpreis (CH, brutto)",
+    "typ": "Fakt",
+    "herleitung": "Projekt-Marktanalyse (Geberit-Richtpreis CH)"
+  },
+  "alba_listenpreis_privat_netto": {
+    "wert": 1000,
+    "label": "Alba Privatkunden-Listenpreis exkl. MwSt.",
+    "typ": "Interne Angabe",
+    "herleitung": "Interner Listen-/Richtpreis Privatkunden; Basis für Szenario «Konstant»",
+    "folien": "10"
+  },
+  "peers": {
+    "wert": [
+      {
+        "name": "VitrA V-Care Comfort",
+        "kurz": "VitrA V-Care",
+        "brutto": 1299
+      },
+      {
+        "name": "Duravit ME SensoWash",
+        "kurz": "Duravit SensoWash",
+        "brutto": 1390
+      },
+      {
+        "name": "Grohe Sensia Arena",
+        "kurz": "Grohe Sensia",
+        "brutto": 1999
+      },
+      {
+        "name": "Laufen Cleanet Navia",
+        "kurz": "Laufen Navia",
+        "brutto": 1999
+      }
+    ],
+    "label": "Direkte Peers (CH-Händlerpreise, brutto)",
+    "typ": "Fakt",
+    "herleitung": "Projekt-Marktanalyse: CH-Händlerpreise brutto (Momentaufnahme)"
+  },
+  "strassenpreis_de_eur": {
+    "wert": [
+      735,
+      900
+    ],
+    "label": "Alba online DE (EUR brutto)",
+    "typ": "Fakt",
+    "herleitung": "Projekt-Marktanalyse: Online-Händler DE, Spanne"
+  },
+  "mwst_de": {
+    "wert": 0.19,
+    "label": "MwSt. Deutschland",
+    "typ": "Fakt",
+    "herleitung": "Gesetzlicher Normalsatz Deutschland"
+  },
+  "strassenpreis_at_eur": {
+    "wert": 850,
+    "label": "Alba Strassenpreis AT (EUR brutto)",
+    "typ": "Annahme"
+  },
+  "uvp_at_eur": {
+    "wert": 1194,
+    "label": "Alba UVP Österreich",
+    "typ": "Fakt",
+    "herleitung": "Projekt-Marktanalyse: Geberit UVP Österreich"
+  },
+  "mwst_at": {
+    "wert": 0.2,
+    "label": "MwSt. Österreich",
+    "typ": "Fakt",
+    "herleitung": "Gesetzlicher Normalsatz Österreich"
+  },
+  "wechselkurs_eur_chf": {
+    "wert": 0.924,
+    "label": "Wechselkurs CHF pro EUR",
+    "typ": "Fakt",
+    "herleitung": "Mittelkurs 18.11.2026 (1 EUR = 0.924 CHF)",
+    "folien": "9, 10"
+  }
+}
