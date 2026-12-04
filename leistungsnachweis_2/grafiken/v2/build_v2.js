@@ -547,12 +547,12 @@ pres.addSection({ title: "Entscheid" });
 
 // 10 BUSINESS CASE · PREISSZENARIEN IM BASS-DIFFUSIONSMODELL
 {
-  const S = M.szenarien, P = M.plan, B = M.bass;
+  const S = M.szenarien;
   const COL = { penetration: HEX.teal, skimming: HEX.red, konstant: HEX.gray };
-  const best = S.reduce((a, b) => (b.barwert > a.barwert ? b : a));
-  const titel = `${best.kurz} führt im Pilot-Cashfall – Roll-out-Kosten sind nicht enthalten`;
+  const best = S.reduce((a, b) => (b.endwert > a.endwert ? b : a));
+  const titel = `${best.kurz} erzielt das höchste kumulierte Ergebnis bis ${J[J.length - 1]}`;
   const s = content("Entscheid", "BUSINESS CASE · PREISSZENARIEN", titel,
-    `Pilot-only-Cashfall: nur ${eur(M.pilotCashKosten)} direkte Pilotkosten 2027 im Barwert; ${eur(M.pmKosten)} bestehende PM-Kapazität und ${eur(M.geplanteFolgekosten)} geplante Folgeausgaben sind ausgeschlossen. DACH-Vertrieb ab ${J[0]} parallel zum 10-Hotel-Referenzpilot; einheitlicher EUR-MNSP, keine Weiterverkaufspreise. Jährlich kommen ~${f(M.zielsegment)} Marktgelegenheiten hinzu; im Basiszeitraum bis ${J[J.length - 1]} insgesamt ~${f(M.marktPotenzialHorizont)}. Vorziehfenster: ${M.marktVorziehJahre} Jahre × ${pct(M.marktVorziehAnteil, 0)} je Folgejahr. Kein vollständiger Roll-out-Barwert.`);
+    `Pilotkalkulation: ${eur(M.pilotCashKosten)} direkte Pilotkosten 2027 sind abgezogen; ${eur(M.pmKosten)} bestehende PM-Kapazität und ${eur(M.geplanteFolgekosten)} geplante Folgeausgaben sind nicht enthalten. DACH-Vertrieb ab ${J[0]} parallel zum 10-Hotel-Referenzpilot; einheitlicher EUR-MNSP, keine Weiterverkaufspreise. Jährlich kommen ~${f(M.zielsegment)} Marktgelegenheiten hinzu; im Basiszeitraum bis ${J[J.length - 1]} insgesamt ~${f(M.marktPotenzialHorizont)}. Vorziehfenster: ${M.marktVorziehJahre} Jahre × ${pct(M.marktVorziehAnteil, 0)} je Folgejahr.`);
   const labels = J.map(String);
   const base = (extra) => chartOpts(Object.assign({
     lineSize: 2.5, lineDataSymbol: "circle", lineDataSymbolSize: 5,
@@ -560,9 +560,8 @@ pres.addSection({ title: "Entscheid" });
     catAxisLabelFontSize: 10, valAxisLabelFontSize: 10,
     showTitle: true, titleFontSize: 13, valAxisLabelFormatCode: "#,##0",
   }, extra));
-  const maxMnsp = Math.ceil(Math.max(...S.flatMap((z) => z.paket)) / 100) * 100;
   s.addChart(pres.charts.LINE, S.map((z) => ({ name: z.kurz, labels, values: z.paket.map(Math.round) })),
-    base({ x: 0.55, y: 1.65, w: 6.05, h: 3.55, chartColors: S.map((z) => COL[z.key]), title: "Geberit-MNSP je Gerät · EUR", valAxisMinVal: 0, valAxisMaxVal: maxMnsp, valAxisMajorUnit: Math.max(50, Math.ceil(maxMnsp / 5 / 50) * 50) }));
+    base({ x: 0.55, y: 1.65, w: 6.05, h: 3.55, chartColors: S.map((z) => COL[z.key]), title: "Geberit-MNSP je Gerät · EUR", valAxisMinVal: 200, valAxisMaxVal: 800, valAxisMajorUnit: 100 }));
   s.addChart(pres.charts.LINE, S.map((z) => ({ name: z.kurz, labels, values: z.vol.map(Math.round) })),
     base({ x: 6.75, y: 1.65, w: 6.05, h: 3.55, chartColors: S.map((z) => COL[z.key]), title: "Neuverkäufe pro Jahr · Geräte", valAxisMinVal: 0 }));
   S.forEach((z, i) => {
@@ -570,12 +569,12 @@ pres.addSection({ title: "Entscheid" });
     const fill = z.key === "penetration" ? C.text2 : "E9F0FB";
     const color = z.key === "penetration" ? C.background1 : C.text2;
     card(s, x, 5.38, 3.84, 0.82, fill);
-    txt(s, `${z.kurz} · Barwert @ ${pct(v("kalkulationszins_bc"), 0)}`, {
+    txt(s, `${z.kurz} · kumuliertes Ergebnis bis ${J[J.length - 1]}`, {
       x: x + 0.15, y: 5.48, w: 3.54, h: 0.22, fontSize: 10, bold: true,
       color, align: "center", margin: 0,
     });
-    txt(s, `€ ${tEuro(z.barwert)}k · ${beJ(z)}`, {
-      x: x + 0.15, y: 5.77, w: 3.54, h: 0.28, fontSize: 16, bold: true,
+    txt(s, `€ ${(z.endwert / 1e6).toFixed(1).replace(".", ",")} Mio. · Break-even ${beJ(z)}`, {
+      x: x + 0.15, y: 5.77, w: 3.54, h: 0.28, fontSize: 13, bold: true,
       color, align: "center", margin: 0,
     });
   });
@@ -618,24 +617,62 @@ pres.addSection({ title: "Entscheid" });
     txt(s, item[0], { x: 5.98, y, w: 4.75, h: 0.28, fontSize: 12, color: C.background1, margin: 0 });
     txt(s, eur(item[1]), { x: 10.77, y, w: 1.25, h: 0.28, fontSize: 12, bold: true, color: C.background1, align: "right", margin: 0 });
   });
-  txt(s, `Der Pilot beantwortet drei Fragen: Zahlen Hotels für Gerät und Features? Stimmen die realen Service- und Vollkosten? Kann die Penetrationsstrategie einen tragfähigen Business Case erreichen?`, {
-    x: 0.82, y: 4.9, w: 11.6, h: 0.68, fontSize: 15, color: C.background1, margin: 0,
+  txt(s, "Der Pilot validiert Zahlungsbereitschaft, Vollkosten und Skalierbarkeit der Penetrationsstrategie.", {
+    x: 0.82, y: 4.82, w: 11.6, h: 0.2, fontSize: 12, color: C.background1, margin: 0,
   });
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, {
-    x: 0.8, y: 5.78, w: 11.7, h: 0.72, rectRadius: 0.06,
-    fill: { color: C.accent1 }, line: { type: "none" }, objectName: "decision_ask",
+  const mioEUR = (value) => `€ ${(value / 1e6).toFixed(1).replace(".", ",")} Mio.`;
+  const konstantesErgebnis = M.szenario("konstant").endwert;
+  txt(s, `Kumuliertes Ergebnis bis ${J[J.length - 1]} (Modell)`, {
+    x: 0.82, y: 5.04, w: 11.6, h: 0.22, fontSize: 12, bold: true, color: C.accent3, margin: 0,
   });
-  txt(s, `Entscheid heute: ${eur(M.pilotBudget)} Pilotressourcen freigeben – kein Roll-out ohne bestätigte Zahlungsbereitschaft und tragfähige aktualisierte Rechnung.`, {
-    x: 1.05, y: 5.94, w: 11.2, h: 0.4, fontSize: 15, bold: true,
-    color: C.background1, align: "center", margin: 0,
+  txt(s, `+ ${mioEUR(M.plan.endwert - konstantesErgebnis)}`, {
+    x: 0.82, y: 5.3, w: 3.8, h: 0.62, fontSize: 30, bold: true, color: C.background1, margin: 0,
   });
-  txt(s, `Pilot-only Cash-Barwert Penetration ${eur(M.plan.barwert)}; PM-Kapazität und Folge-Roll-out-Kosten nicht enthalten. Keine Rentabilitätszusage für den Roll-out.`, {
-    x: 0.82, y: 6.62, w: 11.6, h: 0.3, fontSize: 10, color: C.accent3, margin: 0,
+  txt(s, "mehr kumuliertes Ergebnis mit Penetration als mit konstanter Preisstrategie", {
+    x: 4.45, y: 5.42, w: 7.7, h: 0.38, fontSize: 15, bold: true, color: C.background1, margin: 0,
+  });
+  txt(s, `Penetration ${mioEUR(M.plan.endwert)}  ·  konstant ${mioEUR(konstantesErgebnis)}`, {
+    x: 0.82, y: 5.98, w: 11.6, h: 0.26, fontSize: 14, bold: true, color: C.accent3, margin: 0,
+  });
+  txt(s, "Modellwert nach All-in-Gerätekosten und direkten Pilotkosten; PM-Kapazität und geplante Roll-out-Ausgaben sind nicht enthalten.", {
+    x: 0.82, y: 6.32, w: 11.6, h: 0.2, fontSize: 9, color: C.accent3, margin: 0,
   });
 }
 
 // ===================== ANHANG =====================
 pres.addSection({ title: "Anhang" });
+// STRATEGIEVERGLEICH · PILOT-CASH-SZENARIO
+{
+  const s = content("Anhang", "ANHANG · STRATEGIEVERGLEICH", "Strategievergleich: Pilot-Cash-Szenario",
+    `Direkte Pilotkosten ${eur(M.pilotCashKosten)} in ${J[0]} sind abgezogen; bestehende PM-Kapazität und geplante Folgeausgaben sind ausgeschlossen. Diagramm: kumuliertes Ergebnis, nicht abgezinst. Tabelle: Absatz und Jahresergebnis; Break-even = erstes Jahr mit kumuliertem Ergebnis ≥ 0.`);
+  const million = (x) => (x / 1e6).toFixed(2).replace(".", ",");
+  const cumulativeResults = M.szenarien.flatMap((z) => z.kum.map((x) => x / 1e6));
+  const axisMin = Math.min(0, Math.floor(Math.min(...cumulativeResults) * 2) / 2);
+  const axisMax = Math.max(0.5, Math.ceil(Math.max(0, ...cumulativeResults) * 1.1 * 2) / 2);
+  const axisStep = Math.max(0.5, Math.ceil((axisMax - axisMin) / 5 * 2) / 2);
+  s.addChart(pres.charts.LINE, M.szenarien.map((z) => ({
+    name: z.kurz, labels: J.map(String), values: z.kum.map((x) => x / 1e6),
+  })), chartOpts({
+    x: 0.6, y: 1.55, w: 12.15, h: 2.45,
+    chartColors: M.szenarien.map((z) => z.key === "penetration" ? HEX.teal : z.key === "skimming" ? HEX.red : HEX.gray),
+    lineSize: 2.5, lineDataSymbol: "circle", lineDataSymbolSize: 5,
+    showLegend: true, legendPos: "b", legendFontSize: 10,
+    catAxisLabelFontSize: 9, valAxisLabelFontSize: 9,
+    showTitle: true, title: "Kumuliertes Ergebnis nach Pilotkosten · Mio. €", titleFontSize: 12,
+    valAxisMinVal: axisMin, valAxisMaxVal: axisMax, valAxisMajorUnit: axisStep,
+    valAxisLabelFormatCode: "0.0",
+  }));
+  const rows = [["Strategie / Kennzahl", ...J.map(String), "BE"]];
+  const hlRows = [];
+  M.szenarien.forEach((z) => {
+    rows.push([`${z.kurz} · Absatz (Geräte)`, ...z.vol.map((x) => f(x)), ""]);
+    rows.push([`${z.kurz} · Jahresergebnis (Mio. €)`, ...z.ergebnis.map(million), z.breakEvenJahr || "–"]);
+    hlRows.push(rows.length - 1);
+  });
+  table(s, rows, { x: 0.6, y: 4.15, w: 12.15, h: 2.3 }, [3.75, ...Array(8).fill(0.925), 1.0], {
+    fs: 9.5, boldFirstCol: true, align: "center", hlRows,
+  });
+}
 // A1 GATES
 {
   const s = content("Anhang", "ANHANG A1 · GATES UND KPI-COCKPIT", "Drei Preisschritte: einer nach Kalender, zwei nur mit Gate und neuer Leistung",
