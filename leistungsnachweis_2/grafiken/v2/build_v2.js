@@ -1,8 +1,10 @@
 // build_v2.js – baut das LN2-Slidedoc v2 und die Geberit-Design-Version aus params.json.
 // Aufruf: node build_v2.js [Ausgabepfad]   (Standard: zwei Ordner höher, neben der v1)
 const path = require("path");
+const fs = require("fs");
 const { execFileSync } = require("child_process");
 const M = require("./model.js");
+const ALBA_IMAGE = path.resolve(__dirname, "..", "..", "2024-geberit-aquaclean-alba-hotel-760-760.png");
 const OUT = process.argv[2] || path.join(__dirname, "..", "..", "LN2_AquaClean_Alba_Hotel_Preiskonzept_2026_v2.pptx");
 const OUT_GEBERIT = path.join(path.dirname(OUT), `${path.basename(OUT, path.extname(OUT))}_Geberit_Design.pptx`);
 const OUT_GEBERIT_PDF = path.join(path.dirname(OUT), `${path.basename(OUT, path.extname(OUT))}_Geberit_Design.pdf`);
@@ -51,7 +53,7 @@ pres.addSlide = (options = {}) => {
   const slide = addSlide(options);
   const pdfSlide = { masterName: options.masterName || "CONTENT", operations: [] };
   pdfSlides.push(pdfSlide);
-  for (const method of ["addText", "addShape", "addTable", "addChart"]) {
+  for (const method of ["addText", "addShape", "addTable", "addChart", "addImage"]) {
     const original = slide[method].bind(slide);
     slide[method] = (...args) => {
       pdfSlide.operations.push(JSON.parse(JSON.stringify({ method, args })));
@@ -162,25 +164,26 @@ pres.addSection({ title: "Einstieg" });
 {
   const s = pres.addSlide({ masterName: "DARK", sectionTitle: "Einstieg" });
   s.addText("CAS PRICING · LEISTUNGSNACHWEIS 2", { placeholder: "kicker" });
+  s.addImage({ path: ALBA_IMAGE, x: 7.05, y: 1.15, w: 5.55, h: 5.55 });
   txt(s, "Dusch-WC im Hotel:\nWarum noch kein Standard?", {
-    x: 0.8, y: 1.55, w: 8.2, h: 1.8, fontSize: 36, bold: true,
+    x: 0.8, y: 1.55, w: 6.0, h: 1.8, fontSize: 36, bold: true,
     color: C.background1, margin: 0,
   });
   txt(s, "Geberit AquaClean Alba · Hotel B2B · DACH-Region", {
-    x: 0.82, y: 3.65, w: 7.8, h: 0.45, fontSize: 19,
+    x: 0.82, y: 3.65, w: 6.0, h: 0.45, fontSize: 19,
     color: C.accent3, margin: 0,
   });
-  card(s, 9.35, 2.05, 2.95, 2.0, "1E3A52");
+  card(s, 0.82, 4.35, 2.95, 1.25, "1E3A52");
   txt(s, eur(M.p1), {
-    x: 9.55, y: 2.45, w: 2.55, h: 0.7, fontSize: 34, bold: true,
+    x: 1.02, y: 4.46, w: 2.55, h: 0.57, fontSize: 32, bold: true,
     color: C.background1, align: "center", margin: 0,
   });
   txt(s, "HOTEL-MNSP\nNETTO PRO GERÄT", {
-    x: 9.55, y: 3.25, w: 2.55, h: 0.5, fontSize: 11, bold: true,
+    x: 1.02, y: 5.05, w: 2.55, h: 0.4, fontSize: 10, bold: true,
     color: C.background1, align: "center", margin: 0,
   });
   txt(s, "Kann der richtige Einstiegspreis aus einer Nische einen Hotelstandard machen?", {
-    x: 0.82, y: 4.85, w: 10.8, h: 0.75, fontSize: 20,
+    x: 0.82, y: 5.82, w: 5.9, h: 0.65, fontSize: 16,
     color: C.background1, margin: 0,
   });
   txt(s, "Dominic Hüppi  |  Einzelarbeit  |  04.12.2026  |  Pitch: 10 Min. + Q&A", {
@@ -639,6 +642,22 @@ pres.addSection({ title: "Entscheid" });
   });
 }
 
+// 12 ABSCHLUSS
+pres.addSection({ title: "Abschluss" });
+{
+  const s = pres.addSlide({ masterName: "DARK", sectionTitle: "Abschluss" });
+  s.addText("CAS PRICING · ABSCHLUSS", { placeholder: "kicker" });
+  s.addImage({ path: ALBA_IMAGE, x: 6.65, y: 0.85, w: 6.1, h: 6.1 });
+  txt(s, "Ganz viel Pricing\nfür eine „fast“\nnormale Toilette.", {
+    x: 0.82, y: 2.05, w: 5.35, h: 2.5, fontSize: 32, bold: true,
+    color: C.background1, margin: 0,
+  });
+  txt(s, "Geberit AquaClean Alba · Hotel B2B", {
+    x: 0.85, y: 5.05, w: 5.3, h: 0.42, fontSize: 17,
+    color: C.accent3, margin: 0,
+  });
+}
+
 // ===================== ANHANG =====================
 pres.addSection({ title: "Anhang" });
 // STRATEGIEVERGLEICH · PILOT-CASH-SZENARIO
@@ -711,10 +730,10 @@ pres.addSection({ title: "Anhang" });
   ], { x: 0.85, y: 5.45, w: 11.7, h: 0.95, fontSize: 13, valign: "middle" });
 }
 
-// A3 ANNAHMENREGISTER – direkt aus params.json
+// A3 ANNAHMENREGISTER – Fakten, Annahmen und relevante Modellparameter
 {
-  const s = content("Anhang", "ANHANG A3 · ANNAHMENREGISTER", "Jede Zahl mit Herkunft und Prüfschritt",
-    "Typ: Fakt = Quelle vorhanden · Interne Angabe = Geberit-intern oder eigene Vorgabe · Annahme = begründete Modellannahme, im Pilot zu validieren. Alle Werte stammen aus params.json (grafiken/v2).");
+  const s = content("Anhang", "ANHANG A3 · ANNAHMENREGISTER", "Fakten, Annahmen und relevante Modellparameter",
+    "Zahlreiche Modellwerte sind Annahmen, weil interne bzw. wettbewerbsrelevante Informationen nicht kommuniziert werden dürfen. Fakt = Quelle vorhanden · Intern = vertrauliche Angabe/eigene Vorgabe · Annahme = begründet und im Pilot zu validieren.");
   const T = (k) => v(k) !== undefined && (M.P[k].typ === "Interne Angabe" ? "Intern" : M.P[k].typ);
   const prog = M.programmkosten, vol = M.volumen;
   table(s, [
@@ -726,7 +745,7 @@ pres.addSection({ title: "Anhang" });
     ["DACH-Marktfluss", `~${k3(M.zielsegment)} neue Chancen/Jahr; ~${k3(M.marktPotenzialHorizont)} Basis-Chancen ${J[0]}–${J[J.length - 1]}`, "Quelle / Annahme", `Renovationen ${k3(M.renovationen)} + Neubau ${k3(M.neubau)} pro Jahr. Vorziehen: ${M.marktVorziehJahre} Jahre × ${pct(M.marktVorziehAnteil, 0)} je Folgejahr; ausserhalb des Horizonts wird derselbe Zufluss angenommen.`, "3, 10"],
     ["Bass-Diffusion", `p ${M.bass.p}, q ${M.bass.q}, s_max ${pct(M.bass.smax, 0)}, ε ${M.bass.eps}, δ ${M.bass.delta}`, "Annahme", `s_max ist eine gemeinsame Obergrenze für Alba und Wettbewerb; 30 % ist nicht durch Hotelstars als Marktmaximum belegt. q knapp über Literatur (0.38).`, "3, 10"],
     ["Wettbewerb", `p_W = ${M.bass.pW}, Spillover θ = ${M.bass.theta}`, "Annahme", "Konkurrenz teilt das Potenzial; θ = gegenseitiger Spillover", "10"],
-    ["Pilot-Cashkosten, Zins", `T€ ${tEuro(prog[0])} in 2027; keine Folgeausgaben im Basisfall`, "Annahme", `Pilot-Cashkosten ${eur(M.pilotCashKosten)}; PM-Kapazität ${eur(M.pmKosten)} bleibt Ressource; geplante Folgeausgaben ${eur(M.geplanteFolgekosten)} bis zum Gate ausgeschlossen.`, "10, 11"],
+    ["Pilot-Cashkosten, Diskontsatz", `T€ ${tEuro(prog[0])} in 2027; Diskontsatz ${pct(v("kalkulationszins"), 0)}`, "Annahme", `Pilot-Cashkosten ${eur(M.pilotCashKosten)}; PM-Kapazität ${eur(M.pmKosten)} bleibt Ressource; geplante Folgeausgaben ${eur(M.geplanteFolgekosten)} bis zum Gate ausgeschlossen.`, "10, 11"],
     ["Features", `Zusatzkosten ${eur(M.featureKosten.fleet)}/${eur(M.featureKosten.predict)}; Basis-Take ${pct(v("takerate_fleet"), 0)}/${pct(v("takerate_predict"), 0)}`, "Annahme", `Take-Rates skalieren mit dem beim Hotel verbleibenden Nutzen, Referenz ${pct(v("takerate_anker_abschoepfung"), 0)}. Paketpreis und -nutzen beeinflussen die Diffusion. Fleet ${yr(iFleet)}, Predict ${yr(iWert)}`, "7, 8, 10"],
     ["Hotelnutzen", `Ausfall ${pct(v("ausfallrate_mit_entkalkung"))}/J. bzw. ${pct(v("ausfallrate_ohne_entkalkung"), 0)}`, "Fakt/ Intern", `${pct(v("entkalkung_vergessen_anteil"), 0)} vergessen; Entkalkung ${eur(v("entkalkung_kosten"))}; Defekt ${eur(M.kostenDefekt)}`, "7"],
     ["Preisverantwortung", "Geberit-MNSP in EUR; kein Kanalabschlag", "Entscheid", "Grosshandel / Installateur setzen nachgelagerte Preise; diese sind nicht steuerbar und nicht modelliert.", "alle"],
@@ -759,8 +778,8 @@ if (warn.length) {
   warn.forEach((c) => console.warn("  WARN  " + c.msg));
 }
 // Datei schreiben (ohne Ordner-Einträge im ZIP, damit OneDrive/SharePoint die Datei sauber öffnen)
-const fs = require("fs");
 const JSZip = require(require.resolve("jszip", { paths: [__dirname, path.dirname(require.resolve("pptxgenjs"))] })); // jszip kommt mit pptxgenjs
+if (!fs.existsSync(ALBA_IMAGE)) throw new Error(`Bilddatei fehlt: ${ALBA_IMAGE}`);
 pres.write({ outputType: "nodebuffer" }).then(async (buf) => {
   const src = await JSZip.loadAsync(buf);
   const dst = new JSZip();

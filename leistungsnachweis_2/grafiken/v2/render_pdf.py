@@ -135,6 +135,19 @@ def add_text(page, text, opts):
     page.insert_htmlbox(rect, f"<div>{body}</div>", css=css, scale_low=0.68)
 
 
+def add_image(page, opts):
+    image_path = Path(opts.get("path", ""))
+    if not image_path.is_file():
+        raise FileNotFoundError(f"Image file not found for PDF rendering: {image_path}")
+    rect = fitz.Rect(
+        points(opts.get("x")), points(opts.get("y")),
+        points(opts.get("x")) + points(opts.get("w")),
+        points(opts.get("y")) + points(opts.get("h")),
+    )
+    if not rect.is_empty:
+        page.insert_image(rect, filename=str(image_path), keep_proportion=True, overlay=True)
+
+
 def draw_shape(page, shape_type, opts):
     x, y = points(opts.get("x")), points(opts.get("y"))
     w, h = points(opts.get("w")), points(opts.get("h"))
@@ -429,6 +442,8 @@ def render_slide(doc, slide_data, index, logo_white, logo_blue):
                     if isinstance(run, dict) and "Empfehlung an die Geschäftsleitung" in str(run.get("text", "")):
                         run["options"]["color"] = WHITE
             add_text(page, text, opts)
+        elif method == "addImage":
+            add_image(page, args[0])
         elif method == "addShape":
             draw_shape(page, str(args[0]), args[1])
         elif method == "addTable":

@@ -195,7 +195,7 @@ def add_branding(source=DEFAULT_SOURCE, output=DEFAULT_OUTPUT):
         raise FileNotFoundError(f"Source presentation not found: {source}")
     white_logo, blue_logo = extract_logos()
     deck = Presentation(source)
-    dark_slides = {0, 1, 10}
+    dark_slides = {0, 1, 10, 11}
 
     for index, slide in enumerate(deck.slides):
         logo = white_logo if index in dark_slides else blue_logo
