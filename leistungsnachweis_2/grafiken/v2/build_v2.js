@@ -24,6 +24,7 @@ const iG1 = nx(M.phasen.g1), iFleet = nx(M.phasen.g3), iWert = nx(M.phasen.g4);
 const yr = (i) => (i <= L ? String(J[i]) : "nach " + J[L]);
 const span = (a, b) => (a > L ? "nach " + J[L] : b <= a ? String(J[a]) : `${J[a]}–${String(J[Math.min(b, L)]).slice(2)}`);
 const cp = M.preisCostPlus, p1 = M.p1, pG1 = M.pG1;
+const gewinnzuschlagVollkosten = (cp - M.vollkosten) / M.vollkosten;
 const beJ = (s) => (s.breakEvenJahr ? String(s.breakEvenJahr) : "kein BE bis " + J[J.length - 1]);
 const ga = v("gate_anteile");
 const pptxgen = require("pptxgenjs");
@@ -207,7 +208,7 @@ pres.addSection({ title: "Einstieg" });
     `10 Referenzhotels mit Pilotressourcen von ${eur(M.pilotBudget)}, davon ${eur(M.pilotCashKosten)} Cash.`,
     "Feature-Aufpreise folgen erst nach Nutzennachweis. Die Szenarien zeigen kumulierte Modellbeiträge, keinen vollständigen EBIT.",
   ], { x: 1.1, y: 4.04, w: 11.1, h: 0.98, fontSize: 13.5, color: C.background1, paraSpaceAfter: 2 });
-  const steps = [["PHASE 1", "Basis-MNSP", eur(p1)], ["PHASE 2", "Cost-Plus-MNSP", eur(cp)], ["PHASE 3", "Fleet-MNSP", eur(M.fleetPaket)], ["PHASE 4", "Predict-MNSP", eur(M.predictPaket)]];
+  const steps = [["PHASE 1", "Basis-MNSP", eur(p1)], ["PHASE 2", "Cost-Plus-MNSP", eur(cp)], ["PHASE 3", "Mitbewerber-Pricing", eur(M.fleetPaket)], ["PHASE 4", "Predict-MNSP", eur(M.predictPaket)]];
   steps.forEach((st, i) => {
     const x = 0.8 + i * 2.95;
     txt(s, [{ text: st[0] + " · " + st[1], options: { fontSize: 11, bold: true, color: C.accent3, breakLine: true } }, { text: st[2], options: { fontSize: 20, bold: true, color: C.background1 } }], { x, y: 5.4, w: 2.4, h: 0.8 });
@@ -227,8 +228,8 @@ pres.addSection({ title: "Big Picture" });
   });
   const phases = [
     { year: yearLabel(0, iG1 - 1), name: "Einführungspreis", price: eur(p1), why: "30 % unter dem Consumerpreis", fill: C.accent2, color: C.background1 },
-    { year: yearLabel(iG1, iFleet - 1), name: "Kostenbasierter Preis", price: eur(cp), why: `${pct(M.marge, 1)} Modellmarge bei ${eur(M.vollkosten)}* Kostenschätzung`, fill: C.accent3, color: C.text2 },
-    { year: yearLabel(iFleet, iWert - 1), name: "Preis für Fleet", price: eur(M.fleetPaket), why: "Zusatzfunktionen mit belegtem Nutzen", fill: C.accent1, color: C.background1 },
+    { year: yearLabel(iG1, iFleet - 1), name: "Kostenbasierter Preis", price: eur(cp), why: `${pct(gewinnzuschlagVollkosten, 1)} Gewinnzuschlag auf Vollkosten bei ${eur(M.vollkosten)}* Kostenschätzung`, fill: C.accent3, color: C.text2 },
+    { year: yearLabel(iFleet, iWert - 1), name: "Mitbewerber-Pricing", price: eur(M.fleetPaket), why: "Fleet-Paket am Peer-MNSP ausgerichtet", fill: C.accent1, color: C.background1 },
     { year: `ab ${yr(iWert)}`, name: "Preis für Predict", price: eur(M.predictPaket), why: "Erst nach bestätigtem Hotelnutzen", fill: C.text2, color: C.background1 },
   ];
   phases.forEach((p, i) => {
@@ -421,7 +422,7 @@ function phaseHead(s, x, label, fill, fc) {
     { label: "Material\nca. 70 %", value: `ca. ${eur(material)}`, from: 0, to: material, fill: HEX.gray },
     { label: "Fertigung\nca. 20 %", value: `+ ca. ${eur(manufacturing)}`, from: material, to: material + manufacturing, fill: HEX.mute },
     { label: "Verwaltung\n& Vertrieb\nca. 10 %", value: `+ ca. ${eur(adminAndSales)}`, from: material + manufacturing, to: M.vollkosten, fill: C.accent3 },
-    { label: `Bruttomarge\n${pct(M.marge, 1)}`, value: "+" + eur(cp - M.vollkosten), from: M.vollkosten, to: cp, fill: C.accent2 },
+    { label: "Gewinnzuschlag\nauf Vollkosten", value: "+" + eur(cp - M.vollkosten), from: M.vollkosten, to: cp, fill: C.accent2 },
     { label: "Cost-Plus\nMNSP", value: eur(cp), from: 0, to: cp, total: true, fill: C.accent1 },
   ];
   waterfall.forEach((bar, i) => {
@@ -436,7 +437,7 @@ function phaseHead(s, x, label, fill, fc) {
       s.addShape(pres.shapes.LINE, { x: x + barW, y: baseY - end * scale, w: gap, h: 0, line: { color: HEX.gray, width: 0.75 }, objectName: id("connector") });
     }
   });
-  txt(s, `Hotel-Cost-Plus-MNSP ${eur(cp)}: ${eur(M.vollkosten)}* All-in-Kostenschätzung + ${eur(cp - M.vollkosten)} Modell-Bruttomarge (${pct(M.marge, 1)} vom MNSP). Consumer-MNSP ${eur(M.liste)}* bleibt fix.`, {
+  txt(s, `Hotel-Cost-Plus-MNSP ${eur(cp)}: ${eur(M.vollkosten)}* All-in-Kostenschätzung + ${eur(cp - M.vollkosten)} Gewinnzuschlag auf Vollkosten (${pct(gewinnzuschlagVollkosten, 1)}). Consumer-MNSP ${eur(M.liste)}* bleibt fix.`, {
     x: 6.82, y: 5.12, w: 5.95, h: 0.68, fontSize: 11, bold: true, color: C.text2, margin: 0,
   });
   txt(s, `* All-in-Kosten ${eur(M.vollkosten)}: ${allInCostDisclosure}; die 70/20/10-Aufteilung ist eine grobe Modellannahme.`, {
@@ -506,10 +507,17 @@ pres.addSection({ title: "Markt & Umsetzung" });
     ["Good / Better / Best:", `${eur(cp)} Basis → ${eur(M.fleetPaket)} Fleet → ${eur(M.predictPaket)} Predict; Aufpreis nur mit Mehrleistung.`],
   ];
   items.forEach((it, i) => {
-    const y = 2.0 + i * 1.02;
+    const y = 2.0 + i * 0.82;
     circ(s, i + 1, 7.3, y + 0.03, 0.32, C.accent1, 10);
-    txt(s, [{ text: it[0] + " ", options: { bold: true } }, { text: it[1] }], { x: 7.75, y, w: 5.0, h: 0.88, fontSize: 13, margin: 0 });
+    txt(s, [{ text: it[0] + " ", options: { bold: true } }, { text: it[1] }], { x: 7.75, y, w: 5.0, h: 0.72, fontSize: 12, margin: 0 });
   });
+  card(s, 7.3, 5.35, 5.45, 1.12, "F7F9FC");
+  txt(s, [
+    { text: "Online: ", options: { bold: true, color: C.accent1 } },
+    { text: "Keine Hotelpreise öffentlich, Projektpreise nur auf Anfrage.", options: { breakLine: true } },
+    { text: "International: ", options: { bold: true, color: C.accent1 } },
+    { text: "Ein EUR-MNSP für DACH, ein Länderkorridor für die Konditionen." },
+  ], { x: 7.52, y: 5.48, w: 5.0, h: 0.88, fontSize: 11, color: C.text2, valign: "middle", margin: 0 });
 }
 
 // 9 GATE-GOVERNANCE
@@ -575,19 +583,23 @@ pres.addSection({ title: "Entscheid" });
     const x = 0.6 + i * 4.08;
     const fill = z.key === "penetration" ? C.text2 : "E9F0FB";
     const color = z.key === "penetration" ? C.background1 : C.text2;
-    card(s, x, 5.38, 3.84, 0.82, fill);
+    card(s, x, 5.34, 3.84, 0.76, fill);
     txt(s, `${z.kurz} · kumuliertes Ergebnis bis ${J[J.length - 1]}`, {
-      x: x + 0.15, y: 5.48, w: 3.54, h: 0.22, fontSize: 10, bold: true,
+      x: x + 0.15, y: 5.42, w: 3.54, h: 0.22, fontSize: 10, bold: true,
       color, align: "center", margin: 0,
     });
     txt(s, `€ ${(z.endwert / 1e6).toFixed(1).replace(".", ",")} Mio. · Break-even ${beJ(z)}`, {
-      x: x + 0.15, y: 5.77, w: 3.54, h: 0.28, fontSize: 13, bold: true,
+      x: x + 0.15, y: 5.70, w: 3.54, h: 0.28, fontSize: 13, bold: true,
       color, align: "center", margin: 0,
     });
   });
   txt(s, `MNSP-Pfad: ${eur(p1)} (2027–28) → ${eur(cp)} ab ${yr(iG1)} → Fleet ${eur(M.fleetPaket)} ab ${yr(iFleet)} → Predict ${eur(M.predictPaket)} ab ${yr(iWert)} – Feature-Schritte nur nach Gate.`, {
-    x: 0.6, y: 6.3, w: 12.1, h: 0.28, fontSize: 11, bold: true,
+    x: 0.6, y: 6.13, w: 12.1, h: 0.22, fontSize: 10, bold: true,
     color: HEX.text, margin: 0,
+  });
+  txt(s, "Skimming über Consumer-MNSP → Kanalarbitrage, daher nicht umsetzbar", {
+    x: 0.6, y: 6.39, w: 12.1, h: 0.2, fontSize: 10, bold: true,
+    color: HEX.red, margin: 0,
   });
 }
 
@@ -730,7 +742,7 @@ pres.addSection({ title: "Anhang" });
   card(s, 0.6, 5.35, 12.15, 1.15);
   txt(s, [
     { text: "Wichtigste Erkenntnis: ", options: { bold: true, color: C.accent1 } },
-    { text: "Kosten und Wettbewerb sind gut genug bekannt, um Phase 1–3 zu bepreisen. Für Phase 4 fehlt die Zahlungsbereitschaft des Hoteliers – genau diese Daten sammelt der Pilot, bevor Gate G3 den wertorientierten Preis freigibt." },
+    { text: "Kosten- und Wettbewerbsinformationen sind für Phase 1–2 ausreichend. Für Phase 3 sind Hotel-Projektpreise noch zu validieren; für Phase 4 fehlt die Zahlungsbereitschaft des Hoteliers – der Pilot soll diese Lücken schliessen." },
   ], { x: 0.85, y: 5.45, w: 11.7, h: 0.95, fontSize: 13, valign: "middle" });
 }
 
@@ -744,7 +756,7 @@ pres.addSection({ title: "Anhang" });
     ["Grösse", "Wert", "Typ", "Herleitung / Prüfung", "Folie"],
     ["All-in-Kosten Hotel-Alba*", eur(M.vollkosten), "Intern, vertraulich", M.P.hotel_total_cost_eur.herleitung, "6, 10"],
     ["Consumer-MNSP*", eur(M.liste), "Intern, vertraulich", `Feste Preisreferenz; ${consumerMnspDisclosure}.`, "3, 6"],
-    ["Hotel-MNSP", `${eur(p1)} Einführung / ${eur(cp)} Cost-Plus`, "Modell*", `Einführungspreis basiert auf Consumer-MNSP*, ${consumerMnspDisclosure}; Cost-Plus-MNSP ist separat einstellbar. Bei All-in-Kostenschätzung* ${eur(M.vollkosten)} ergibt sich eine Modell-Bruttomarge von ${pct(M.marge, 1)}.`, "3, 6"],
+    ["Hotel-MNSP", `${eur(p1)} Einführung / ${eur(cp)} Cost-Plus`, "Modell*", `Einführungspreis basiert auf Consumer-MNSP*, ${consumerMnspDisclosure}; Cost-Plus-MNSP ist separat einstellbar. Bei All-in-Kostenschätzung* ${eur(M.vollkosten)} ergibt sich ein Gewinnzuschlag auf Vollkosten von ${pct(gewinnzuschlagVollkosten, 1)}.`, "3, 6"],
     ["Marktvergleich", `iCon-WC ≈${eur(M.anker.hotelWCMnsp)}; Peer-MNSP ≈${eur(M.peerMnspMin.mnspEstimateEur)}–${eur(Math.max(...M.peers.map((p) => p.mnspEstimateEur)))}`, "Fakt / Annahme", `Onlinepreise in EUR durch den Faktor ${f(v("onlinepreis_mnsp_faktor"), 0)} geteilt; MNSP-Vergleichswerte sind Schätzungen, keine veröffentlichten Wettbewerber-MNSP.`, "4, 6, 7"],
     ["DACH-Marktfluss", `~${k3(M.zielsegment)} neue Chancen/Jahr; ~${k3(M.marktPotenzialHorizont)} Basis-Chancen ${J[0]}–${J[J.length - 1]}`, "Quelle / Annahme", `Renovationen ${k3(M.renovationen)} + Neubau ${k3(M.neubau)} pro Jahr. Vorziehen: ${M.marktVorziehJahre} Jahre × ${pct(M.marktVorziehAnteil, 0)} je Folgejahr; ausserhalb des Horizonts wird derselbe Zufluss angenommen.`, "3, 10"],
     ["Bass-Diffusion", `p ${M.bass.p}, q ${M.bass.q}, s_max ${pct(M.bass.smax, 0)}, ε ${M.bass.eps}, δ ${M.bass.delta}`, "Annahme", `s_max ist eine gemeinsame Obergrenze für Alba und Wettbewerb; 30 % ist nicht durch Hotelstars als Marktmaximum belegt. q knapp über Literatur (0.38).`, "3, 10"],
