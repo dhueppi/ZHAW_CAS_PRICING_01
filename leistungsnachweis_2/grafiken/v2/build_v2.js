@@ -15,6 +15,7 @@ const k3 = (x) => f(Math.round(x / 1000) * 1000);
 const eur = (x) => "€ " + f(x);
 const pct = (x, d = 1) => { let s = (x * 100).toFixed(d); if (s.endsWith(".0")) s = s.slice(0, -2); return s + " %"; };
 const consumerMnspDisclosure = "interne, vertrauliche Schätzung, nicht bestätigt";
+const allInCostDisclosure = "interne, vertrauliche Schätzung, nicht bestätigt";
 const tEuro = (x) => f(x / 1000);
 const mio = (x) => (x / 1e6).toFixed(1) + " Mio.";
 const L = J.length - 1;
@@ -220,13 +221,13 @@ pres.addSection({ title: "Big Picture" });
 {
   const yearLabel = (a, b) => a > L ? `nach ${J[L]}` : b <= a ? String(J[a]) : `${J[a]} bis ${J[Math.min(b, L)]}`;
   const s = content("Big Picture", "BIG PICTURE · PENETRATIONSSTRATEGIE", "Vom Preis eines normalen WCs zum belegten Hotelnutzen",
-    "Geberit legt den Nettopreis in EUR pro Gerät fest. Grosshandel und Installateure bestimmen ihren Weiterverkaufspreis. Diese Preise sind nicht Teil der Berechnung. Details stehen in Anhang A1.");
+    `Geberit legt den Nettopreis in EUR pro Gerät fest. Grosshandel und Installateure bestimmen ihren Weiterverkaufspreis; diese Preise sind nicht Teil der Berechnung. All-in-Kosten* und Consumer-MNSP* sind interne, vertrauliche, nicht bestätigte Schätzungen (Details in A1/A3).`);
   txt(s, "Wir machen den Einstieg mit einem zeitlich begrenzten Hotelpreis leichter. Danach setzen wir den Preis auf Basis der gesamten Kosten fest. Höhere Preise für Zusatzfunktionen folgen erst, wenn der Nutzen im Hotel belegt ist.", {
     x: 0.6, y: 1.55, w: 12.1, h: 0.7, fontSize: 16, color: C.text1, margin: 0,
   });
   const phases = [
     { year: yearLabel(0, iG1 - 1), name: "Einführungspreis", price: eur(p1), why: "30 % unter dem Consumerpreis", fill: C.accent2, color: C.background1 },
-    { year: yearLabel(iG1, iFleet - 1), name: "Kostenbasierter Preis", price: eur(cp), why: `${pct(M.marge, 1)} Bruttomarge bei ${eur(M.vollkosten)} Kosten`, fill: C.accent3, color: C.text2 },
+    { year: yearLabel(iG1, iFleet - 1), name: "Kostenbasierter Preis", price: eur(cp), why: `${pct(M.marge, 1)} Modellmarge bei ${eur(M.vollkosten)}* Kostenschätzung`, fill: C.accent3, color: C.text2 },
     { year: yearLabel(iFleet, iWert - 1), name: "Preis für Fleet", price: eur(M.fleetPaket), why: "Zusatzfunktionen mit belegtem Nutzen", fill: C.accent1, color: C.background1 },
     { year: `ab ${yr(iWert)}`, name: "Preis für Predict", price: eur(M.predictPaket), why: "Erst nach bestätigtem Hotelnutzen", fill: C.text2, color: C.background1 },
   ];
@@ -409,7 +410,7 @@ function phaseHead(s, x, label, fill, fc) {
   ], { x: 0.6, y: 4.58, w: 5.95, h: 1.84, fontSize: 12 });
 
   phaseHead(s, 6.8, `PHASE 2 · COST-PLUS · ${span(iG1, iFleet - 1)}`, C.accent3, C.text2);
-  txt(s, `All-in-Kosten ${eur(M.vollkosten)} grob aufgeteilt nach Material, Fertigung, Verwaltung und Vertrieb`, {
+  txt(s, `All-in-Kosten ${eur(M.vollkosten)}* grob aufgeteilt nach Material, Fertigung, Verwaltung und Vertrieb`, {
     x: 6.82, y: 2.02, w: 5.95, h: 0.32, fontSize: 11, bold: true, color: C.text2, margin: 0,
   });
   const material = M.vollkosten * 0.7;
@@ -435,8 +436,11 @@ function phaseHead(s, x, label, fill, fc) {
       s.addShape(pres.shapes.LINE, { x: x + barW, y: baseY - end * scale, w: gap, h: 0, line: { color: HEX.gray, width: 0.75 }, objectName: id("connector") });
     }
   });
-  txt(s, `Hotel-Cost-Plus-MNSP ${eur(cp)}: ${eur(M.vollkosten)} All-in-Kosten + ${eur(cp - M.vollkosten)} Bruttomarge (${pct(M.marge, 1)} vom MNSP). Consumer-MNSP ${eur(M.liste)}* bleibt fix.`, {
+  txt(s, `Hotel-Cost-Plus-MNSP ${eur(cp)}: ${eur(M.vollkosten)}* All-in-Kostenschätzung + ${eur(cp - M.vollkosten)} Modell-Bruttomarge (${pct(M.marge, 1)} vom MNSP). Consumer-MNSP ${eur(M.liste)}* bleibt fix.`, {
     x: 6.82, y: 5.12, w: 5.95, h: 0.68, fontSize: 11, bold: true, color: C.text2, margin: 0,
+  });
+  txt(s, `* All-in-Kosten ${eur(M.vollkosten)}: ${allInCostDisclosure}; die 70/20/10-Aufteilung ist eine grobe Modellannahme.`, {
+    x: 6.82, y: 6.02, w: 5.95, h: 0.38, fontSize: 9, color: C.accent4, margin: 0,
   });
 }
 
@@ -718,7 +722,7 @@ pres.addSection({ title: "Anhang" });
     "Methodik nach Seyfang (Value-Based Pricing): Floor Price aus Kosten, Positionierung aus Wettbewerb, Zielpreis aus Kundenwert, abgesichert durch Strategic Business Check.");
   table(s, [
     ["Bereich", "Vorhanden", "Lücke", "Beschaffung (bis)"],
-    ["Kosten", `EUR ${f(M.vollkosten)} all-in je Hotel-Alba; variable und fixe Kosten enthalten`, "Ist-Kosten mit Controlling bestätigen; keine weitere Kostenzerlegung", `Validierung vor Review Einführung (Q2 ${J[0]})`],
+    ["Kosten", `Interne, vertrauliche Schätzung: EUR ${f(M.vollkosten)} all-in je Hotel-Alba; fixe und variable Kosten`, "Nicht bestätigt; Vollständigkeit und Ist-Kosten durch Controlling validieren", `Validierung vor Review Einführung (Q2 ${J[0]})`],
     ["Wettbewerb", `Geschätzte MNSP von ${M.peers.length} direkten Peers; Online-Beobachtungen ÷ Faktor ${f(v("onlinepreis_mnsp_faktor"), 0)}`, "Hotel-Projektpreise / Hersteller-Nettoverkaufspreise", "Win/Loss-Erfassung; Interviews mit Installateuren und Einkauf"],
     ["Kunde (Hotelier)", "Feldtest Arlberg: 10 Geräte, 6 Monate (Betrieb); LN1-Gästedaten", "Zahlungsbereitschaft des Hoteliers für Gerät und Features", `8–10 Interviews Einkauf/Technik + Gabor-Granger im Pilot (Q1–Q3 ${J[0]})`],
     ["Markt", `Dusch-WC: CH ~10 %, DE ~1 % der Haushalte; Hotelbestand DACH ${f(M.zimmerDACH / 1e6, 2)} Mio. Zimmer (CoStar); Pipeline ${f(M.pipeline.projekte)} Projekte, ${f(M.pipeline.eroeffnungen)} Eröffnungen ${J[0]}`, "Verbreitung in Hotels; 4/5★-Anteil DE", "Hotelstars-Auswertung; Projektliste TOPHOTELPROJECTS (Zimmer, Phase)"],
@@ -738,16 +742,16 @@ pres.addSection({ title: "Anhang" });
   const prog = M.programmkosten, vol = M.volumen;
   table(s, [
     ["Grösse", "Wert", "Typ", "Herleitung / Prüfung", "Folie"],
-    ["All-in-Kosten Hotel-Alba", eur(M.vollkosten), T("hotel_total_cost_eur"), M.P.hotel_total_cost_eur.herleitung, "6, 10"],
+    ["All-in-Kosten Hotel-Alba*", eur(M.vollkosten), "Intern, vertraulich", M.P.hotel_total_cost_eur.herleitung, "6, 10"],
     ["Consumer-MNSP*", eur(M.liste), "Intern, vertraulich", `Feste Preisreferenz; ${consumerMnspDisclosure}.`, "3, 6"],
-    ["Hotel-MNSP", `${eur(p1)} Einführung / ${eur(cp)} Cost-Plus`, "Modell*", `Einführungspreis basiert auf Consumer-MNSP*, ${consumerMnspDisclosure}; Cost-Plus-MNSP ist separat einstellbar. Bei All-in-Kosten ${eur(M.vollkosten)} beträgt die Bruttomarge ${pct(M.marge, 1)}.`, "3, 6"],
+    ["Hotel-MNSP", `${eur(p1)} Einführung / ${eur(cp)} Cost-Plus`, "Modell*", `Einführungspreis basiert auf Consumer-MNSP*, ${consumerMnspDisclosure}; Cost-Plus-MNSP ist separat einstellbar. Bei All-in-Kostenschätzung* ${eur(M.vollkosten)} ergibt sich eine Modell-Bruttomarge von ${pct(M.marge, 1)}.`, "3, 6"],
     ["Marktvergleich", `iCon-WC ≈${eur(M.anker.hotelWCMnsp)}; Peer-MNSP ≈${eur(M.peerMnspMin.mnspEstimateEur)}–${eur(Math.max(...M.peers.map((p) => p.mnspEstimateEur)))}`, "Fakt / Annahme", `Onlinepreise in EUR durch den Faktor ${f(v("onlinepreis_mnsp_faktor"), 0)} geteilt; MNSP-Vergleichswerte sind Schätzungen, keine veröffentlichten Wettbewerber-MNSP.`, "4, 6, 7"],
     ["DACH-Marktfluss", `~${k3(M.zielsegment)} neue Chancen/Jahr; ~${k3(M.marktPotenzialHorizont)} Basis-Chancen ${J[0]}–${J[J.length - 1]}`, "Quelle / Annahme", `Renovationen ${k3(M.renovationen)} + Neubau ${k3(M.neubau)} pro Jahr. Vorziehen: ${M.marktVorziehJahre} Jahre × ${pct(M.marktVorziehAnteil, 0)} je Folgejahr; ausserhalb des Horizonts wird derselbe Zufluss angenommen.`, "3, 10"],
     ["Bass-Diffusion", `p ${M.bass.p}, q ${M.bass.q}, s_max ${pct(M.bass.smax, 0)}, ε ${M.bass.eps}, δ ${M.bass.delta}`, "Annahme", `s_max ist eine gemeinsame Obergrenze für Alba und Wettbewerb; 30 % ist nicht durch Hotelstars als Marktmaximum belegt. q knapp über Literatur (0.38).`, "3, 10"],
     ["Wettbewerb", `p_W = ${M.bass.pW}, Spillover θ = ${M.bass.theta}`, "Annahme", "Konkurrenz teilt das Potenzial; θ = gegenseitiger Spillover", "10"],
-    ["Pilot-Cashkosten, Diskontsatz", `T€ ${tEuro(prog[0])} in 2027; Diskontsatz ${pct(v("kalkulationszins"), 0)}`, "Annahme", `Pilot-Cashkosten ${eur(M.pilotCashKosten)}; PM-Kapazität ${eur(M.pmKosten)} bleibt Ressource; geplante Folgeausgaben ${eur(M.geplanteFolgekosten)} bis zum Gate ausgeschlossen.`, "10, 11"],
+    ["Pilot-Cashkosten, Diskontsatz", `T€ ${tEuro(prog[0])} in 2027; BC-Zins ${pct(v("kalkulationszins_bc"), 0)}`, "Annahme", `Pilot-Cashkosten ${eur(M.pilotCashKosten)}; PM-Kapazität ${eur(M.pmKosten)} bleibt Ressource; geplante Folgeausgaben ${eur(M.geplanteFolgekosten)} bis zum Gate ausgeschlossen.`, "10, 11"],
     ["Features", `Zusatzkosten ${eur(M.featureKosten.fleet)}/${eur(M.featureKosten.predict)}; Basis-Take ${pct(v("takerate_fleet"), 0)}/${pct(v("takerate_predict"), 0)}`, "Annahme", `Take-Rates skalieren mit dem beim Hotel verbleibenden Nutzen, Referenz ${pct(v("takerate_anker_abschoepfung"), 0)}. Paketpreis und -nutzen beeinflussen die Diffusion. Fleet ${yr(iFleet)}, Predict ${yr(iWert)}`, "7, 8, 10"],
-    ["Hotelnutzen", `Ausfall ${pct(v("ausfallrate_mit_entkalkung"))}/J. bzw. ${pct(v("ausfallrate_ohne_entkalkung"), 0)}`, "Fakt/ Intern", `${pct(v("entkalkung_vergessen_anteil"), 0)} vergessen; Entkalkung ${eur(v("entkalkung_kosten"))}; Defekt ${eur(M.kostenDefekt)}`, "7"],
+    ["Hotelnutzen", `Ausfall ${pct(v("ausfallrate_mit_entkalkung"))}/J. bzw. ${pct(v("ausfallrate_ohne_entkalkung"), 0)}`, "Fakt/ Intern", `${pct(v("entkalkung_vergessen_anteil"), 0)} vergessen; Entkalkung ${eur(v("entkalkung_kosten"))}; Defekt ${eur(M.kostenDefekt)}; Barwert ${pct(v("kalkulationszins"), 0)} über ${v("nutzen_jahre")} J.`, "7"],
     ["Preisverantwortung", "Geberit-MNSP in EUR; kein Kanalabschlag", "Entscheid", "Grosshandel / Installateur setzen nachgelagerte Preise; diese sind nicht steuerbar und nicht modelliert.", "alle"],
     ["Preisszenarien", `Skim ${eur(M.szenario("skimming").preise[0])} → ${eur(M.szenario("skimming").preise[L])}; konstant ${eur(M.szenario("konstant").preise[0])}`, "Annahme", "Szenario-Absätze reagieren auf den jeweiligen MNSP; gleiche Pilot-Cashkosten, Roll-out-Kosten ausgeschlossen.", "10"],
   ], { x: 0.6, y: 1.4, w: 12.15, h: 5.05 }, [2.45, 2.75, 1.0, 5.3, 0.65], { fs: 10, boldFirstCol: true });
@@ -769,6 +773,50 @@ pres.addSection({ title: "Anhang" });
     ["8 · Internationale Preispolitik", "A3", "Einheitliche EUR-MNSP; keine Weiterverkaufspreise durch Handelspartner"],
     ["9 · Preisveränderungen", "3, 6, 10, A1", `Einführungsangebot ${M.einfuehrungJahre} J., dann Cost-Plus; Features über Gates`],
   ], { x: 0.6, y: 1.6, w: 12.15, h: 4.8 }, [3.6, 1.3, 7.25], { fs: 13, boldFirstCol: true });
+}
+
+// A5 MATHEMATISCHE GRUNDMODELLE AUS DER LITERATUR
+{
+  const s = content("Anhang", "ANHANG A5 · MATHEMATISCHE MODELLE", "Drei etablierte Modelle steuern die Rechnung",
+    "Nur etablierte Grundmodelle: projektspezifische Erweiterungen für Wettbewerb, Marktzufluss, Vorziehen und Feature-Take sind Annahmen – keine Literaturformeln (siehe A3).");
+  const topCard = (x, title, formula, description, source, fontSize = 19) => {
+    const y = 1.62, w = 5.95, h = 2.2;
+    card(s, x, y, w, h, "F7F9FC");
+    txt(s, title, { x: x + 0.22, y: y + 0.16, w: w - 0.44, h: 0.28, fontSize: 13, bold: true, color: C.accent1, margin: 0 });
+    txt(s, formula, { x: x + 0.22, y: y + 0.52, w: w - 0.44, h: 0.42, fontSize, bold: true, color: C.text2, margin: 0 });
+    txt(s, description, { x: x + 0.22, y: y + 1.02, w: w - 0.44, h: 0.77, fontSize: 10.5, color: C.text2, margin: 0 });
+    txt(s, source, { x: x + 0.22, y: y + 1.91, w: w - 0.44, h: 0.18, fontSize: 8.5, color: C.accent4, margin: 0 });
+  };
+  topCard(
+    0.6, "BASS-DIFFUSION · JÄHRLICHE NEUKÄUFE",
+    "Neukäufe = (p + q · bisheriger Anteil) · freies Potenzial",
+    "p = 1 % (Käufe ohne Vorbild), q = 0,5 (Referenzeffekt). Bei 10 % bisherigem Anteil ergibt p + q × 10 % = 6 % des freien Potenzials – vor Preis- und Wettbewerbseffekten.",
+    "Bass (1969), Management Science 15(5), 215–227.",
+    17,
+  );
+  topCard(
+    6.78, "KONSTANTE PREISELASTIZITÄT",
+    "Preisfaktor = (Referenzpreis / Preis)^ε",
+    "ε = 1,2 bedeutet: Bei 10 % höherem Preis beträgt der isolierte Preisfaktor etwa 0,89 (rund 11 % weniger). Das ist nur der Preiseffekt; Bass-Diffusion und Wettbewerb beeinflussen den Absatz zusätzlich.",
+    "Nagle, Hogan & Zale (2016), The Strategy and Tactics of Pricing.",
+    18,
+  );
+  card(s, 0.6, 4.0, 12.15, 2.15, "F7F9FC");
+  txt(s, "BARWERT · ZUKÜNFTIGE BETRÄGE IN HEUTIGE EURO UMWANDELN", {
+    x: 0.82, y: 4.17, w: 11.7, h: 0.28, fontSize: 13, bold: true, color: C.accent1, margin: 0,
+  });
+  txt(s, "Barwert = Σ CF_t / (1 + r)^t", {
+    x: 0.82, y: 4.62, w: 4.5, h: 0.45, fontSize: 20, bold: true, color: C.text2, margin: 0,
+  });
+  const hotelRate = v("kalkulationszins"), hotelYears = v("nutzen_jahre");
+  const firstYearValue = f(100 / (1 + hotelRate));
+  const totalHotelValue = f(100 * (1 - Math.pow(1 + hotelRate, -hotelYears)) / hotelRate);
+  txt(s, `Ein Betrag in der Zukunft zählt heute weniger. Bei ${pct(hotelRate, 0)} sind € 100 in einem Jahr heute etwa € ${firstYearValue} wert. Sechs Jahresnutzen à € 100 ergeben zusammen rund € ${totalHotelValue} statt € ${f(100 * hotelYears)}. Das Tool nutzt diesen Hotelnutzen-Barwert für Featurepreise; Pilot-Cashflows werden mit ${pct(v("kalkulationszins_bc"), 0)} abgezinst und als heutiger Vergleichswert zusammengefasst.`, {
+    x: 5.35, y: 4.56, w: 7.1, h: 1.15, fontSize: 11, color: C.text2, margin: 0,
+  });
+  txt(s, "Standard-DCF/Rentenbarwert; siehe z. B. Brealey, Myers & Allen, Principles of Corporate Finance.", {
+    x: 0.82, y: 5.85, w: 11.7, h: 0.18, fontSize: 8.5, color: C.accent4, margin: 0,
+  });
 }
 
 // ---------- Prüfungen ausgeben und schreiben ----------

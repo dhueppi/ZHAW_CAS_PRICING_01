@@ -44,7 +44,7 @@ Dann **http://localhost:8080** im Browser öffnen.
 
 ## Aktuelle Preislogik
 
-- `hotel_total_cost_eur` ist der All-in-Kostenwert für ein Hotel-Alba: EUR 250, fixe und variable Kosten sind bereits enthalten.
+- `hotel_total_cost_eur` ist die interne, vertrauliche und nicht bestätigte All-in-Kostenschätzung für ein Hotel-Alba: EUR 250; fixe und variable Kosten sind im Modellwert enthalten.
 - `consumer_mnsp_eur` beträgt EUR 500. Daraus folgen 50 % Bruttomarge; der Cost-Plus-MNSP bleibt bei EUR 500.
 - Der Hotel-Einführungs-MNSP beträgt EUR 350 (30 % unter dem Consumer-MNSP) und lässt EUR 100 je Gerät nach All-in-Kosten.
 - Geberit-Preise im Modell sind Hersteller-MNSP in EUR. Nachgelagerte Handelsspannen und Endkundenpreise werden nicht berechnet.
@@ -99,7 +99,7 @@ Wer schneller Referenzen aufbaut, besetzt das Potenzial, bevor die Konkurrenz es
 ## Preisstrategie und Szenarien
 
 - **Basis-Pricing / Penetration:** Hotel-Einführungs-MNSP EUR 350 für 2027–2028 (30 % unter Consumer-MNSP EUR 500).
-- **Cost-Plus:** ab 2029 EUR 500. Rechnung: EUR 250 All-in-Kosten ÷ (1 − 50 % Bruttomarge).
+- **Cost-Plus:** ab 2029 EUR 500. Modellrechnung auf Basis der nicht bestätigten All-in-Kostenschätzung von EUR 250 ÷ (1 − 50 % Bruttomarge).
 - **Feature-Schritte:** Fleet ab 2031 und Predict ab 2033, jeweils nur nach bestandenem Gate; Feature-MNSP basieren auf dem modellierten Hotelnutzen.
 - **Vergleichsszenarien:** Skimming folgt `szenario_skimming_preise`; der konstante Grundgerät-MNSP ist über `szenario_konstant_preis` unabhängig einstellbar (0 = Consumer-MNSP). Beide Preisverläufe werden gegen Penetration verglichen; Fixkostenlogik und Penetrationskosten bleiben unverändert.
 

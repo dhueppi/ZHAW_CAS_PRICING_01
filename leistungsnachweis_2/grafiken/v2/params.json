@@ -20,7 +20,7 @@
     "wert": 250,
     "label": "All-in-Kosten Hotel-Alba je Gerät (fix + variabel), EUR",
     "typ": "Interne Angabe",
-    "herleitung": "Pricing-Gespräch: kompletter Kostenwert; keine weiteren Hardware-, Logistik-, Garantie- oder Gemeinkosten pro Gerät addieren",
+    "herleitung": "Interne, vertrauliche Schätzung; nicht bestätigt. Im Modell als kompletter Kostenwert angesetzt; keine weiteren Hardware-, Logistik-, Garantie- oder Gemeinkosten pro Gerät addieren.",
     "folien": "6, 10"
   },
   "consumer_mnsp_eur": {
@@ -34,7 +34,7 @@
     "wert": 450,
     "label": "Hotel-Alba Cost-Plus-MNSP, EUR netto",
     "typ": "Entscheid",
-    "herleitung": "Separat vom fixen Consumer-MNSP einstellbar. Bei EUR 250 All-in-Kosten ergibt EUR 450 eine Bruttomarge von 44.4 %.",
+    "herleitung": "Separat vom fixen Consumer-MNSP einstellbar. Bei der internen, vertraulichen und nicht bestätigten All-in-Kostenschätzung von EUR 250 ergibt EUR 450 eine modellierte Bruttomarge von 44.4 %.",
     "folien": "3, 6, 10"
   },
   "wertabschoepfung_features": {
