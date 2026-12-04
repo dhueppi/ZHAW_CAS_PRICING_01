@@ -59,15 +59,26 @@ Der aktuelle Generator erwartet `hotel_total_cost_eur`; `herstellkosten` ist ein
 Der Absatz ist kein Eingabewert mehr, sondern wird aus einem **Bass-Diffusionsmodell mit Wettbewerb** berechnet (Bass 1969; Generalized Bass Model; zwei Anbieter teilen ein Potenzial):
 
 ```
-frei_t        = s_max − Alba_t−1 − Konkurrenz_t−1
-ZB_t          = Referenzpreis · (1 + δ · (Alba + θ·Konkurrenz)/s_max)     (v. a. Albas eigene Referenzen)
-frei_Alba     = s_max · min(1, (ZB_t / Preis_t)^ε) − Alba − Konkurrenz     (preisabhängiges Potenzial, Kalish 1985)
-ΔAlba         = (p   + q · Alba/s_max)                 · frei_Alba · min(z_max, (Preis_t / ZB_t)^(−ε))
-ΔKonkurrenz   = (p_W + q · (Konkurrenz + θ·Alba)/s_max) · frei
-Absatz_t      = Alba_t × Zielsegment-Bäder pro Jahr (~30'000)
+O_t           = jährliche Marktgelegenheiten × (t + 1 + H × α)         (inkl. vorziehbarer Anteil künftiger Jahreskohorten)
+K_t           = s_max × O_t                                            (gemeinsames Kategoriepotenzial, Alba + Konkurrenz)
+a_t, w_t      = kumulierte Alba-/Wettbewerbsinstallationen ÷ K_t
+Gate_j,t      = Gate-Anteil_j × K_(t−1)                                (Vorziehfenster ebenfalls berücksichtigt)
+ZB_t          = Referenzpreis · (1 + δ · (a_t + θ·w_t))                (v. a. Albas eigene Referenzen)
+Take_j,t      = 0 vor Launch/Gate, sonst clamp[0,1](Take_j,Referenz · (1 − Wertabschöpfung) / (1 − Referenzabschöpfung))
+Paketpreis_t  = Grundgeräte-MNSP_t + Σ(Take_j,t · Feature-Aufpreis_j)
+Nutzen_t      = ZB_t + Σ(Take_j,t · Hotelnutzen_j)
+frei_t        = K_t − AlbaUnits_t−1 − KonkurrenzUnits_t−1
+frei_Alba     = K_t · min(1, (Nutzen_t / Paketpreis_t)^ε) − AlbaUnits_t−1 − KonkurrenzUnits_t−1
+z_t           = min(z_max, (Grundgeräte-MNSP_t / ZB_t)^(−ε))
+                · ((Nutzen_t / Paketpreis_t) / (ZB_t / Grundgeräte-MNSP_t))^ε
+ΔAlbaUnits    = (p + q·a_t) · frei_Alba · z_t
+ΔKonkurrenz   = (p_W + q·(w_t + θ·a_t)) · frei_t
+Absatz_t      = ΔAlbaUnits
 ```
 
-Jedes Preisszenario wird **eigenständig** gerechnet (Entweder-oder: Geberit fährt genau eine Strategie). Ein Preis über der Zahlungsbereitschaft bremst das Tempo **und** verkleinert das erreichbare Potenzial; ein Preis unter der Zahlungsbereitschaft beschleunigt, begrenzt auf `bass_preiseffekt_max` (×1.5).
+`H` ist `markt_vorzieh_jahre` (0–3 Jahre), `α` ist `markt_vorzieh_anteil` (0–100 % je Folgejahr). Bei H = 3 und α = 25 % entspricht das Vorziehfenster 0.75 zusätzlichen Jahreszuflüssen. Die Werte sind Annahmen, keine gemessenen Kaufvorziehungen. Für Jahre nach dem Planhorizont wird derselbe jährliche Marktfluss unterstellt. Alle Installationen werden vom gemeinsamen Kategoriepotenzial abgezogen; vorgezogene Käufe erhöhen deshalb nicht nochmals das spätere Potenzial. Das ist eine aggregierte Näherung, keine individuelle Kohortenverfolgung.
+
+Jedes Preisszenario wird **eigenständig** gerechnet (Entweder-oder: Geberit fährt genau eine Strategie). Neue Renovations- und Neubaugelegenheiten kommen jedes Jahr hinzu; ein einstellbarer Anteil der nächsten H Jahreskohorten kann vorgezogen werden. Die Gates beziehen sich auf das einschliesslich Vorziehfenster verfügbare Kategoriepotenzial. Eine tiefere Wertabschöpfung senkt den Feature-Aufpreis und erhöht den beim Hotel verbleibenden Nutzen. Die Take-Rate steigt im Modell proportional dazu; diese Beziehung ist eine zu validierende Annahme. Der Preisdeckel `bass_preiseffekt_max` begrenzt den Grundgeräteffekt; der relative Featureeffekt wird separat berücksichtigt.
 
 Wer schneller Referenzen aufbaut, besetzt das Potenzial, bevor die Konkurrenz es holt (First-Mover). Ein hoher Einstiegspreis bremst Alba und überlässt der Konkurrenz den Markt – dauerhaft.
 
@@ -75,7 +86,9 @@ Wer schneller Referenzen aufbaut, besetzt das Potenzial, bevor die Konkurrenz es
 |---|---|
 | `bass_p` | Innovatoren: Hotels, die ohne Vorbild kaufen (kalibriert auf ~100 Geräte im Pilotjahr) |
 | `bass_q` | Imitatoren: Kauf wegen Referenzen – der eigentliche «Create the Category»-Effekt |
-| `bass_smax` | Sättigung: maximaler Alba-Anteil (30 % = Hotelstars-Schwelle) |
+| `bass_smax` | Gemeinsame Obergrenze für Kategorieadoption von Alba und Wettbewerb; 30 % ist eine Modellannahme, nicht durch die Hotelstars-Schwelle als Marktmaximum belegt |
+| `markt_vorzieh_jahre` | Anzahl Folgejahreskohorten, aus denen ein Teil der Kaufgelegenheiten vorgezogen werden kann (0–3) |
+| `markt_vorzieh_anteil` | Anteil jeder Folgejahreskohorte, der vorziehbar ist; voreingestellt auf 25 % als unbestätigte Annahme |
 | `bass_eps` | Preisreaktion der Diffusion (ε > 1 = elastisch) |
 | `bass_delta` | Zahlungsbereitschaft wächst mit der Durchdringung, nicht mit dem Kalender |
 | `bass_referenzpreis` | Preis, bei dem p und q unverändert wirken |

@@ -1,5 +1,5 @@
 {
-  "_hinweis": "ZENTRALE PARAMETER fuer LN2 v2. Geberit- und Peerpreise werden als MNSP in EUR ausgewiesen; beobachtete Onlinepreise werden fuer Preisanker durch den Faktor 2 geteilt. Der Consumer-MNSP EUR 500 ist fix und dient als Preisreferenz. Hotel-Einfuehrungs-MNSP = 30 % darunter (EUR 350). Der Hotel-Cost-Plus-MNSP ist separat einstellbar (aktuell EUR 450); bei All-in-Kosten von EUR 250 ergibt das 44.4 % Bruttomarge. Der Business Case bleibt ein Pilot-Cashfall.",
+  "_hinweis": "ZENTRALE PARAMETER fuer LN2 v2. Geberit- und Peerpreise werden als MNSP in EUR ausgewiesen; beobachtete Onlinepreise werden fuer Preisanker durch den Faktor 2 geteilt. Consumer-MNSP EUR 500 ist fix. Hotel-Einfuehrung: EUR 350; Cost-Plus separat einstellbar (aktuell EUR 450, Marge 44.4 % bei EUR 250 Kosten). Feature-Take-Rates sind bei 60 % Abschöpfung verankert und skalieren mit dem beim Hotel verbleibenden Nutzen; Paketpreis und -nutzen beeinflussen die Absatzdiffusion. Vorziehbarkeit im Marktmodell: Jahre und Anteil der jeweiligen Folgejahresgelegenheiten sind einstellbar.",
   "_favoriten": [],
   "jahre": {
     "wert": [
@@ -38,10 +38,10 @@
     "folien": "3, 6, 10"
   },
   "wertabschoepfung_features": {
-    "wert": 0.6,
+    "wert": 0.5,
     "label": "Wertabschöpfung Features (Anteil des Hotelnutzens im Preis)",
     "typ": "Annahme",
-    "herleitung": "Einheitliche Regel: Geberit schöpft 60 % des Hotelnutzens ab, 40 % bleiben als Kaufanreiz beim Hotel; im Pilot zu validieren",
+    "herleitung": "Anteil des modellierten Hotelnutzens, der im Featurepreis abgeschöpft wird. Der Rest bleibt als Kundennutzen. Nachfragewirkung und lineare Take-Rate-Anpassung sind im Pilot zu validieren.",
     "folien": "7, A3"
   },
   "einfuehrung_rabatt": {
@@ -80,26 +80,34 @@
     "folien": "8"
   },
   "featurekosten_fleet": {
-    "wert": 43,
+    "wert": 20,
     "label": "Zusatzkosten Fleet pro Gerät, EUR",
     "typ": "Annahme",
     "herleitung": "Bisherige Waehrungsannahme fuer Product/Controlling in EUR umgerechnet und zu validieren"
   },
   "featurekosten_predict": {
-    "wert": 49,
+    "wert": 30,
     "label": "Zusatzkosten Predict pro Gerät, EUR",
     "typ": "Annahme",
     "herleitung": "Bisherige Waehrungsannahme fuer Product/Controlling in EUR umgerechnet und zu validieren"
   },
   "takerate_fleet": {
     "wert": 0.5,
-    "label": "Take-Rate Fleet",
-    "typ": "Annahme"
+    "label": "Take-Rate Fleet (Referenz bei 60 % Abschöpfung)",
+    "typ": "Annahme",
+    "herleitung": "Basis-Take-Rate bei 60 % Wertabschöpfung; wird im Modell proportional zum beim Hotel verbleibenden Nutzen angepasst."
   },
   "takerate_predict": {
     "wert": 0.3,
-    "label": "Take-Rate Predict",
-    "typ": "Annahme"
+    "label": "Take-Rate Predict (Referenz bei 60 % Abschöpfung)",
+    "typ": "Annahme",
+    "herleitung": "Basis-Take-Rate bei 60 % Wertabschöpfung; wird im Modell proportional zum beim Hotel verbleibenden Nutzen angepasst."
+  },
+  "takerate_anker_abschoepfung": {
+    "wert": 0.6,
+    "label": "Referenz-Wertabschöpfung für Take-Rates",
+    "typ": "Annahme",
+    "herleitung": "Die bestehenden Take-Rate-Annahmen sind auf 60 % Wertabschöpfung bezogen; dieser Wert dient als Sensitivitätsanker."
   },
   "staffel_fleet_ab": {
     "wert": 5,
@@ -135,7 +143,7 @@
     "folien": "10, A3"
   },
   "b2b_pm_kosten_fte": {
-    "wert": 151500,
+    "wert": 100000,
     "label": "Kosten pro FTE B2B-PM (EUR/Jahr, inkl. Sozialleistungen)",
     "typ": "Annahme",
     "herleitung": "Bisherige Waehrungsannahme fuer Finance in EUR umgerechnet und zu validieren",
@@ -150,14 +158,14 @@
   },
   "prog_referenzprogramm": {
     "wert": [
-      43300,
-      54100,
-      64900,
-      75800,
-      86600,
-      86600,
-      86600,
-      86600
+      30000,
+      20000,
+      10000,
+      10000,
+      20000,
+      10000,
+      20000,
+      10000
     ],
     "label": "Referenzprogramm, EUR/Jahr (Folgejahre nur Planung; nicht im Pilot-NPV)",
     "typ": "Annahme",
@@ -180,10 +188,10 @@
   },
   "prog_marktforschung": {
     "wert": [
-      21600,
-      10800,
-      10800,
-      0,
+      28000,
+      10000,
+      10000,
+      10000,
       0,
       0,
       0,
@@ -195,14 +203,14 @@
   },
   "prog_fleet_care": {
     "wert": [
-      43300,
-      21600,
-      64900,
-      64900,
-      86600,
-      75800,
-      75800,
-      75800
+      40000,
+      40000,
+      40000,
+      40000,
+      40000,
+      40000,
+      40000,
+      40000
     ],
     "label": "Fleet/Predict: Feldtest, Entwicklung, Plattformbetrieb, EUR/Jahr (Folgejahre nur Planung)",
     "typ": "Annahme",
@@ -241,13 +249,27 @@
   },
   "bass_smax": {
     "wert": 0.3,
-    "label": "Sättigung: maximaler Alba-Anteil am Marktpotenzial über den Horizont",
+    "label": "Sättigung: gemeinsame Kategorieobergrenze (Alba + Konkurrenz)",
     "typ": "Annahme (Quelle)",
-    "herleitung": "Hotelstars Union Kriterium 147 (2025–2030): «30 % der Zimmer mit Dusch-WC» = 5 Klassifikationspunkte, optional. Wer die Punkte will, rüstet ≥30 % der Zimmer aus → Obergrenze 30 % der renovierten Zielsegment-Bäder (alle Marken)",
+    "herleitung": "Modellannahme zur gemeinsamen Marktsättigung von Alba und Wettbewerb; 30 % ist nicht durch die Hotelstars-Schwelle als Marktmaximum belegt und mit Marktdaten zu validieren.",
+    "folien": "10"
+  },
+  "markt_vorzieh_jahre": {
+    "wert": 3,
+    "label": "Vorziehbarkeit: Jahre im Voraus",
+    "typ": "Annahme",
+    "herleitung": "Startwert 3 Jahre. Legt fest, wie viele Folgejahreskohorten teilweise früher verfügbar sind; maximal 3 Jahre einstellbar.",
+    "folien": "10"
+  },
+  "markt_vorzieh_anteil": {
+    "wert": 0.5,
+    "label": "Vorziehbarkeit: Anteil je Folgejahr",
+    "typ": "Annahme",
+    "herleitung": "Startwert 25 % als unbestätigte Modellannahme. Derselbe Anteil jeder der eingestellten Folgejahreskohorten kann vorgezogen werden; im Pilot zu validieren.",
     "folien": "10"
   },
   "bass_eps": {
-    "wert": 1,
+    "wert": 1.2,
     "label": "Preisreaktion ε der Diffusion (Elastizität)",
     "typ": "Annahme",
     "herleitung": "Elastische Nachfrage in der Einführungsphase",
@@ -279,7 +301,7 @@
     "folien": "10"
   },
   "wettbewerb_p": {
-    "wert": 0.01,
+    "wert": 0.02,
     "label": "Wettbewerb: Innovationskoeffizient der Konkurrenz (TOTO, VitrA, Duravit …)",
     "typ": "Annahme",
     "herleitung": "Konkurrenz gewinnt Hotels auch ohne Alba; im Pilot über Win/Loss messen",
@@ -371,12 +393,13 @@
   },
   "gate_anteile": {
     "wert": [
-      0.008,
+      0.01,
       0.03,
       0.06
     ],
-    "label": "Gates: Review Einführung, G2 Fleet (Mindestanteil Vorjahr), G3 Predict",
-    "typ": "Annahme"
+    "label": "Gates: Alba-Anteil am vorziehbar erweiterten Kategoriepotenzial",
+    "typ": "Annahme",
+    "herleitung": "Kategoriepotenzial bis Vorjahr einschliesslich des eingestellten Anteils vorziehbarer Folgejahresgelegenheiten. Feature-Schritte starten erst ab geplantem Jahr und wenn der jeweilige Gate-Anteil erreicht ist."
   },
   "hotelstars_punkte": {
     "wert": 5,
@@ -431,17 +454,17 @@
     "typ": "Annahme"
   },
   "vermeidbar_fleet": {
-    "wert": 0.5,
+    "wert": 0.2,
     "label": "Fleet: durch schnelle Reaktion vermiedener Anteil der Defektfolgen",
     "typ": "Annahme"
   },
   "vermeidbar_predict": {
-    "wert": 0.5,
+    "wert": 0.2,
     "label": "Predict: durch Früherkennung vermeidbarer Anteil der Defekte",
     "typ": "Annahme"
   },
   "admin_ersparnis_jahr": {
-    "wert": 38,
+    "wert": 30,
     "label": "Fleet: eingesparte Kontrollgänge/Koordination pro Gerät und Jahr (EUR)",
     "typ": "Annahme",
     "herleitung": "Bisherige Waehrungsannahme in EUR umgerechnet; im Hotelpilot validieren"
@@ -452,7 +475,7 @@
     "typ": "Annahme"
   },
   "naechte_ausfall_vorfall": {
-    "wert": 2,
+    "wert": 0.5,
     "label": "Gesperrte Nächte pro Vorfall",
     "typ": "Annahme",
     "herleitung": "Techniker und Ersatzteil: realistisch 2 Nächte"
@@ -469,7 +492,7 @@
     "herleitung": "Halbe Nutzungsdauer des Hotelbads (12 Jahre); Features wirken über die ganze Lebensdauer"
   },
   "kosten_elektroanschluss": {
-    "wert": 162,
+    "wert": 150,
     "label": "Elektroanschluss pro Zimmer, EUR",
     "typ": "Annahme"
   },

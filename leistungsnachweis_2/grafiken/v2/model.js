@@ -113,9 +113,15 @@ function berechne(P) {
   M.zimmerProProjekt = v("costar_pipeline_zimmer") / v("costar_pipeline_projekte");
   M.neubau = M.pipeline.eroeffnungen * M.pipeline.anteil45 * M.zimmerProProjekt;
   M.zielsegment = M.renovationen + M.neubau;
-  M.marktPotenzialHorizont = M.zielsegment * jahre.length; // Finite pool of annual renovation/new-build opportunities.
+  M.marktPotenzialHorizont = M.zielsegment * jahre.length;
+  M.marktVorziehJahre = v("markt_vorzieh_jahre");
+  M.marktVorziehAnteil = v("markt_vorzieh_anteil");
+  if (!Number.isInteger(M.marktVorziehJahre) || M.marktVorziehJahre < 0 || M.marktVorziehJahre > 3) throw new Error("markt_vorzieh_jahre muss eine ganze Zahl zwischen 0 und 3 sein");
+  if (!Number.isFinite(M.marktVorziehAnteil) || M.marktVorziehAnteil < 0 || M.marktVorziehAnteil > 1) throw new Error("markt_vorzieh_anteil muss zwischen 0 und 1 liegen");
+  M.marktVorziehFaktor = M.marktVorziehJahre * M.marktVorziehAnteil;
+  const marktGelegenheitenBisIndex = (index, aktuellesJahr) =>
+    M.zielsegment * (index + (aktuellesJahr ? 1 : 0) + M.marktVorziehFaktor);
   const ga = v("gate_anteile");
-  M.gateGeraete = ga.map((a) => a * M.marktPotenzialHorizont);
   // Existing PM capacity is a resource request, not incremental cash spend in the pilot-only case.
   M.pmKosten = v("b2b_pm_anzahl") * v("b2b_pm_kosten_fte") * v("b2b_pm_zeitanteil");
   M.progPos = { referenz: v("prog_referenzprogramm"), schulungen: v("prog_schulungen"), marktforschung: v("prog_marktforschung"), fleetCare: v("prog_fleet_care") };
@@ -127,62 +133,82 @@ function berechne(P) {
   M.pilotCashKosten = prog[0];
   M.programmkosten = prog;
 
-  // ---------- Diffusion nach Bass mit Wettbewerb (zwei Anbieter, endlicher Horizontmarkt) ----------
+  // ---------- Diffusion nach Bass mit Wettbewerb und jährlichem Marktzufluss ----------
   // Jedes Preisszenario wird eigenständig gerechnet (Entweder-oder: Geberit fährt genau eine Strategie).
-  // a = Alba-Anteil, w = Anteil Konkurrenz am endlichen Pool der Marktgelegenheiten im Planungshorizont.
-  //   frei_t = s_max − a − w                                   (noch nicht besetztes Kategoriepotenzial)
-  //   Δa = (p + q · a/s_max) · frei_Alba · min(1, (Preis/ZB)^(−ε))   (Alba: Innovatoren + eigene Referenzen)
-  //   frei_Alba = s_max · min(1, (ZB/Preis)^ε) − a − w            (preisabhängiges Potenzial, Kalish 1985)
-  //   Δw = (p_W + q · (w + θ·a)/s_max) · frei                    (Konkurrenz: profitiert zu θ von Albas Kategorieaufbau)
-  //   ZB = Referenzpreis · (1 + δ · (a + θ·w)/s_max)             (Zahlungsbereitschaft wächst v. a. mit Albas Referenzen)
+  // Neue Renovations- und Neubaugelegenheiten kommen jedes Jahr hinzu; Installationen bleiben kumuliert.
+  // a/w bezeichnen die kumulierten Installationen relativ zum einschliesslich Vorziehfenster verfügbaren Kategoriepotenzial.
+  //   Ø-Paketpreis = Grundgerät-MNSP + Σ(Take-Rate × Feature-Aufpreis)
+  //   Ø-Paketnutzen = ZB + Σ(Take-Rate × Hotelnutzen)
+  //   z_base = min(z_max, (Grundgerät-MNSP/ZB)^(−ε)); der Featureeffekt wirkt separat.
+  //   frei_t = s_max · (t + 1 + H·α) · jährliche Marktgelegenheiten − Installationen
+  //   ΔAlbaUnits = (p + q·a) · frei_AlbaUnits · Preisfaktor
+  //   ΔKonkurrenzUnits = (p_W + q·(w + θ·a)) · frei_t
   // Wer schneller Referenzen aufbaut, besetzt das Potenzial, bevor die Konkurrenz es holt (First-Mover).
   const B = { p: v("bass_p"), q: v("bass_q"), smax: v("bass_smax"), eps: v("bass_eps"), delta: v("bass_delta"), ref: v("bass_referenzpreis"), pW: v("wettbewerb_p"), theta: v("wettbewerb_spillover"), zMax: v("bass_preiseffekt_max") };
   M.bass = B;
+  const gateYears = [
+    Math.min(M.einfuehrungJahre, jahre.length),
+    Math.max(0, jahre.indexOf(v("fleet_start_jahr"))),
+    Math.max(0, jahre.indexOf(v("predict_start_jahr"))),
+  ];
+  // Gate thresholds use the category ceiling available before each planned review/launch.
+  M.gateGeraete = ga.map((share, i) => share * B.smax * marktGelegenheitenBisIndex(gateYears[i], false));
   M.dbOptimalKurzfristig = B.eps > 1 ? (M.vollkosten * B.eps) / (B.eps - 1) : Infinity; // Amoroso-Robinson, MNSP bei all-in Stückkosten
-  const featDB = {
-    fleet: v("takerate_fleet") * (M.preisFleet - fk.fleet),
-    wert: v("takerate_predict") * (M.preisPredict - fk.predict),
-  };
-  const featErl = {
-    fleet: v("takerate_fleet") * M.preisFleet,
-    wert: v("takerate_predict") * M.preisPredict,
-  };
+  const captureAnchor = v("takerate_anker_abschoepfung");
+  if (!(captureAnchor >= 0 && captureAnchor < 1)) throw new Error("takerate_anker_abschoepfung muss zwischen 0 und 1 liegen");
+  const featureTakeRate = (key, available) => available
+    ? Math.max(0, Math.min(1, v(key) * (1 - M.wertanteil) / (1 - captureAnchor)))
+    : 0;
   // preisRegel(t, sVorjahr, stufe) → { preis, stufe }
   // mitFeatures: Feature-Pakete (Fleet/Predict) gibt es nur in der Penetrationsstrategie
   function diffusion(preisRegel, qFaktor, mitFeatures) {
     const q = B.q * (qFaktor || 1);
-    let s = 0, w = 0, stufe = 0, fleet = false, wert = false, bestand = 0;
-    const r = { preise: [], vol: [], bestand: [], anteil: [], wettbewerb: [], stufe: [], fleet: [], wert: [], zb: [], db: [], erloes: [], paket: [], absatzFleet: [], absatzPredict: [] };
+    let albaUnits = 0, competitorUnits = 0, stufe = 0, fleet = false, wert = false;
+    const r = { preise: [], vol: [], bestand: [], anteil: [], wettbewerb: [], stufe: [], fleet: [], wert: [], zb: [], preisAbsatz: [], takeRateFleet: [], takeRatePredict: [], db: [], erloes: [], paket: [], absatzFleet: [], absatzPredict: [] };
     jahre.forEach((jahr, t) => {
-      const x = preisRegel(t, s, stufe); stufe = x.stufe;
-      // Features nur bei Penetration: Launch nach Plan (Fleet / Predict), sofern das Gate (Mindestanteil Vorjahr) erreicht ist
-      if (mitFeatures && !fleet && jahr >= v("fleet_start_jahr") && s >= ga[1]) fleet = true;
-      else if (mitFeatures && fleet && !wert && jahr >= v("predict_start_jahr") && s >= ga[2]) wert = true;
-      const frei = Math.max(0, B.smax - s - w);
-      // (C) Zahlungsbereitschaft für Alba wächst mit Albas eigenen Referenzen; Konkurrenz-Installationen zählen nur zu θ
-      const zb = B.ref * (1 + B.delta * (s + B.theta * w) / B.smax);
-      // (A) Preis bremst, wenn er über der Zahlungsbereitschaft liegt – ein tiefer Preis beschleunigt aber nicht unbegrenzt
-      const z = Math.min(B.zMax, Math.pow(x.preis / zb, -B.eps));   // Preis unter ZB beschleunigt (begrenzt), darüber bremst
-      // (B) Preisabhängiges Marktpotenzial (Kalish 1985): Bei Preis > ZB kommt nur ein Teil der Hotels überhaupt in Frage
-      const potenzial = B.smax * Math.min(1, Math.pow(zb / x.preis, B.eps));
-      const freiAlba = Math.max(0, potenzial - s - w);
-      const dA = (B.p + q * s / B.smax) * freiAlba * z;
-      const dW = (B.pW + q * (w + B.theta * s) / B.smax) * frei;
-      const k = dA + dW > frei ? frei / (dA + dW) : 1;          // nicht mehr verteilen, als frei ist
-      const vorher = s;
-      s += dA * k; w += dW * k;
-      const neuverkaufteGeraete = (s - vorher) * M.marktPotenzialHorizont;
-      bestand += neuverkaufteGeraete;
-      r.preise.push(x.preis); r.anteil.push(s); r.wettbewerb.push(w); r.vol.push(neuverkaufteGeraete); r.bestand.push(bestand); r.stufe.push(stufe);
-      r.fleet.push(fleet); r.wert.push(wert); r.zb.push(zb);
+      const marktBisJahr = marktGelegenheitenBisIndex(t, true);
+      const marktBisVorjahr = marktGelegenheitenBisIndex(t, false);
+      const kategoriePotenzial = B.smax * marktBisJahr;
+      const kategoriePotenzialVorjahr = B.smax * marktBisVorjahr;
+      const anteilHorizont = albaUnits / M.marktPotenzialHorizont;
+      const anteilAlbaKategorie = kategoriePotenzial ? albaUnits / kategoriePotenzial : 0;
+      const anteilKonkurrenzKategorie = kategoriePotenzial ? competitorUnits / kategoriePotenzial : 0;
+      const anteilAlbaGate = kategoriePotenzialVorjahr ? albaUnits / kategoriePotenzialVorjahr : 0;
+      const x = preisRegel(t, anteilHorizont, stufe); stufe = x.stufe;
+      // Features nur bei Penetration: Gate-Anteil am bis zum Vorjahr verfügbaren Kategoriepotenzial.
+      if (mitFeatures && !fleet && jahr >= v("fleet_start_jahr") && anteilAlbaGate >= ga[1]) fleet = true;
+      else if (mitFeatures && fleet && !wert && jahr >= v("predict_start_jahr") && anteilAlbaGate >= ga[2]) wert = true;
+      // Zahlungsbereitschaft wächst mit Referenzen relativ zum bis dahin verfügbaren Kategoriepotenzial.
+      const zb = B.ref * (1 + B.delta * (anteilAlbaKategorie + B.theta * anteilKonkurrenzKategorie));
+      const takeFleet = featureTakeRate("takerate_fleet", mitFeatures && fleet);
+      const takePredict = featureTakeRate("takerate_predict", mitFeatures && wert);
+      const preisAbsatz = x.preis + takeFleet * M.preisFleet + takePredict * M.preisPredict;
+      const nutzenAbsatz = zb + takeFleet * M.nutzen.fleet + takePredict * M.nutzen.predict;
+      // (A) Der Preisdeckel fürs Grundgerät darf den Zusatznutzen optionaler Features nicht verdecken.
+      const zBase = Math.min(B.zMax, Math.pow(x.preis / zb, -B.eps));
+      const featureEffect = Math.pow((nutzenAbsatz / preisAbsatz) / (zb / x.preis), B.eps);
+      const z = zBase * featureEffect;
+      // Ein Anteil der nächsten H Jahreskohorten ist vorziehbar; Installationen werden später nicht erneut verfügbar.
+      const frei = Math.max(0, kategoriePotenzial - albaUnits - competitorUnits);
+      const preisqualifiziertesPotenzial = kategoriePotenzial * Math.min(1, Math.pow(nutzenAbsatz / preisAbsatz, B.eps));
+      const freiAlba = Math.max(0, preisqualifiziertesPotenzial - albaUnits - competitorUnits);
+      const dA = (B.p + q * anteilAlbaKategorie) * freiAlba * z;
+      const dW = (B.pW + q * (anteilKonkurrenzKategorie + B.theta * anteilAlbaKategorie)) * frei;
+      const k = dA + dW > frei ? frei / (dA + dW) : 1;
+      const vorher = albaUnits;
+      albaUnits += dA * k; competitorUnits += dW * k;
+      const neuverkaufteGeraete = albaUnits - vorher;
+      r.preise.push(x.preis); r.anteil.push(albaUnits / M.marktPotenzialHorizont); r.wettbewerb.push(competitorUnits / M.marktPotenzialHorizont); r.vol.push(neuverkaufteGeraete); r.bestand.push(albaUnits); r.stufe.push(stufe);
+      r.fleet.push(fleet); r.wert.push(wert); r.zb.push(nutzenAbsatz); r.preisAbsatz.push(preisAbsatz);
+      r.takeRateFleet.push(takeFleet); r.takeRatePredict.push(takePredict);
       // All-in unit cost is deducted once; channel resale prices are outside the model.
-      r.db.push(x.preis - M.vollkosten + (fleet ? featDB.fleet : 0) + (wert ? featDB.wert : 0));
-      r.erloes.push(x.preis + (fleet ? featErl.fleet : 0) + (wert ? featErl.wert : 0));
+      r.db.push(x.preis - M.vollkosten + takeFleet * (M.preisFleet - fk.fleet) + takePredict * (M.preisPredict - fk.predict));
+      r.erloes.push(preisAbsatz);
       // Listenpreis des höchsten verfügbaren Pakets (Grundgerät → Fleet-Paket → Predict-Paket)
       r.paket.push(wert ? M.predictPaket : fleet ? M.fleetPaket : x.preis);
       // Einmalige Featurepreise fallen nur bei neu verkauften Geräten an.
-      r.absatzFleet.push(fleet ? neuverkaufteGeraete * v("takerate_fleet") : 0);
-      r.absatzPredict.push(wert ? neuverkaufteGeraete * v("takerate_predict") : 0);
+      r.absatzFleet.push(neuverkaufteGeraete * takeFleet);
+      r.absatzPredict.push(neuverkaufteGeraete * takePredict);
     });
     return r;
   }
@@ -193,7 +219,7 @@ function berechne(P) {
     const be = kum.findIndex((x) => x >= 0);
     const zins = v("kalkulationszins_bc");
     const barwert = erg.reduce((a, x, t) => a + x / Math.pow(1 + zins, t + 1), 0);
-    const nettoUmsatz = r.vol.map((x, t) => x * (r.preise[t] + (r.fleet[t] ? featErl.fleet : 0) + (r.wert[t] ? featErl.wert : 0)));
+    const nettoUmsatz = r.vol.map((x, t) => x * r.erloes[t]);
     const ebitdaMarge = erg.map((x, t) => (nettoUmsatz[t] > 0 ? x / nettoUmsatz[t] : 0));
     const zielJ = ebitdaMarge.findIndex((x) => x >= M.marge);
     return Object.assign(r, { dbTotal, programm: prog, ergebnis: erg, kum, barwert, nettoUmsatz, ebitdaMarge, zielMargeJahr: zielJ >= 0 ? jahre[zielJ] : null, breakEvenJahr: be >= 0 ? jahre[be] : null, maxInvest: -Math.min(0, ...kum), endwert: kum[kum.length - 1] });
@@ -247,9 +273,10 @@ function berechne(P) {
   chk(M.paybackFleet <= 3.1 && M.paybackPredict <= 3.1, `Payback Hotel rund 3 Jahre (Fleet ${M.paybackFleet.toFixed(1)}, Predict ${M.paybackPredict.toFixed(1)})`);
   chk(M.vollEinzel > M.vollFleet, `Einzelkauf teurer als Projekt-Vollausstattung: ${M.vollEinzel} > ${M.vollFleet}`);
   chk(B.eps > 1, `Preisreaktion elastisch (ε = ${B.eps} > 1) – Voraussetzung für Penetration Pricing`);
-  chk(Math.abs(M.marktPotenzialHorizont - M.zielsegment * jahre.length) < 1e-6, `Endlicher Markt über ${jahre.length} Jahre: ${Math.round(M.marktPotenzialHorizont)} Marktgelegenheiten`);
+  chk(Number.isInteger(M.marktVorziehJahre) && M.marktVorziehJahre >= 0 && M.marktVorziehJahre <= 3 && M.marktVorziehAnteil >= 0 && M.marktVorziehAnteil <= 1, `Vorziehbarkeit gültig: ${M.marktVorziehJahre} Jahre × ${Math.round(M.marktVorziehAnteil * 100)} % je Folgejahr`);
+  chk(Math.abs(M.marktPotenzialHorizont - M.zielsegment * jahre.length) < 1e-6, `Basis-Markt über ${jahre.length} Jahre: ${Math.round(M.marktPotenzialHorizont)} Marktgelegenheiten`);
   chk(Math.abs(M.plan.vol.reduce((total, units) => total + units, 0) - M.plan.bestand[jahre.length - 1]) < 1e-6, "Jahresabsatz summiert sich zum installierten Bestand");
-  M.szenarien.forEach((s) => chk(s.vol.every((units) => units <= M.zielsegment), `${s.kurz}: Jahresabsatz bleibt unter dem jährlichen Marktpotenzial`));
+  M.szenarien.forEach((s) => chk(s.bestand.every((units, t) => units + s.wettbewerb[t] * M.marktPotenzialHorizont <= B.smax * marktGelegenheitenBisIndex(t, true) + 1e-6), `${s.kurz}: kumulierte Installationen bleiben unter dem anwachsenden Kategoriepotenzial inkl. Vorziehfenster`));
   chk(prog.slice(1).every((cost) => cost === 0), "Pilot-only-Cashfall: keine nicht freigegebenen Folgeausgaben im Barwert");
   chk(Math.abs(M.pilotBudget - M.pilotCashKosten - M.pmKosten) < 1e-6, "Pilot-Ressourcen trennen Cashkosten und bestehende PM-Kapazität");
   chk(M.phasen.g1 >= 0, `Cost-Plus ab ${M.phasen.g1 >= 0 ? jahre[M.phasen.g1] : "–"} (Ende Einführungsangebot)`);
@@ -281,7 +308,8 @@ if (typeof module !== "undefined" && module.exports) {
     console.log("MNSP EUR: Hotel Intro", f(M.p1), "| Hotel Cost-Plus", f(M.preisCostPlus), "| Consumer", f(M.liste), "| all-in Kosten", f(M.vollkosten), "| Bruttomarge", (M.marge * 100).toFixed(1) + "%");
     console.log("Feature-MNSP Fleet/Predict", f(M.preisFleet), f(M.preisPredict), "| Hotelnutzen", f(M.nutzen.fleet), f(M.nutzen.predict));
     console.log("Zielsegment", f(M.zielsegment), "Bäder/Jahr = Renovation", f(M.renovationen), "+ Neubau", f(M.neubau));
-    console.log("Endlicher DACH-Markt", f(M.marktPotenzialHorizont), "Gelegenheiten über", M.jahre.length, "Jahre | Pilotressourcen", f(M.pilotBudget), "(Cash", f(M.pilotCashKosten), "+ PM", f(M.pmKosten), ") | geplante Folgeausgaben", f(M.geplanteFolgekosten), "EUR");
+    console.log("DACH-Basismarkt", f(M.marktPotenzialHorizont), "Gelegenheiten über", M.jahre.length, "Jahre | Pilotressourcen", f(M.pilotBudget), "(Cash", f(M.pilotCashKosten), "+ PM", f(M.pmKosten), ") | geplante Folgeausgaben", f(M.geplanteFolgekosten), "EUR");
+    console.log("Vorziehbarkeit", M.marktVorziehJahre, "Jahre ×", Math.round(M.marktVorziehAnteil * 100) + "% =", M.marktVorziehFaktor.toFixed(2), "äquivalente Jahreszuflüsse");
     console.log("Anteil Plan:", M.anteil.map((x) => (x * 100).toFixed(1) + "%").join(" / "));
     M.szenarien.forEach((z) => console.log("  Endanteil", z.kurz.padEnd(12), "Alba", (z.anteil[M.jahre.length - 1] * 100).toFixed(1) + "%", "Konkurrenz", (z.wettbewerb[M.jahre.length - 1] * 100).toFixed(1) + "%"));
     console.log("Bass: p", M.bass.p, "q", M.bass.q, "s_max", M.bass.smax, "ε", M.bass.eps, "δ", M.bass.delta, "| Cost-Plus / Fleet / Predict:", ["g1", "g3", "g4"].map((g) => (M.phasen[g] >= 0 ? M.jahre[M.phasen[g]] : "–")).join(" / "), "| kurzfr. DB-opt.", Math.round(M.dbOptimalKurzfristig), "EUR");
