@@ -7,6 +7,7 @@ Alle Zahlen im Deck `LN2_AquaClean_Alba_Hotel_Preiskonzept_2026_v2.pptx` kommen 
 | `params.json` | **Einzige Stelle für Eingabewerte** (Kosten, Preise, Volumen, Annahmen). Jeder Wert hat `wert`, `label` und `typ` (Fakt / Interne Angabe / Annahme). |
 | `model.js` | Rechnet All-in-Kosten, Euro-MNSP, Basis- und Cost-Plus-Preise, MNSP-Schätzungen aus Onlinepreisankern, Featurepreise, Hotelnutzen, Pilot-Cashfall und Sensitivität. Enthält Konsistenzprüfungen. |
 | `tool.html` | **Parameter-Tool im Browser**: alle Parameter mit Schiebereglern, alle Grafiken des Decks live, Konsistenzprüfungen, Änderungsliste, Export als SVG/PNG. Rechnet mit demselben `model.js`. |
+| `AquaClean_Alba_Parameter_Simulator.html` | **Eigenständiges Abgabe-Tool**: Modell und aktuelle Parameter sind eingebettet; funktioniert offline durch Öffnen der Datei. Zeigt Simulationen, Diagramme, Kennzahlen und Prüfungen, ohne Import/Export oder Deck-Build. |
 | `gui_server.js` | Kleiner lokaler Server für das Tool (ohne Zusatzpakete). Ermöglicht «Speichern» (mit Backup `params.backup.json`) und «Speichern + Deck bauen». |
 | `build_v2.js` | Baut das Deck und startet anschliessend den Geberit-PPTX- und PDF-Export. Alle Diagramme im PPTX sind native PowerPoint-Diagramme. Das Annahmenregister (Anhang A3) wird direkt aus `params.json` erzeugt. |
 | `render_pdf.py` | Rendert dieselben Folien-Elemente direkt als PDF-Vektorseiten; das PPTX wird dabei weder eingelesen noch konvertiert. |
@@ -33,6 +34,14 @@ node gui_server.js        # oder: npm run gui
 ```
 
 Dann **http://localhost:8080** im Browser öffnen.
+
+Für eine einzelne, offline nutzbare HTML-Datei ohne Import/Export oder Deck-Build:
+
+```bash
+npm run standalone
+```
+
+Danach `AquaClean_Alba_Parameter_Simulator.html` direkt im Browser öffnen. Die Parameter werden in der HTML-Datei mitgeliefert; Änderungen wirken während der Sitzung auf Diagramme, Kennzahlen und Prüfungen.
 
 - Optional: **★ Favoriten** – mit ☆/★ neben jedem Parameter eigene Abkürzungen setzen; «Speichern» schreibt die Auswahl als `_favoriten` in `params.json`.
 - Darunter: alle übrigen Parameter nach Gruppen, mit Suche. Geänderte Werte sind gelb markiert; die Badges zeigen Fakt / Interne Angabe / Annahme.

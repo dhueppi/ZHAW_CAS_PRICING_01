@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AquaClean Alba · Parameter-Tool LN2 v2</title>
+<style>
+  :root {
+    --navy:#13293D; --text:#1F2A36; --teal:#00797A; --gold:#D9A441; --lteal:#7FB8B4;
+    --gray:#5B6B7A; --red:#B5473A; --tint:#EAF3F2; --grid:#E3E8EC; --mute:#AEBBC4; --bg:#F5F7F8;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Arial, Helvetica, sans-serif; color:var(--text); background:var(--bg); font-size:13px; }
+  header { position:sticky; top:0; z-index:5; background:var(--navy); color:#fff; display:flex; align-items:center; gap:12px; padding:10px 18px; flex-wrap:wrap; }
+  header h1 { font-size:16px; margin:0 12px 0 0; }
+  header .status { font-size:12px; color:var(--lteal); margin-right:auto; }
+  button, .btn { font:inherit; font-size:12px; border:0; border-radius:6px; padding:7px 12px; cursor:pointer; background:#1E3A52; color:#fff; }
+  button.primary { background:var(--teal); }
+  button.gold { background:var(--gold); color:var(--navy); font-weight:bold; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  .layout { display:grid; grid-template-columns: 380px 1fr; min-height: calc(100vh - 52px); }
+  aside { background:#fff; border-right:1px solid var(--grid); overflow-y:auto; height: calc(100vh - 52px); position:sticky; top:52px; padding:10px 14px 40px; }
+  aside input[type=search] { width:100%; padding:7px 9px; border:1px solid var(--grid); border-radius:6px; margin:4px 0 10px; font:inherit; }
+  details { border-bottom:1px solid var(--grid); padding:4px 0; }
+  summary { cursor:pointer; font-weight:bold; color:var(--navy); padding:6px 0; list-style:none; }
+  summary::before { content:"▸ "; color:var(--teal); }
+  details[open] summary::before { content:"▾ "; }
+  .param { padding:6px 0 8px; }
+  .param.changed { background:#FFF6E3; margin:0 -14px; padding:6px 14px 8px; }
+  .param label { display:flex; justify-content:space-between; gap:8px; font-size:12px; margin-bottom:3px; }
+  .star { background:none; border:0; padding:0 4px 0 0; color:var(--mute); font-size:14px; cursor:pointer; line-height:1; }
+  .star.on { color:var(--gold); }
+  details.facts { background:#F3F8F8; margin:6px -14px 0; padding:4px 14px; }
+  .fact { padding:5px 0; border-top:1px solid var(--grid); font-size:12px; }
+  .fact .fl { color:var(--text); }
+  .fact .fv { font-weight:bold; color:var(--teal); }
+  .fact .fs { font-size:10.5px; color:var(--gray); }
+  details.fav { background:#FFFBF0; margin:0 -14px; padding:4px 14px; border-bottom:2px solid var(--gold); }
+  .param label .typ { font-size:10px; color:var(--gray); border:1px solid var(--grid); border-radius:8px; padding:0 6px; white-space:nowrap; }
+  .param label .typ.Fakt { color:var(--teal); border-color:var(--lteal); }
+  .param label .typ.Interne { color:#8A6A1F; border-color:var(--gold); }
+  .row { display:flex; gap:8px; align-items:center; }
+  .row input[type=range] { flex:1; accent-color:var(--teal); }
+  .row input[type=number] { width:92px; padding:4px 6px; border:1px solid var(--grid); border-radius:5px; font:inherit; text-align:right; }
+  .arr { display:grid; grid-template-columns: repeat(3, 1fr); gap:4px; }
+  .arr div { font-size:10px; color:var(--gray); }
+  .arr input { width:100%; padding:3px 5px; border:1px solid var(--grid); border-radius:5px; font:inherit; text-align:right; }
+  .unit { font-size:11px; color:var(--gray); min-width:24px; }
+  main { padding:16px 20px 60px; }
+  .kpis { display:grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap:10px; margin-bottom:14px; }
+  .kpi { background:#fff; border-radius:10px; padding:10px 12px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+  .kpi b { display:block; font-size:22px; color:var(--teal); }
+  .kpi span { font-size:11px; color:var(--gray); }
+  .kpi.delta b::after { content: attr(data-delta); font-size:11px; color:var(--gold); margin-left:6px; font-weight:normal; }
+  .panels { display:grid; grid-template-columns: 1fr 1fr; gap:14px; }
+  .card { background:#fff; border-radius:10px; padding:12px 14px 10px; box-shadow:0 1px 2px rgba(0,0,0,.05); min-width:0; }
+  .card.wide { grid-column: 1 / -1; }
+  .card h2 { font-size:13px; margin:0 0 2px; color:var(--navy); display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .card h2 small { font-weight:normal; color:var(--teal); font-size:11px; }
+  .card .sub { font-size:11px; color:var(--gray); margin-bottom:6px; }
+  .card .dl { display:flex; gap:4px; }
+  .card .dl button { background:var(--tint); color:var(--teal); padding:3px 7px; font-size:10px; }
+  svg { width:100%; height:auto; display:block; font-family: Arial, Helvetica, sans-serif; }
+  table { border-collapse:collapse; width:100%; font-size:12px; }
+  th { background:var(--navy); color:#fff; text-align:center; padding:5px; font-weight:bold; }
+  th:first-child, td:first-child { text-align:left; }
+  td { padding:4px 6px; border-bottom:1px solid var(--grid); text-align:center; }
+  tr.hl td { background:var(--tint); font-weight:bold; }
+  .checks div { padding:3px 0; font-size:12px; }
+  .ok { color:var(--teal); } .warn { color:var(--red); font-weight:bold; }
+  .changes div { font-size:12px; padding:2px 0; }
+  .vm { background:var(--navy); color:#fff; border-radius:8px; padding:12px 14px; font-size:14px; line-height:1.4; }
+  .vm b { color:var(--gold); }
+  .formula { font-size:11px; color:var(--gray); margin-top:6px; }
+  #overlay { position:fixed; inset:0; background:rgba(19,41,61,.92); color:#fff; display:none; align-items:center; justify-content:center; z-index:20; }
+  #overlay .box { background:#fff; color:var(--text); border-radius:12px; padding:24px 28px; max-width:520px; }
+  #overlay h3 { margin-top:0; color:var(--navy); }
+  #drop { border:2px dashed var(--lteal); border-radius:10px; padding:20px; text-align:center; margin:12px 0; }
+  #toast { position:fixed; right:18px; bottom:18px; background:var(--navy); color:#fff; padding:10px 14px; border-radius:8px; display:none; max-width:460px; white-space:pre-wrap; font-size:12px; z-index:30; }
+  @media (max-width: 1100px) { .panels { grid-template-columns: 1fr; } .layout { grid-template-columns: 320px 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>AquaClean Alba · Parameter-Tool</h1>
+  <span class="status" id="status">lädt …</span>
+</header>
+
+<div class="layout">
+  <aside>
+    <input type="search" id="search" placeholder="Parameter suchen …">
+    <div id="params"></div>
+  </aside>
+  <main>
+    <div class="kpis" id="kpis"></div>
+    <div class="panels">
+      <div class="card"><h2>Konsistenzprüfungen</h2><div class="checks" id="checks"></div></div>
+      <div class="card"><h2>Geänderte Parameter <small id="nChanged"></small></h2><div class="changes" id="changes"></div></div>
+
+      <div class="card wide" data-chart="treppe"><h2>Folie 2 · Penetrationspfad </h2><div class="sub">Preis pro Gerät netto je Phase, Durchdringung und Gates</div><div id="c_treppe"></div></div>
+
+      <div class="card" data-chart="anker"><h2>Folie 5 · Phase 1 Basic Pricing </h2><div class="sub">iCon-WC und Peer-MNSP geschätzt aus Onlinepreis ÷ Faktor</div><div id="c_anker"></div></div>
+      <div class="card" data-chart="kosten"><h2>Folie 5 · Phase 2 Cost-Plus </h2><div class="sub">Nebeneinander: All-in-Kosten, Bruttomarge und Cost-Plus-MNSP</div><div id="c_kosten"></div><div class="formula" id="f_kosten"></div></div>
+
+      <div class="card" data-chart="peers"><h2>Folie 6 · Phase 3 Mitbewerber </h2><div class="sub">Geberit- und geschätzte Peer-MNSP in EUR</div><div id="c_peers"></div><div class="formula" id="f_peers"></div></div>
+      <div class="card" data-chart="wert"><h2>Folie 6 · Phase 4 Wert </h2><div class="sub">Feature-Kostenuntergrenze · MNSP-Aufpreis · modellierter Hotelnutzen in EUR</div><div id="c_wert"></div><div class="formula" id="f_wert"></div></div>
+
+      <div class="card"><h2>Folie 4 · Preisverantwortung</h2><div class="vm" id="vm"></div><div class="formula" id="f_vm"></div></div>
+      <div class="card"><h2>Folie 7 · Mengenstaffel</h2><div id="t_staffel"></div></div>
+
+      <div class="card" data-chart="preiszeit"><h2>Folie 9 · Preis über Zeit </h2><div class="sub">Geberit-MNSP in EUR je Gerät und Szenario; nachgelagerte Preise nicht modelliert · ▲ = MNSP-Erhöhung über Feature-Paket</div><div id="c_preiszeit"></div></div>
+      <div class="card" data-chart="absatzzeit"><h2>Folie 9 · Absatz über Zeit </h2><div class="sub">Alba-Geräte pro Jahr je Szenario (Bass-Diffusion mit Wettbewerb) · ▲ = Start Feature-Paket</div><div id="c_absatzzeit"></div></div>
+      <div class="card wide" data-chart="bc"><h2>Folie 9 · Strategievergleich: Pilot-Cash-Szenario </h2><div class="sub">DACH-Vertrieb ist ab 2027 offen; 10 Referenzhotels sind nicht der Absatzdeckel. Folge-Roll-out-Kosten und bestehende PM-Kapazität sind nicht im Barwert, T€</div><div id="c_bc"></div><div id="t_bc"></div><div id="t_paf"></div></div>
+
+      <div class="card"><h2>Folie 8 · International</h2><div id="t_int"></div><div class="formula" id="f_int"></div></div>
+      <div class="card" data-chart="sens"><h2>Anhang A4 · Was muss stimmen? </h2><div class="sub">Pilot-Cash-Barwert Penetration bei −20 % / +20 % je kritischer Annahme, T€</div><div id="c_sens"></div></div>
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// model.js – rechnet alle abgeleiteten Werte aus params.json.
+// Wird von build_v2.js (Node) UND von tool.html (Browser) verwendet: eine Rechenlogik für beide.
+// Aufruf: `node model.js` zeigt die Kennzahlen und prüft die Konsistenz.
+(function (root) {
+function berechne(P) {
+
+  function v(key) {
+    if (!(key in P)) throw new Error("Parameter fehlt in params.json: " + key);
+    return P[key].wert;
+  }
+  const round10 = (x) => Math.round(x / 10) * 10;
+  const schwelle = (x) => Math.floor(x / 10) * 10 - 1; // Schwellenpreis: 1'201.67 -> 1'199, 653 -> 649
+  const sum = (a) => a.reduce((x, y) => x + y, 0);
+
+  const M = { P, v };
+  const jahre = v("jahre");
+  M.jahre = jahre;
+  const jIdx = (jahr) => jahre.indexOf(jahr);
+
+  // ---------- MNSP, All-in-Kosten und Cost-Plus ----------
+  M.vollkosten = v("hotel_total_cost_eur");
+  M.liste = v("consumer_mnsp_eur");
+  M.preisCostPlus = v("hotel_cost_plus_mnsp_eur");
+  if (!(M.preisCostPlus > 0)) throw new Error("hotel_cost_plus_mnsp_eur muss grösser als 0 sein");
+  M.marge = 1 - M.vollkosten / M.preisCostPlus;
+  M.zuschlag = M.marge / (1 - M.marge);
+  M.costPlusExakt = M.preisCostPlus;
+  M.einfuehrungRabatt = v("einfuehrung_rabatt");
+  M.p1 = round10(M.liste * (1 - M.einfuehrungRabatt));
+  M.einfuehrungJahre = v("einfuehrung_jahre");
+  M.stufenPreise = [M.p1, M.preisCostPlus];
+  M.schritte = [M.preisCostPlus / M.p1 - 1];
+  M.pG1 = M.preisCostPlus;
+  M.ebitda = (p) => p - M.vollkosten;
+  M.dbGeraet = (p) => p - M.vollkosten;
+  M.schritt1 = M.schritte[0] || 0;
+  M.schritt2 = M.schritte.length > 1 ? Math.max(...M.schritte.slice(1)) : 0;
+  M.penetrationsInvest = M.preisCostPlus - M.p1;
+  M.penetrationsInvestNetto = M.penetrationsInvest;
+
+  // ---------- Onlinepreis-Anker als MNSP-Schätzung (Onlinepreis ≈ 2 × MNSP) ----------
+  const onlinepreisMnspFaktor = v("onlinepreis_mnsp_faktor");
+  if (!(onlinepreisMnspFaktor > 0)) throw new Error("onlinepreis_mnsp_faktor muss grösser als 0 sein");
+  M.anker = {
+    hotelWCOnline: v("anker_hotel_wc"),
+    hotelWCMnsp: v("anker_hotel_wc") / onlinepreisMnspFaktor,
+  };
+  M.peers = v("peers").map((p) => Object.assign({}, p, {
+    retailEur: p.beobachtet_eur,
+    mnspEstimateEur: p.beobachtet_eur / onlinepreisMnspFaktor,
+  })).sort((a, b) => a.mnspEstimateEur - b.mnspEstimateEur);
+  M.peerMnspMin = M.peers[0];
+  const pn = M.peers.map((p) => p.mnspEstimateEur);
+  M.peerMedianMnspEstimate = pn.length % 2 ? pn[(pn.length - 1) / 2] : (pn[pn.length / 2 - 1] + pn[pn.length / 2]) / 2;
+
+  // ---------- Pakete ----------
+  M.preisFleet = 0;
+  M.preisPredict = 0;
+
+  // ---------- Mindestpreise (Kosten ÷ (1 − Marge)) ----------
+  const fk = { fleet: v("featurekosten_fleet"), predict: v("featurekosten_predict") };
+  M.featureKosten = fk;
+  M.mindest = {
+    fleet: fk.fleet / (1 - M.marge),
+    predict: fk.predict / (1 - M.marge),
+  };
+
+  // ---------- Hotelnutzen (Barwert) ----------
+  const i = v("kalkulationszins"), n = v("nutzen_jahre");
+  M.rbf = (1 - Math.pow(1 + i, -n)) / i;
+  // Defekt kostet Service/Gästewiedergutmachung + gesperrte Nächte; Q-Ausfallrate gilt nur bei jährlicher Entkalkung
+  const aMit = v("ausfallrate_mit_entkalkung"), aOhne = v("ausfallrate_ohne_entkalkung"), kEnt = v("entkalkung_kosten");
+  M.kostenDefekt = v("kosten_pro_vorfall") + v("naechte_ausfall_vorfall") * v("zimmer_db_nacht");
+  M.nutzenJahr = {
+    // Fleet: Status und Fehlercodes aller Geräte zentral
+    fleetAdmin: v("admin_ersparnis_jahr"),                                                  // keine Kontrollgänge im Zimmer
+    fleetReaktion: v("vermeidbar_fleet") * aMit * M.kostenDefekt,                          // schnelle Reaktion bei Defekt
+    // Predict: vorausschauende Entkalkung und Früherkennung
+    predictEntkalkung: v("entkalkung_vergessen_anteil") * (aOhne - aMit) * M.kostenDefekt, // keine vergessene Entkalkung mehr
+    predictBedarf: v("predict_entkalkung_einsparung") * kEnt,                              // Entkalkung nach Bedarf statt Kalender
+    predictFrueh: v("vermeidbar_predict") * aMit * M.kostenDefekt,                         // Defekt vor Ausfall erkannt
+  };
+  const nj = M.nutzenJahr;
+  M.nutzen = {
+    fleet: (nj.fleetAdmin + nj.fleetReaktion) * M.rbf,
+    predict: (nj.predictEntkalkung + nj.predictBedarf + nj.predictFrueh) * M.rbf,
+  };
+  // Fleet-Aufpreis höchstens gleich dem Hotelnutzen: Paket = min(knapp unter Peer, Schwelle(Cost-Plus + Nutzen))
+  // Feature-Preise = Wertabschöpfung × Hotelnutzen; Geberit setzt den MNSP, nicht den Endkundenpreis.
+  M.wertanteil = v("wertabschoepfung_features");
+  M.fleetPaket = schwelle(M.preisCostPlus + M.wertanteil * M.nutzen.fleet);
+  M.preisFleet = M.fleetPaket - M.preisCostPlus;
+  // Predict-Paket = Fleet-Paket + Predict (Wertabschöpfung, Schwellenpreis)
+  M.predictPaket = schwelle(M.fleetPaket + M.wertanteil * M.nutzen.predict);
+  M.preisPredict = M.predictPaket - M.fleetPaket;
+  M.carePaket = M.predictPaket;   // Alias (frühere Bezeichnung der Phase 4)
+  M.vollFleet = M.predictPaket;   // Vollausstattung im Projekt (ab 5 Geräten)
+  const ea = v("einzelkauf_aufschlag");
+  M.einzel = { fleet: schwelle(M.preisFleet * (1 + ea)), predict: schwelle(M.preisPredict * (1 + ea)) };
+  M.vollEinzel = M.liste + M.einzel.fleet + M.einzel.predict;   // Einzelkauf (1–4 Geräte) zum Listenpreis
+  M.vorteilFleet = M.vollFleet / M.vollEinzel - 1;
+  M.projektRabatt = 1 - M.preisCostPlus / M.liste;
+  // Payback für das Hotel: Preis ÷ jährlicher Nutzen
+  M.paybackFleet = M.preisFleet / (M.nutzenJahr.fleetAdmin + M.nutzenJahr.fleetReaktion);
+  M.paybackPredict = M.preisPredict / (M.nutzenJahr.predictEntkalkung + M.nutzenJahr.predictBedarf + M.nutzenJahr.predictFrueh);
+
+  // ---------- Markt und Gates ----------
+  // Evidenz DACH-Hotelpipeline (TOPHOTELPROJECTS): Anteil 4/5-Sterne an den Projekten
+  M.pipeline = { projekte: v("thp_projekte_dach"), anteil45: v("thp_projekte_4_5_sterne") / v("thp_projekte_dach"), planung: v("thp_projekte_planung"), eroeffnungen: v("thp_eroeffnungen_2027") };
+  // Zielsegment-Bäder pro Jahr = Renovation (Bestand) + Neubau (Pipeline)
+  M.zimmerDACH = v("hotel_zimmer_de") + v("hotel_zimmer_at") + v("hotel_zimmer_ch");
+  M.renovationen = M.zimmerDACH * v("anteil_zielsegment") / v("renovationszyklus");
+  M.zimmerProProjekt = v("costar_pipeline_zimmer") / v("costar_pipeline_projekte");
+  M.neubau = M.pipeline.eroeffnungen * M.pipeline.anteil45 * M.zimmerProProjekt;
+  M.zielsegment = M.renovationen + M.neubau;
+  M.marktPotenzialHorizont = M.zielsegment * jahre.length;
+  M.marktVorziehJahre = v("markt_vorzieh_jahre");
+  M.marktVorziehAnteil = v("markt_vorzieh_anteil");
+  if (!Number.isInteger(M.marktVorziehJahre) || M.marktVorziehJahre < 0 || M.marktVorziehJahre > 3) throw new Error("markt_vorzieh_jahre muss eine ganze Zahl zwischen 0 und 3 sein");
+  if (!Number.isFinite(M.marktVorziehAnteil) || M.marktVorziehAnteil < 0 || M.marktVorziehAnteil > 1) throw new Error("markt_vorzieh_anteil muss zwischen 0 und 1 liegen");
+  M.marktVorziehFaktor = M.marktVorziehJahre * M.marktVorziehAnteil;
+  const marktGelegenheitenBisIndex = (index, aktuellesJahr) =>
+    M.zielsegment * (index + (aktuellesJahr ? 1 : 0) + M.marktVorziehFaktor);
+  const ga = v("gate_anteile");
+  // Existing PM capacity is a resource request, not incremental cash spend in the pilot-only case.
+  M.pmKosten = v("b2b_pm_anzahl") * v("b2b_pm_kosten_fte") * v("b2b_pm_zeitanteil");
+  M.progPos = { referenz: v("prog_referenzprogramm"), schulungen: v("prog_schulungen"), marktforschung: v("prog_marktforschung"), fleetCare: v("prog_fleet_care") };
+  Object.entries(M.progPos).forEach(([k, a]) => { if (a.length !== jahre.length) throw new Error("prog_" + k + " braucht " + jahre.length + " Werte"); });
+  const geplanteProgrammkosten = jahre.map((_, t) => M.progPos.referenz[t] + M.progPos.schulungen[t] + M.progPos.marktforschung[t] + M.progPos.fleetCare[t]);
+  const prog = jahre.map((_, t) => t === 0 ? geplanteProgrammkosten[t] : 0);
+  M.geplanteProgrammkosten = geplanteProgrammkosten;
+  M.geplanteFolgekosten = sum(geplanteProgrammkosten.slice(1));
+  M.pilotCashKosten = prog[0];
+  M.programmkosten = prog;
+
+  // ---------- Diffusion nach Bass mit Wettbewerb und jährlichem Marktzufluss ----------
+  // Jedes Preisszenario wird eigenständig gerechnet (Entweder-oder: Geberit fährt genau eine Strategie).
+  // Neue Renovations- und Neubaugelegenheiten kommen jedes Jahr hinzu; Installationen bleiben kumuliert.
+  // a/w bezeichnen die kumulierten Installationen relativ zum einschliesslich Vorziehfenster verfügbaren Kategoriepotenzial.
+  //   Ø-Paketpreis = Grundgerät-MNSP + Σ(Take-Rate × Feature-Aufpreis)
+  //   Ø-Paketnutzen = ZB + Σ(Take-Rate × Hotelnutzen)
+  //   z_base = min(z_max, (Grundgerät-MNSP/ZB)^(−ε)); der Featureeffekt wirkt separat.
+  //   frei_t = s_max · (t + 1 + H·α) · jährliche Marktgelegenheiten − Installationen
+  //   ΔAlbaUnits = (p + q·a) · frei_AlbaUnits · Preisfaktor
+  //   ΔKonkurrenzUnits = (p_W + q·(w + θ·a)) · frei_t
+  // Wer schneller Referenzen aufbaut, besetzt das Potenzial, bevor die Konkurrenz es holt (First-Mover).
+  const B = { p: v("bass_p"), q: v("bass_q"), smax: v("bass_smax"), eps: v("bass_eps"), delta: v("bass_delta"), ref: v("bass_referenzpreis"), pW: v("wettbewerb_p"), theta: v("wettbewerb_spillover"), zMax: v("bass_preiseffekt_max") };
+  M.bass = B;
+  const gateYears = [
+    Math.min(M.einfuehrungJahre, jahre.length),
+    Math.max(0, jahre.indexOf(v("fleet_start_jahr"))),
+    Math.max(0, jahre.indexOf(v("predict_start_jahr"))),
+  ];
+  // Gate thresholds use the category ceiling available before each planned review/launch.
+  M.gateGeraete = ga.map((share, i) => share * B.smax * marktGelegenheitenBisIndex(gateYears[i], false));
+  M.dbOptimalKurzfristig = B.eps > 1 ? (M.vollkosten * B.eps) / (B.eps - 1) : Infinity; // Amoroso-Robinson, MNSP bei all-in Stückkosten
+  const captureAnchor = v("takerate_anker_abschoepfung");
+  if (!(captureAnchor >= 0 && captureAnchor < 1)) throw new Error("takerate_anker_abschoepfung muss zwischen 0 und 1 liegen");
+  const featureTakeRate = (key, available) => available
+    ? Math.max(0, Math.min(1, v(key) * (1 - M.wertanteil) / (1 - captureAnchor)))
+    : 0;
+  // preisRegel(t, sVorjahr, stufe) → { preis, stufe }
+  // mitFeatures: Feature-Pakete (Fleet/Predict) gibt es nur in der Penetrationsstrategie
+  function diffusion(preisRegel, qFaktor, mitFeatures) {
+    const q = B.q * (qFaktor || 1);
+    let albaUnits = 0, competitorUnits = 0, stufe = 0, fleet = false, wert = false;
+    const r = { preise: [], vol: [], bestand: [], anteil: [], wettbewerb: [], stufe: [], fleet: [], wert: [], zb: [], preisAbsatz: [], takeRateFleet: [], takeRatePredict: [], db: [], erloes: [], paket: [], absatzFleet: [], absatzPredict: [] };
+    jahre.forEach((jahr, t) => {
+      const marktBisJahr = marktGelegenheitenBisIndex(t, true);
+      const marktBisVorjahr = marktGelegenheitenBisIndex(t, false);
+      const kategoriePotenzial = B.smax * marktBisJahr;
+      const kategoriePotenzialVorjahr = B.smax * marktBisVorjahr;
+      const anteilHorizont = albaUnits / M.marktPotenzialHorizont;
+      const anteilAlbaKategorie = kategoriePotenzial ? albaUnits / kategoriePotenzial : 0;
+      const anteilKonkurrenzKategorie = kategoriePotenzial ? competitorUnits / kategoriePotenzial : 0;
+      const anteilAlbaGate = kategoriePotenzialVorjahr ? albaUnits / kategoriePotenzialVorjahr : 0;
+      const x = preisRegel(t, anteilHorizont, stufe); stufe = x.stufe;
+      // Features nur bei Penetration: Gate-Anteil am bis zum Vorjahr verfügbaren Kategoriepotenzial.
+      if (mitFeatures && !fleet && jahr >= v("fleet_start_jahr") && anteilAlbaGate >= ga[1]) fleet = true;
+      else if (mitFeatures && fleet && !wert && jahr >= v("predict_start_jahr") && anteilAlbaGate >= ga[2]) wert = true;
+      // Zahlungsbereitschaft wächst mit Referenzen relativ zum bis dahin verfügbaren Kategoriepotenzial.
+      const zb = B.ref * (1 + B.delta * (anteilAlbaKategorie + B.theta * anteilKonkurrenzKategorie));
+      const takeFleet = featureTakeRate("takerate_fleet", mitFeatures && fleet);
+      const takePredict = featureTakeRate("takerate_predict", mitFeatures && wert);
+      const preisAbsatz = x.preis + takeFleet * M.preisFleet + takePredict * M.preisPredict;
+      const nutzenAbsatz = zb + takeFleet * M.nutzen.fleet + takePredict * M.nutzen.predict;
+      // (A) Der Preisdeckel fürs Grundgerät darf den Zusatznutzen optionaler Features nicht verdecken.
+      const zBase = Math.min(B.zMax, Math.pow(x.preis / zb, -B.eps));
+      const featureEffect = Math.pow((nutzenAbsatz / preisAbsatz) / (zb / x.preis), B.eps);
+      const z = zBase * featureEffect;
+      // Ein Anteil der nächsten H Jahreskohorten ist vorziehbar; Installationen werden später nicht erneut verfügbar.
+      const frei = Math.max(0, kategoriePotenzial - albaUnits - competitorUnits);
+      const preisqualifiziertesPotenzial = kategoriePotenzial * Math.min(1, Math.pow(nutzenAbsatz / preisAbsatz, B.eps));
+      const freiAlba = Math.max(0, preisqualifiziertesPotenzial - albaUnits - competitorUnits);
+      const dA = (B.p + q * anteilAlbaKategorie) * freiAlba * z;
+      const dW = (B.pW + q * (anteilKonkurrenzKategorie + B.theta * anteilAlbaKategorie)) * frei;
+      const k = dA + dW > frei ? frei / (dA + dW) : 1;
+      const vorher = albaUnits;
+      albaUnits += dA * k; competitorUnits += dW * k;
+      const neuverkaufteGeraete = albaUnits - vorher;
+      r.preise.push(x.preis); r.anteil.push(albaUnits / M.marktPotenzialHorizont); r.wettbewerb.push(competitorUnits / M.marktPotenzialHorizont); r.vol.push(neuverkaufteGeraete); r.bestand.push(albaUnits); r.stufe.push(stufe);
+      r.fleet.push(fleet); r.wert.push(wert); r.zb.push(nutzenAbsatz); r.preisAbsatz.push(preisAbsatz);
+      r.takeRateFleet.push(takeFleet); r.takeRatePredict.push(takePredict);
+      // All-in unit cost is deducted once; channel resale prices are outside the model.
+      r.db.push(x.preis - M.vollkosten + takeFleet * (M.preisFleet - fk.fleet) + takePredict * (M.preisPredict - fk.predict));
+      r.erloes.push(preisAbsatz);
+      // Listenpreis des höchsten verfügbaren Pakets (Grundgerät → Fleet-Paket → Predict-Paket)
+      r.paket.push(wert ? M.predictPaket : fleet ? M.fleetPaket : x.preis);
+      // Einmalige Featurepreise fallen nur bei neu verkauften Geräten an.
+      r.absatzFleet.push(neuverkaufteGeraete * takeFleet);
+      r.absatzPredict.push(neuverkaufteGeraete * takePredict);
+    });
+    return r;
+  }
+  function ergebnis(r) {
+    const dbTotal = r.vol.map((x, k) => x * r.db[k]);
+    const erg = dbTotal.map((x, k) => x - prog[k]);
+    const kum = []; erg.reduce((a, x, k) => (kum[k] = a + x), 0);
+    const be = kum.findIndex((x) => x >= 0);
+    const zins = v("kalkulationszins_bc");
+    const barwert = erg.reduce((a, x, t) => a + x / Math.pow(1 + zins, t + 1), 0);
+    const nettoUmsatz = r.vol.map((x, t) => x * r.erloes[t]);
+    const ebitdaMarge = erg.map((x, t) => (nettoUmsatz[t] > 0 ? x / nettoUmsatz[t] : 0));
+    const zielJ = ebitdaMarge.findIndex((x) => x >= M.marge);
+    return Object.assign(r, { dbTotal, programm: prog, ergebnis: erg, kum, barwert, nettoUmsatz, ebitdaMarge, zielMargeJahr: zielJ >= 0 ? jahre[zielJ] : null, breakEvenJahr: be >= 0 ? jahre[be] : null, maxInvest: -Math.min(0, ...kum), endwert: kum[kum.length - 1] });
+  }
+  // Penetration: Preisstufe steigt, sobald der Anteil des Vorjahres das nächste Gate erreicht (max. ein Schritt pro Jahr)
+  // Einführungsangebot läuft einfuehrung_jahre (Kalender), danach Cost-Plus; Features über Gates G2/G3
+  const SP = M.stufenPreise;
+  const penetrationsRegel = (t, s, stufe) => {
+    stufe = t < M.einfuehrungJahre ? 0 : 1;
+    return { preis: SP[stufe], stufe };
+  };
+  const fix = (preise) => (t) => ({ preis: preise[t], stufe: 0 });
+
+  M.plan = ergebnis(diffusion(penetrationsRegel, 1, true));
+  M.halb = ergebnis(diffusion(penetrationsRegel, v("risiko_faktor_imitation"), true));
+  // `vol` is new sales in each year; `bestand` is the cumulative installed base.
+  M.preisPfad = M.plan.preise;
+  M.volumen = M.plan.vol;
+  M.installierterBestand = M.plan.bestand;
+  M.anteil = M.plan.anteil;
+  // Jahr-Index, ab dem eine Stufe gilt (−1 = im Horizont nicht erreicht)
+  M.phasen = {
+    g1: M.plan.stufe.indexOf(1), g2: M.plan.stufe.indexOf(1),
+    g3: M.plan.fleet.indexOf(true), g4: M.plan.wert.indexOf(true),
+  };
+
+  // ---------- Preisszenarien ----------
+  const konstant = v("szenario_konstant_preis") > 0 ? v("szenario_konstant_preis") : v("consumer_mnsp_eur");
+  const skim = v("szenario_skimming_preise");
+  if (skim.length !== jahre.length) throw new Error("szenario_skimming_preise braucht " + jahre.length + " Werte");
+  M.szenarien = [
+    Object.assign({ key: "penetration", name: "Penetration (unsere Strategie)", kurz: "Penetration" }, M.plan),
+    Object.assign({ key: "skimming", name: "Skimming: hoch einsteigen, dann senken", kurz: "Skimming" }, ergebnis(diffusion(fix(skim)))),
+    Object.assign({ key: "konstant", name: `Konstant: Consumer-MNSP ${Math.round(konstant)} halten`, kurz: "Konstant" }, ergebnis(diffusion(fix(jahre.map(() => konstant))))),
+  ];
+  M.szenario = (key) => M.szenarien.find((s) => s.key === key);
+  M.pilotBudget = M.pilotCashKosten + M.pmKosten;
+
+
+  // ---------- Konsistenzprüfungen ----------
+  M.checks = [];
+  const chk = (ok, msg) => M.checks.push({ ok, msg });
+  chk(v("anteil_zielsegment") >= 0.3 && v("anteil_zielsegment") <= M.pipeline.anteil45, `4/5★-Anteil Bestand ${Math.round(v("anteil_zielsegment") * 100)} % zwischen 30 % und Neubau-Pipeline ${Math.round(M.pipeline.anteil45 * 100)} %`);
+  chk(M.dbGeraet(M.p1) > 0, `Hotel-Einführungs-MNSP ergibt EUR ${Math.round(M.dbGeraet(M.p1))} je Gerät nach All-in-Kosten`);
+  chk(M.preisCostPlus > M.vollkosten, `Hotel-Cost-Plus-MNSP EUR ${M.preisCostPlus} liegt über den All-in-Kosten EUR ${M.vollkosten}; Bruttomarge ${Math.round(M.marge * 1000) / 10} %`);
+  chk(M.preisCostPlus < M.liste, `Hotel-Cost-Plus-MNSP EUR ${M.preisCostPlus} bleibt unter dem fixen Consumer-MNSP EUR ${M.liste}`);
+  chk(M.einfuehrungJahre >= 1 && M.einfuehrungJahre <= 2, `Einführungsangebot ${M.einfuehrungJahre} Jahre (max. 2, sonst Dauerrabatt)`);
+  chk(M.preisFleet >= M.mindest.fleet, `Fleet ${M.preisFleet} ≥ Mindestpreis ${M.mindest.fleet.toFixed(0)}`);
+  chk(M.preisPredict >= M.mindest.predict, `Predict ${M.preisPredict} ≥ Mindestpreis ${M.mindest.predict.toFixed(0)}`);
+  chk(M.preisFleet <= M.nutzen.fleet && M.preisPredict <= M.nutzen.predict, "Featurepreise unter dem Hotelnutzen");
+  chk(M.paybackFleet <= 3.1 && M.paybackPredict <= 3.1, `Payback Hotel rund 3 Jahre (Fleet ${M.paybackFleet.toFixed(1)}, Predict ${M.paybackPredict.toFixed(1)})`);
+  chk(M.vollEinzel > M.vollFleet, `Einzelkauf teurer als Projekt-Vollausstattung: ${M.vollEinzel} > ${M.vollFleet}`);
+  chk(B.eps > 1, `Preisreaktion elastisch (ε = ${B.eps} > 1) – Voraussetzung für Penetration Pricing`);
+  chk(Number.isInteger(M.marktVorziehJahre) && M.marktVorziehJahre >= 0 && M.marktVorziehJahre <= 3 && M.marktVorziehAnteil >= 0 && M.marktVorziehAnteil <= 1, `Vorziehbarkeit gültig: ${M.marktVorziehJahre} Jahre × ${Math.round(M.marktVorziehAnteil * 100)} % je Folgejahr`);
+  chk(Math.abs(M.marktPotenzialHorizont - M.zielsegment * jahre.length) < 1e-6, `Basis-Markt über ${jahre.length} Jahre: ${Math.round(M.marktPotenzialHorizont)} Marktgelegenheiten`);
+  chk(Math.abs(M.plan.vol.reduce((total, units) => total + units, 0) - M.plan.bestand[jahre.length - 1]) < 1e-6, "Jahresabsatz summiert sich zum installierten Bestand");
+  M.szenarien.forEach((s) => chk(s.bestand.every((units, t) => units + s.wettbewerb[t] * M.marktPotenzialHorizont <= B.smax * marktGelegenheitenBisIndex(t, true) + 1e-6), `${s.kurz}: kumulierte Installationen bleiben unter dem anwachsenden Kategoriepotenzial inkl. Vorziehfenster`));
+  chk(prog.slice(1).every((cost) => cost === 0), "Pilot-only-Cashfall: keine nicht freigegebenen Folgeausgaben im Barwert");
+  chk(Math.abs(M.pilotBudget - M.pilotCashKosten - M.pmKosten) < 1e-6, "Pilot-Ressourcen trennen Cashkosten und bestehende PM-Kapazität");
+  chk(M.phasen.g1 >= 0, `Cost-Plus ab ${M.phasen.g1 >= 0 ? jahre[M.phasen.g1] : "–"} (Ende Einführungsangebot)`);
+  chk(M.phasen.g3 >= 0 && M.phasen.g4 >= 0, `Features starten im Horizont (Fleet ${M.phasen.g3 >= 0 ? jahre[M.phasen.g3] : "–"}, Predict ${M.phasen.g4 >= 0 ? jahre[M.phasen.g4] : "–"})`);
+  chk(M.preisCostPlus < M.dbOptimalKurzfristig, `Endpreis ${M.preisCostPlus} unter dem kurzfristig DB-optimalen Preis ${Math.round(M.dbOptimalKurzfristig)} (bewusster Verzicht zugunsten der Diffusion)`);
+  M.szenarien.slice(1).forEach((s) => chk(M.plan.barwert > s.barwert, `Penetration schlägt ${s.kurz} im Barwert (${Math.round(M.plan.barwert / 1000)} vs. ${Math.round(s.barwert / 1000)} T€)`));
+  chk(M.einzel.fleet > M.preisFleet && M.einzel.predict > M.preisPredict, "Einzelpreise über Projektpreisen");
+
+  return M;
+}
+
+// Sensitivität: Barwert der Penetration bei ±delta je Parameter («Was muss stimmen?»)
+const SENS_KEYS = ["bass_referenzpreis", "hotel_total_cost_eur", "bass_smax", "renovationszyklus", "bass_q", "anteil_zielsegment", "entkalkung_vergessen_anteil"];
+function sensitivitaet(P, delta) {
+  const d = delta || 0.2, basis = berechne(P).plan.barwert;
+  return SENS_KEYS.filter((k) => k in P).map((k) => {
+    const r = [1 - d, 1 + d].map((fk) => { const Q = JSON.parse(JSON.stringify(P)); Q[k].wert = Q[k].wert * fk; try { return berechne(Q).plan.barwert; } catch (e) { return NaN; } });
+    return { key: k, label: P[k].label, wert: P[k].wert, minus: r[0], plus: r[1], spanne: Math.max(Math.abs(r[0] - basis), Math.abs(r[1] - basis)) };
+  }).sort((a, b) => b.spanne - a.spanne).concat([]).map((x) => Object.assign(x, { basis }));
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  const M = berechne(require("./params.json"));
+  M.berechne = berechne;
+  M.sensitivitaet = sensitivitaet;
+  module.exports = M;
+  if (require.main === module) {
+    const f = (x) => Math.round(x).toLocaleString("de-CH");
+    console.log("MNSP EUR: Hotel Intro", f(M.p1), "| Hotel Cost-Plus", f(M.preisCostPlus), "| Consumer", f(M.liste), "| all-in Kosten", f(M.vollkosten), "| Bruttomarge", (M.marge * 100).toFixed(1) + "%");
+    console.log("Feature-MNSP Fleet/Predict", f(M.preisFleet), f(M.preisPredict), "| Hotelnutzen", f(M.nutzen.fleet), f(M.nutzen.predict));
+    console.log("Zielsegment", f(M.zielsegment), "Bäder/Jahr = Renovation", f(M.renovationen), "+ Neubau", f(M.neubau));
+    console.log("DACH-Basismarkt", f(M.marktPotenzialHorizont), "Gelegenheiten über", M.jahre.length, "Jahre | Pilotressourcen", f(M.pilotBudget), "(Cash", f(M.pilotCashKosten), "+ PM", f(M.pmKosten), ") | geplante Folgeausgaben", f(M.geplanteFolgekosten), "EUR");
+    console.log("Vorziehbarkeit", M.marktVorziehJahre, "Jahre ×", Math.round(M.marktVorziehAnteil * 100) + "% =", M.marktVorziehFaktor.toFixed(2), "äquivalente Jahreszuflüsse");
+    console.log("Anteil Plan:", M.anteil.map((x) => (x * 100).toFixed(1) + "%").join(" / "));
+    M.szenarien.forEach((z) => console.log("  Endanteil", z.kurz.padEnd(12), "Alba", (z.anteil[M.jahre.length - 1] * 100).toFixed(1) + "%", "Konkurrenz", (z.wettbewerb[M.jahre.length - 1] * 100).toFixed(1) + "%"));
+    console.log("Bass: p", M.bass.p, "q", M.bass.q, "s_max", M.bass.smax, "ε", M.bass.eps, "δ", M.bass.delta, "| Cost-Plus / Fleet / Predict:", ["g1", "g3", "g4"].map((g) => (M.phasen[g] >= 0 ? M.jahre[M.phasen[g]] : "–")).join(" / "), "| kurzfr. DB-opt.", Math.round(M.dbOptimalKurzfristig), "EUR");
+    M.szenarien.forEach((s) => console.log(s.kurz.padEnd(12), "Pilot-Cash-Barwert", f(s.barwert / 1000), "T€ | All-in-Marge-Ziel", s.zielMargeJahr || `bis ${M.jahre[M.jahre.length - 1]} nicht erreicht`, "|"));
+    M.szenarien.forEach((s) => console.log(s.kurz.padEnd(12), "MNSP", s.preise.map((x) => f(x)).join(" / "), "EUR | Absatz", s.vol.map((x) => f(x)).join(" / "), "| kum. T€", s.kum.map((x) => f(x / 1000)).join(" / "), "| BE", s.breakEvenJahr || `kein BE bis ${M.jahre[M.jahre.length - 1]}`));
+    console.log("\nPrüfungen:");
+    M.checks.forEach((c) => console.log((c.ok ? "  OK    " : "  WARN  ") + c.msg));
+  }
+} else {
+  root.AlbaModell = { berechne, sensitivitaet };
+}
+})(this);
+
+</script>
+<script>
+"use strict";
+const DEFAULT_PARAMS = {"_hinweis":"ZENTRALE PARAMETER fuer LN2 v2. Geberit- und Peerpreise werden als MNSP in EUR ausgewiesen; beobachtete Onlinepreise werden fuer Preisanker durch den Faktor 2 geteilt. Consumer-MNSP EUR 500 ist fix. Hotel-Einfuehrung: EUR 350; Cost-Plus separat einstellbar (aktuell EUR 450, Marge 44.4 % bei EUR 250 Kosten). Feature-Take-Rates sind bei 60 % Abschöpfung verankert und skalieren mit dem beim Hotel verbleibenden Nutzen; Paketpreis und -nutzen beeinflussen die Absatzdiffusion. Vorziehbarkeit im Marktmodell: Jahre und Anteil der jeweiligen Folgejahresgelegenheiten sind einstellbar.","_favoriten":[],"jahre":{"wert":[2027,2028,2029,2030,2031,2032,2033,2034],"label":"Planjahre","typ":"Annahme","herleitung":"Planungshorizont 2027–2034 (8 Jahre)"},"hotel_total_cost_eur":{"wert":250,"label":"All-in-Kosten Hotel-Alba je Gerät (fix + variabel), EUR","typ":"Interne Angabe","herleitung":"Interne, vertrauliche Schätzung; nicht bestätigt. Im Modell als kompletter Kostenwert angesetzt; keine weiteren Hardware-, Logistik-, Garantie- oder Gemeinkosten pro Gerät addieren.","folien":"6, 10"},"consumer_mnsp_eur":{"wert":500,"label":"Consumer Alba MNSP (fix), EUR netto","typ":"Interne Angabe","herleitung":"Feste interne Preisreferenz aus dem Pricing-Gespräch; im Tool nicht anpassbar. Vertraulich und nicht bestätigte Schätzung.","folien":"3, 6, 10"},"hotel_cost_plus_mnsp_eur":{"wert":450,"label":"Hotel-Alba Cost-Plus-MNSP, EUR netto","typ":"Entscheid","herleitung":"Separat vom fixen Consumer-MNSP einstellbar. Bei der internen, vertraulichen und nicht bestätigten All-in-Kostenschätzung von EUR 250 ergibt EUR 450 eine modellierte Bruttomarge von 44.4 %.","folien":"3, 6, 10"},"wertabschoepfung_features":{"wert":0.5,"label":"Wertabschöpfung Features (Anteil des Hotelnutzens im Preis)","typ":"Annahme","herleitung":"Anteil des modellierten Hotelnutzens, der im Featurepreis abgeschöpft wird. Der Rest bleibt als Kundennutzen. Nachfragewirkung und lineare Take-Rate-Anpassung sind im Pilot zu validieren.","folien":"7, A3"},"einfuehrung_rabatt":{"wert":0.3,"label":"Einführungsrabatt auf Listenpreis («Geberit AquaClean Jahre»)","typ":"Interne Angabe","herleitung":"30 % unter dem Consumer-MNSP von EUR 500; Hotel-Einführungs-MNSP EUR 350","folien":"3, 6"},"einfuehrung_jahre":{"wert":2,"label":"Dauer Einführungsangebot (Jahre)","typ":"Interne Angabe","herleitung":"2 Jahre (2027–2028): länger wäre ein Dauerrabatt und würde Vorratsbestellungen fördern","folien":"3, 6, A1"},"fleet_start_jahr":{"wert":2031,"label":"Launch Fleet-Paket (Jahr)","typ":"Interne Angabe","herleitung":"Fleet-Funktion technisch fast fertig entwickelt → Launch 2031 inkl. Preiserhöhung (2-Jahres-Rhythmus)","folien":"3, 7, 10"},"predict_start_jahr":{"wert":2033,"label":"Launch Predict (Jahr)","typ":"Interne Angabe","herleitung":"Zweites Feature im 2-Jahres-Abstand; Care entfällt (durch B2B-Betreuung teilweise abgedeckt)","folien":"3, 7, 10"},"einzelkauf_aufschlag":{"wert":0.5,"label":"Aufschlag Einzelkauf (1–4 Geräte) auf die Paket-Featurepreise","typ":"Annahme","herleitung":"Features einzeln 50 % teurer als im Paket: Anreiz zur Mindestmenge","folien":"8"},"featurekosten_fleet":{"wert":20,"label":"Zusatzkosten Fleet pro Gerät, EUR","typ":"Annahme","herleitung":"Bisherige Waehrungsannahme fuer Product/Controlling in EUR umgerechnet und zu validieren"},"featurekosten_predict":{"wert":30,"label":"Zusatzkosten Predict pro Gerät, EUR","typ":"Annahme","herleitung":"Bisherige Waehrungsannahme fuer Product/Controlling in EUR umgerechnet und zu validieren"},"takerate_fleet":{"wert":0.5,"label":"Take-Rate Fleet (Referenz bei 60 % Abschöpfung)","typ":"Annahme","herleitung":"Basis-Take-Rate bei 60 % Wertabschöpfung; wird im Modell proportional zum beim Hotel verbleibenden Nutzen angepasst."},"takerate_predict":{"wert":0.3,"label":"Take-Rate Predict (Referenz bei 60 % Abschöpfung)","typ":"Annahme","herleitung":"Basis-Take-Rate bei 60 % Wertabschöpfung; wird im Modell proportional zum beim Hotel verbleibenden Nutzen angepasst."},"takerate_anker_abschoepfung":{"wert":0.6,"label":"Referenz-Wertabschöpfung für Take-Rates","typ":"Annahme","herleitung":"Die bestehenden Take-Rate-Annahmen sind auf 60 % Wertabschöpfung bezogen; dieser Wert dient als Sensitivitätsanker."},"staffel_fleet_ab":{"wert":5,"label":"Projektpreis und Feature-Pakete ab Geräten je Standort","typ":"Annahme"},"szenario_skimming_preise":{"wert":[800,660,570,520,490,470,460,460],"label":"Szenario Skimming: Grundgerät-MNSP pro Jahr, EUR","typ":"Annahme","folien":"10"},"szenario_konstant_preis":{"wert":500,"label":"Konstant-Szenario: eigener, konstanter Grundgerät-MNSP in EUR (0 = Consumer-MNSP)","typ":"Annahme","folien":"10"},"b2b_pm_anzahl":{"wert":3,"label":"B2B-Produktmanager (1 pro Land: DE, AT, CH)","typ":"Fakt","herleitung":"Geberit-Organisation: ein B2B-PM pro Land; Stellen bestehen bereits","folien":"10, A3"},"b2b_pm_kosten_fte":{"wert":100000,"label":"Kosten pro FTE B2B-PM (EUR/Jahr, inkl. Sozialleistungen)","typ":"Annahme","herleitung":"Bisherige Waehrungsannahme fuer Finance in EUR umgerechnet und zu validieren","folien":"A3"},"b2b_pm_zeitanteil":{"wert":0.2,"label":"Zeitanteil der B2B-PMs für das Alba-Programm","typ":"Interne Angabe","herleitung":"PMs betreuen Hotels über alle Produkte und sind ohnehin da; dem Programm wird nur der Opportunitätsanteil von max. 20 % belastet","folien":"10, A3"},"prog_referenzprogramm":{"wert":[30000,20000,10000,10000,20000,10000,20000,10000],"label":"Referenzprogramm, EUR/Jahr (Folgejahre nur Planung; nicht im Pilot-NPV)","typ":"Annahme","folien":"A3"},"prog_schulungen":{"wert":[0,32500,32500,43300,43300,32500,32500,32500],"label":"Installateur-Schulungen, EUR/Jahr (Folgejahre nur Planung; nicht im Pilot-NPV)","typ":"Annahme","folien":"A3"},"prog_marktforschung":{"wert":[20000,10000,10000,10000,0,0,0,0],"label":"Marktforschung, EUR/Jahr (Folgejahre nur Planung; nicht im Pilot-NPV)","typ":"Annahme","folien":"A3"},"prog_fleet_care":{"wert":[40000,40000,40000,40000,40000,40000,40000,40000],"label":"Fleet/Predict: Feldtest, Entwicklung, Plattformbetrieb, EUR/Jahr (Folgejahre nur Planung)","typ":"Annahme","folien":"A3"},"kalkulationszins_bc":{"wert":0.08,"label":"Kalkulationszins für den Barwert des Business Case","typ":"Annahme","herleitung":"Orientierung an üblichen Industrie-WACC (7–9 %)","folien":"10"},"pilot_hotels":{"wert":10,"label":"Pilot-Hotels 2027","typ":"Interne Angabe"},"exit_min_geraete":{"wert":50,"label":"Stopp-Kriterium: Mindestgeräte nach 12 Monaten","typ":"Annahme"},"bass_p":{"wert":0.01,"label":"Bass p: Innovationskoeffizient (Hotels, die ohne Vorbild kaufen)","typ":"Annahme","herleitung":"Annahme für die Kategorie-Diffusion; gilt für alle Preisstrategien. Die Preise und Elastizität erzeugen je Szenario unterschiedliche Absätze; den Pilotabsatz validieren.","folien":"10"},"bass_q":{"wert":0.5,"label":"Bass q: Imitationskoeffizient (Kauf wegen Referenzen = Create the Category)","typ":"Annahme","herleitung":"Referenzeffekt (Imitation); Literaturmittel q ≈ 0.38 (Sultan/Farley/Lehmann 1990), leicht höher wegen Sichtbarkeit im Hotel (Gäste, Kettenrollout)","folien":"10"},"bass_smax":{"wert":0.3,"label":"Sättigung: gemeinsame Kategorieobergrenze (Alba + Konkurrenz)","typ":"Annahme (Quelle)","herleitung":"Modellannahme zur gemeinsamen Marktsättigung von Alba und Wettbewerb; 30 % ist nicht durch die Hotelstars-Schwelle als Marktmaximum belegt und mit Marktdaten zu validieren.","folien":"10"},"markt_vorzieh_jahre":{"wert":3,"label":"Vorziehbarkeit: Jahre im Voraus","typ":"Annahme","herleitung":"Startwert 3 Jahre. Legt fest, wie viele Folgejahreskohorten teilweise früher verfügbar sind; maximal 3 Jahre einstellbar.","folien":"10"},"markt_vorzieh_anteil":{"wert":0.5,"label":"Vorziehbarkeit: Anteil je Folgejahr","typ":"Annahme","herleitung":"Startwert 25 % als unbestätigte Modellannahme. Derselbe Anteil jeder der eingestellten Folgejahreskohorten kann vorgezogen werden; im Pilot zu validieren.","folien":"10"},"bass_eps":{"wert":1.2,"label":"Preisreaktion ε der Diffusion (Elastizität)","typ":"Annahme","herleitung":"Elastische Nachfrage in der Einführungsphase","folien":"10"},"bass_preiseffekt_max":{"wert":1.5,"label":"Max. Beschleunigung durch Preis unter Zahlungsbereitschaft (Faktor)","typ":"Annahme","herleitung":"Ein Preis unter der Zahlungsbereitschaft beschleunigt die Adoption mit (Preis/ZB)^−ε, begrenzt auf ×1.5 (Kapazität Vertrieb, Projektzyklen)","folien":"10, A3"},"bass_delta":{"wert":1,"label":"δ: Zahlungsbereitschaft steigt mit der Durchdringung (ZB = Referenzpreis × (1 + δ·s/s_max))","typ":"Annahme","folien":"10"},"bass_referenzpreis":{"wert":500,"label":"Hotel-WTP-Hypothese heute, EUR (Start-Referenzpreis der Diffusion)","typ":"Annahme","folien":"10"},"risiko_faktor_imitation":{"wert":0.5,"label":"Risiko-Szenario: Imitationseffekt q × Faktor","typ":"Annahme","folien":"10"},"wettbewerb_p":{"wert":0.02,"label":"Wettbewerb: Innovationskoeffizient der Konkurrenz (TOTO, VitrA, Duravit …)","typ":"Annahme","herleitung":"Konkurrenz gewinnt Hotels auch ohne Alba; im Pilot über Win/Loss messen","folien":"10"},"wettbewerb_spillover":{"wert":0.3,"label":"Wettbewerb: Anteil von Albas Kategorieaufbau, der der Konkurrenz zugutekommt (θ)","typ":"Annahme","herleitung":"Hotels lernen die Kategorie bei Alba kennen, kaufen aber teils bei der Konkurrenz","folien":"10"},"hotel_zimmer_de":{"wert":755000,"label":"Hotelzimmer Bestand Deutschland","typ":"Fakt","herleitung":"CoStar via Hotel Inside, «Wie entwickelt sich der Hotelmarkt im DACH-Raum?» (24.10.2023): fast 755'000 Zimmer in 11'280 Betrieben","folien":"A3"},"hotel_zimmer_at":{"wert":153000,"label":"Hotelzimmer Bestand Österreich","typ":"Fakt","herleitung":"CoStar via Hotel Inside, «Wie entwickelt sich der Hotelmarkt im DACH-Raum?» (24.10.2023): über 153'000 Zimmer in 2'783 Betrieben","folien":"A3"},"hotel_zimmer_ch":{"wert":128000,"label":"Hotelzimmer Bestand Schweiz","typ":"Fakt","herleitung":"CoStar via Hotel Inside, «Wie entwickelt sich der Hotelmarkt im DACH-Raum?» (24.10.2023): knapp 128'000 Zimmer (BFS 2024: 135'170 verfügbare Zimmer)","folien":"A3"},"renovationszyklus":{"wert":15,"label":"Renovationszyklus Hotelbad (Jahre)","typ":"Annahme (Quelle)","herleitung":"Hotelbäder nach 15–20 Jahren renovierungsbedürftig (Furnirent, Hogapage); Bäder im Schnitt alle 10 Jahre renoviert (Hogapage 2018) → Mitte 15 Jahre","folien":"A3"},"anteil_zielsegment":{"wert":0.45,"label":"Anteil 4/5-Sterne-Zimmer am Bestand","typ":"Annahme (Quelle)","herleitung":"CH 37 % (50'582 Zimmer 4/5★ von 135'170; HotellerieSuisse/BFS), AT 51 % (5/4★-Betten 2025; Statistik Austria); Neubau-Pipeline 56 % → Bestand 45 %","folien":"A3"},"thp_projekte_dach":{"wert":661,"label":"Aktive Hotelprojekte DACH (Pipeline)","typ":"Fakt","herleitung":"TOPHOTELPROJECTS, «Die DACH-Pipeline in Zahlen» (16.11.2026): DE 494, AT 78, CH 89","folien":"4, A2"},"thp_projekte_4_5_sterne":{"wert":371,"label":"davon 4- und 5-Sterne-Projekte","typ":"Fakt","herleitung":"TOPHOTELPROJECTS, «Die DACH-Pipeline in Zahlen» (16.11.2026): 283 × 4★ + 88 × 5★","folien":"4, A3"},"thp_projekte_planung":{"wert":385,"label":"Projekte in Vorplanung/Planung (vor Sanitärspezifikation)","typ":"Fakt","herleitung":"TOPHOTELPROJECTS, «Die DACH-Pipeline in Zahlen» (16.11.2026): Vorplanung 124 + Planung 261","folien":"9"},"thp_eroeffnungen_2027":{"wert":239,"label":"Geplante Hoteleröffnungen 2027 DACH","typ":"Fakt","herleitung":"TOPHOTELPROJECTS, «Die DACH-Pipeline in Zahlen» (16.11.2026): 162 im Bau + 70 Planung + 7 Vorplanung; als jährliches Neubauniveau angenommen","folien":"A2"},"costar_pipeline_zimmer":{"wert":152780,"label":"Pipeline DACH: Zimmer","typ":"Fakt","herleitung":"CoStar via Hotel Inside, «Wie entwickelt sich der Hotelmarkt im DACH-Raum?» (24.10.2023): 152'780 Zimmer","folien":"A3"},"costar_pipeline_projekte":{"wert":1724,"label":"Pipeline DACH: Projekte","typ":"Fakt","herleitung":"CoStar via Hotel Inside, «Wie entwickelt sich der Hotelmarkt im DACH-Raum?» (24.10.2023): 1'724 Betriebe → Ø 89 Zimmer pro Projekt","folien":"A3"},"gate_anteile":{"wert":[0.01,0.03,0.06],"label":"Gates: Alba-Anteil am vorziehbar erweiterten Kategoriepotenzial","typ":"Annahme","herleitung":"Kategoriepotenzial bis Vorjahr einschliesslich des eingestellten Anteils vorziehbarer Folgejahresgelegenheiten. Feature-Schritte starten erst ab geplantem Jahr und wenn der jeweilige Gate-Anteil erreicht ist."},"hotelstars_punkte":{"wert":5,"label":"Hotelstars-Punkte für Dusch-WC","typ":"Fakt","herleitung":"Hotelstars Union Kriterienkatalog 2025–2030, Kriterium 147"},"hotelstars_schwelle":{"wert":0.3,"label":"Anteil Bäder mit Dusch-WC für Punkte","typ":"Fakt","herleitung":"Hotelstars Union Kriterienkatalog 2025–2030, Kriterium 147: «30 % der Zimmer mit Dusch-WC» (optional, 5 Punkte)"},"ausfallrate_mit_entkalkung":{"wert":0.027,"label":"Ausfallrate pro Gerät und Jahr bei jährlicher Entkalkung","typ":"Fakt","herleitung":"Q-Abteilung Geberit: 3–8 % kumuliert über 3 Jahre (1–2.7 %/Jahr); wir rechnen mit der oberen Grenze 2.7 %/Jahr. Badewannenkurve: Jahr 1 1.5–3 %, Jahr 2 0.5–2 %, Jahr 3 1–3 %. Gilt nur bei jährlicher Entkalkung","folien":"7, A3"},"ausfallrate_ohne_entkalkung":{"wert":0.15,"label":"Ausfallrate pro Gerät und Jahr bei vergessener Entkalkung","typ":"Interne Angabe","herleitung":"Eigene Einschätzung (verkalkte Ventile/Düsen, v. a. bei hartem Wasser)","folien":"7, A3"},"entkalkung_vergessen_anteil":{"wert":0.3333333333333333,"label":"Anteil Geräte, deren Entkalkung ohne Predict vergessen/verschoben wird","typ":"Interne Angabe","herleitung":"Eigene Einschätzung: ein Drittel","folien":"7, A3"},"entkalkung_kosten":{"wert":54,"label":"Kosten einer Entkalkung pro Gerät, EUR (Personal/Techniker inkl. Mittel)","typ":"Interne Angabe","herleitung":"Eigene Schaetzung, fuer Vergleichbarkeit in EUR umgerechnet","folien":"7, A3"},"predict_entkalkung_einsparung":{"wert":0.3,"label":"Predict: eingesparte Entkalkungen durch Bedarf statt Kalender","typ":"Annahme","herleitung":"Wasserhärte und Nutzung bestimmen den Zeitpunkt; weiches Wasser/wenig belegte Zimmer brauchen seltener","folien":"7, A3"},"kosten_pro_vorfall":{"wert":433,"label":"Kosten pro Vorfall, EUR (Service + Gästewiedergutmachung)","typ":"Annahme"},"vermeidbar_fleet":{"wert":0.2,"label":"Fleet: durch schnelle Reaktion vermiedener Anteil der Defektfolgen","typ":"Annahme"},"vermeidbar_predict":{"wert":0.2,"label":"Predict: durch Früherkennung vermeidbarer Anteil der Defekte","typ":"Annahme"},"admin_ersparnis_jahr":{"wert":30,"label":"Fleet: eingesparte Kontrollgänge/Koordination pro Gerät und Jahr (EUR)","typ":"Annahme","herleitung":"Bisherige Waehrungsannahme in EUR umgerechnet; im Hotelpilot validieren"},"zimmer_db_nacht":{"wert":162,"label":"Zimmer-Deckungsbeitrag pro Nacht, EUR","typ":"Annahme"},"naechte_ausfall_vorfall":{"wert":0.5,"label":"Gesperrte Nächte pro Vorfall","typ":"Annahme","herleitung":"Techniker und Ersatzteil: realistisch 2 Nächte"},"kalkulationszins":{"wert":0.05,"label":"Kalkulationszins","typ":"Annahme"},"nutzen_jahre":{"wert":6,"label":"Bewertungszeitraum Hotelnutzen","typ":"Annahme","herleitung":"Halbe Nutzungsdauer des Hotelbads (12 Jahre); Features wirken über die ganze Lebensdauer"},"kosten_elektroanschluss":{"wert":150,"label":"Elektroanschluss pro Zimmer, EUR","typ":"Annahme"},"nutzungsdauer_jahre":{"wert":12,"label":"Nutzungsdauer Hotelbad","typ":"Annahme"},"auslastung":{"wert":0.7,"label":"Zimmerauslastung","typ":"Annahme"},"onlinepreis_mnsp_faktor":{"wert":2,"label":"Onlinepreis ÷ MNSP-Faktor (Schätzung)","typ":"Annahme","herleitung":"Onlinepreis je Hersteller ca. 2× MNSP; Grosshandel und Installateur schlagen zusammen etwa nochmals einen MNSP auf.","folien":"4, 6, 7, A3"},"anker_hotel_wc":{"wert":502,"label":"Geberit iCon WC Onlinepreis CH, in EUR umgerechnet (inkl. MwSt.)","typ":"Fakt","herleitung":"Schweizer Händlerpreis inkl. MwSt. in EUR umgerechnet; MNSP-Anker wird mit dem Onlinepreis-MNSP-Faktor geschätzt.","folien":"4, 6, A3"},"peers":{"wert":[{"name":"VitrA V-Care Comfort","kurz":"VitrA V-Care","beobachtet_eur":1406},{"name":"Duravit ME SensoWash","kurz":"Duravit SensoWash","beobachtet_eur":1504},{"name":"Grohe Sensia Arena","kurz":"Grohe Sensia","beobachtet_eur":2163},{"name":"Laufen Cleanet Navia","kurz":"Laufen Navia","beobachtet_eur":2163}],"label":"Direkte Peers (beobachtete Onlinepreise, EUR inkl. MwSt.)","typ":"Fakt","herleitung":"Schweizer Händlerpreise inkl. MwSt. aus der Projekt-Marktanalyse in EUR umgerechnet; Peer-MNSP werden als Onlinepreis ÷ Faktor geschätzt."}};
+// ======================= Konfiguration der Eingabefelder =======================
+// [key, min, max, step, format]   format: "pct" (Anteil als %), "year", "int"
+// Parameter, die hier fehlen, erscheinen automatisch unter «Weitere Parameter».
+const GROUPS = [
+  ["1 · Unsere Entscheide (Consumer-MNSP fix)", [["hotel_cost_plus_mnsp_eur", 300, 600, 10], ["hotel_total_cost_eur", 100, 600, 5], ["einfuehrung_rabatt", 0, 0.5, 0.01, "pct"], ["einfuehrung_jahre", 1, 5, 1, "int"], ["fleet_start_jahr", 2027, 2034, 1, "int"], ["predict_start_jahr", 2027, 2034, 1, "int"], ["wertabschoepfung_features", 0.2, 1, 0.05, "pct"], ["b2b_pm_zeitanteil", 0, 1, 0.05, "pct"], ["gate_anteile", 0, 0, 0.005, "pct"]]],
+  ["2 · Kritische Annahmen (im Pilot prüfen)", [["markt_vorzieh_jahre", 0, 3, 1, "int"], ["markt_vorzieh_anteil", 0, 1, 0.05, "pct"], ["bass_referenzpreis", 250, 1500, 10], ["bass_smax", 0.05, 0.6, 0.01, "pct"], ["renovationszyklus", 5, 25, 1, "int"], ["bass_q", 0, 2, 0.05], ["anteil_zielsegment", 0.1, 1, 0.05, "pct"], ["entkalkung_vergessen_anteil", 0, 1, 0.05, "pct"], ["ausfallrate_ohne_entkalkung", 0, 0.5, 0.01, "pct"], ["entkalkung_kosten", 0, 200, 5], ["kosten_pro_vorfall", 0, 1500, 10]]],
+  ["Details · Kosten und Programm", [["b2b_pm_kosten_fte", 50000, 250000, 5000, "int"], ["prog_referenzprogramm"], ["prog_schulungen"], ["prog_marktforschung"], ["prog_fleet_care"], ["kalkulationszins_bc", 0, 0.2, 0.005, "pct"], ["pilot_hotels", 1, 50, 1, "int"], ["exit_min_geraete", 0, 200, 5, "int"]]],
+  ["Details · Preise und Features", [["einzelkauf_aufschlag", 0, 2, 0.05, "pct"], ["featurekosten_fleet", 0, 300, 5], ["featurekosten_predict", 0, 200, 5], ["takerate_fleet", 0, 1, 0.05, "pct"], ["takerate_predict", 0, 1, 0.05, "pct"], ["staffel_fleet_ab", 2, 20, 1, "int"]]],
+  ["Details · Diffusion und Wettbewerb", [["bass_p", 0, 0.05, 0.001], ["bass_eps", 0.5, 4, 0.05], ["bass_preiseffekt_max", 1, 3, 0.05], ["bass_delta", 0, 3, 0.05], ["wettbewerb_p", 0, 0.05, 0.001], ["wettbewerb_spillover", 0, 1, 0.05], ["risiko_faktor_imitation", 0, 1, 0.05, "pct"]]],
+  ["Details · Hotelnutzen und Value Message", [["predict_entkalkung_einsparung", 0, 1, 0.05, "pct"], ["vermeidbar_fleet", 0, 1, 0.05, "pct"], ["vermeidbar_predict", 0, 1, 0.05, "pct"], ["admin_ersparnis_jahr", 0, 100, 1], ["zimmer_db_nacht", 0, 500, 5], ["naechte_ausfall_vorfall", 0, 5, 0.5], ["kalkulationszins", 0, 0.15, 0.005, "pct"], ["nutzen_jahre", 1, 10, 1, "int"], ["kosten_elektroanschluss", 0, 500, 10], ["nutzungsdauer_jahre", 5, 25, 1, "int"], ["auslastung", 0.3, 1, 0.01, "pct"]]],
+  ["Details · Szenarien und International", [["szenario_konstant_preis", 0, 1500, 10], ["szenario_skimming_preise", 0, 0, 10]]],
+];
+const FIXED_PARAMS = new Set(["consumer_mnsp_eur", "takerate_anker_abschoepfung"]);
+const isFakt = (k) => P[k] && P[k].typ === "Fakt";
+
+// ======================= Zustand =======================
+let BASE = null;   // geladener Stand (für Reset und Änderungsanzeige)
+let P = null;      // aktueller Stand
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const $ = (id) => document.getElementById(id);
+
+// ======================= Formatierung (wie build_v2.js) =======================
+const f = (x, d = 0) => { if (!isFinite(x)) return "–"; const s = Math.abs(x).toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g, "'"); return (Math.round(Math.abs(x) * 10 ** d) === 0 ? "" : x < 0 ? "−" : "") + s; };
+const eur = (x) => "€ " + f(x);
+const pct = (x, d = 1) => { let s = (x * 100).toFixed(d); if (s.endsWith(".0")) s = s.slice(0, -2); return s + " %"; };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const C = { navy: "#13293D", text: "#1F2A36", teal: "#00797A", gold: "#D9A441", lteal: "#7FB8B4", gray: "#5B6B7A", red: "#B5473A", grid: "#E3E8EC", mute: "#AEBBC4", lgold: "#E8C987" };
+
+// ======================= Laden =======================
+function init() {
+  start(DEFAULT_PARAMS, "Offline-Simulation · alle Werte lokal im Browser");
+}
+function start(json, msg) {
+  try { AlbaModell.berechne(json); } catch (e) { toast("Diese Datei passt nicht zum Modell:\n" + e.message); return; }
+  BASE = clone(json); P = clone(json);
+  $("status").textContent = msg;
+  buildInputs(); render();
+}
+// ======================= Eingabefelder// ======================= Eingabefelder =======================
+function fmtIn(cfg, x) { return cfg[4] === "pct" ? +(x * 100).toFixed(4) : x; }
+function parseIn(cfg, x) { const n = parseFloat(String(x).replace(",", ".").replace(/'/g, "")); return cfg[4] === "pct" ? n / 100 : n; }
+function cfgFor(key, val) {
+  for (const g of GROUPS) for (const c of g[1]) if (c[0] === key) return c;
+  return [key, 0, Math.max(1, Math.abs(val) * 3), Math.abs(val) < 2 && !Number.isInteger(val) ? 0.01 : 1];
+}
+function buildInputs() {
+  const box = $("params"); box.innerHTML = "";
+  const fav = [];
+  const used = new Set(); GROUPS.forEach((g) => g[1].forEach((c) => used.add(c[0])));
+  const rest = Object.keys(P).filter((k) => !used.has(k) && !FIXED_PARAMS.has(k) && !isFakt(k) && P[k] && typeof P[k] === "object" && "wert" in P[k] && k !== "jahre");
+  const groups = (fav.length ? [["★ Favoriten", fav.map((k) => [k]), true]] : [])
+    .concat(GROUPS.map((g) => [g[0], g[1].filter((c) => !fav.includes(c[0]) && !isFakt(c[0]))]))
+    .concat(rest.length ? [["Weitere Parameter", rest.filter((k) => !fav.includes(k)).map((k) => [k])]] : [])
+    .filter((g) => g[1].length || g[2]);
+  groups.forEach(([title, items, isFav], gi) => {
+    const det = document.createElement("details"); if (gi < 2) det.open = true;
+    if (isFav) det.className = "fav";
+    det.innerHTML = `<summary>${esc(title)}</summary>` + (isFav && !items.length ? `<div class="sub" style="padding:4px 0 8px">Mit ☆ neben einem Parameter hier aufnehmen.</div>` : "");
+    items.forEach((cfg0) => {
+      const key = cfg0[0]; if (!P[key]) return;
+      const val = P[key].wert; const cfg = cfg0.length > 1 ? cfg0 : cfgFor(key, val);
+      const div = document.createElement("div"); div.className = "param"; div.dataset.key = key;
+      const typ = P[key].typ || "";
+      div.innerHTML = `<label title="${esc(P[key].herleitung || "")}"><span>${esc(P[key].label || key)}</span><span class="typ ${esc(typ)}">${esc(typ)}</span></label>`;
+      if (Array.isArray(val) && typeof val[0] === "number") {
+        const arr = document.createElement("div"); arr.className = "arr";
+        const names = key === "gate_anteile" ? ["Review Einführung", "G2 Fleet", "G3 Predict"] : val.length === (P.jahre ? P.jahre.wert.length : 0) ? P.jahre.wert : val.map((_, i) => "#" + (i + 1));
+        val.forEach((x, i) => {
+          const d = document.createElement("label"); d.innerHTML = `<div>${names[i]}</div>`;
+          const inp = document.createElement("input"); inp.type = "number"; inp.step = cfg[3] ? (cfg[4] === "pct" ? cfg[3] * 100 : cfg[3]) : "any"; inp.value = fmtIn(cfg, x);
+          inp.oninput = () => { const n = parseIn(cfg, inp.value); if (isFinite(n)) { P[key].wert[i] = n; changed(); } };
+          d.appendChild(inp); arr.appendChild(d);
+        });
+        div.appendChild(arr);
+      } else if (Array.isArray(val)) { // peers
+        const arr = document.createElement("div"); arr.className = "arr"; arr.style.gridTemplateColumns = "1fr 1fr";
+        val.forEach((p, i) => {
+          const d = document.createElement("label"); d.innerHTML = `<div>${esc(p.name)}</div>`;
+          const inp = document.createElement("input"); inp.type = "number"; inp.value = p.beobachtet_eur;
+          inp.oninput = () => { const n = parseFloat(inp.value); if (isFinite(n)) { P[key].wert[i].beobachtet_eur = n; changed(); } };
+          d.appendChild(inp); arr.appendChild(d);
+        });
+        div.appendChild(arr);
+      } else if (typeof val === "number") {
+        const row = document.createElement("div"); row.className = "row";
+        let min = cfg[1], max = cfg[2];
+        if (cfg[4] === "year") { const J = P.jahre.wert; min = J[0]; max = J[J.length - 1]; }
+        const rng = document.createElement("input"); rng.type = "range";
+        rng.min = fmtIn(cfg, Math.min(min, val)); rng.max = fmtIn(cfg, Math.max(max, val)); rng.step = cfg[4] === "pct" ? cfg[3] * 100 : cfg[3]; rng.value = fmtIn(cfg, val);
+        const num = document.createElement("input"); num.type = "number"; num.step = rng.step; num.value = fmtIn(cfg, val);
+        const unit = document.createElement("span"); unit.className = "unit"; unit.textContent = cfg[4] === "pct" ? "%" : "";
+        const set = (src) => { const n = parseIn(cfg, src.value); if (!isFinite(n)) return; P[key].wert = n; if (src === rng) num.value = rng.value; else rng.value = num.value; changed(); };
+        rng.oninput = () => set(rng); num.oninput = () => set(num);
+        row.append(rng, num, unit); div.appendChild(row);
+      } else return;
+      det.appendChild(div);
+    });
+    box.appendChild(det);
+  });
+  // Fakten: belegt, nicht anpassbar, separat ausgewiesen
+  const facts = Object.keys(P).filter(isFakt);
+  if (facts.length) {
+    const det = document.createElement("details"); det.className = "facts";
+    det.innerHTML = `<summary>Fakten (belegt, nicht anpassbar) · ${facts.length}</summary>` + facts.map((k) => `<div class="fact"><div class="fl">${esc(P[k].label || k)}</div><div class="fv">${esc(String(show(P[k].wert)))}</div><div class="fs">${esc(P[k].herleitung || "")}</div></div>`).join("");
+    box.appendChild(det);
+  }
+  $("search").oninput = () => {
+    const q = $("search").value.toLowerCase();
+    document.querySelectorAll(".param").forEach((el) => { const k = el.dataset.key; const hit = !q || k.includes(q) || (P[k].label || "").toLowerCase().includes(q); el.style.display = hit ? "" : "none"; if (q && hit) el.closest("details").open = true; });
+  };
+}
+let timer = null;
+function changed() { clearTimeout(timer); timer = setTimeout(render, 40); }
+
+// ======================= SVG-Diagramme =======================
+let W = 640; // Zeichenbreite; breite Karten nutzen 1100
+function svg(h, inner) { return `<svg viewBox="0 0 ${W} ${h}" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">${inner}</svg>`; }
+const t = (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-size="${o.size || 11}" fill="${o.fill || C.text}" text-anchor="${o.anchor || "start"}" ${o.bold ? 'font-weight="bold"' : ""} dominant-baseline="middle">${esc(s)}</text>`;
+function legend(items, y) { let x = 10, out = ""; items.forEach(([n, col]) => { out += `<rect x="${x}" y="${y - 5}" width="10" height="10" fill="${col}"/>` + t(x + 14, y, n, { size: 10 }); x += 22 + n.length * 5.6; }); return out; }
+
+function hbar(rows, opts = {}) { // rows: [{label, value, color}]
+  const lw = opts.lw || 190, bh = 22, gap = 9, top = 6, h = top + rows.length * (bh + gap) + 6;
+  const max = Math.max(...rows.map((r) => r.value)) * 1.12 || 1, sw = W - lw - 20;
+  let out = "";
+  rows.forEach((r, i) => {
+    const y = top + i * (bh + gap), w = Math.max(0, (r.value / max) * sw);
+    out += t(lw - 8, y + bh / 2, r.label, { anchor: "end", size: 11, fill: C.gray });
+    out += `<rect x="${lw}" y="${y}" width="${w}" height="${bh}" fill="${r.color}" rx="2"/>`;
+    out += t(lw + w + 6, y + bh / 2, f(r.value), { size: 11, bold: true });
+  });
+  return svg(h, out);
+}
+function stackH(rows, names, colors) { // rows: [{label, parts:[]}]
+  const lw = 130, bh = 30, gap = 14, top = 6, h = top + rows.length * (bh + gap) + 26;
+  const max = Math.max(...rows.map((r) => r.parts.reduce((a, b) => a + Math.max(0, b), 0))) * 1.05 || 1, sw = W - lw - 20;
+  let out = "";
+  rows.forEach((r, i) => {
+    const y = top + i * (bh + gap); let x = lw;
+    out += t(lw - 8, y + bh / 2, r.label, { anchor: "end", fill: C.gray });
+    r.parts.forEach((p, k) => {
+      const w = (Math.max(0, p) / max) * sw;
+      out += `<rect x="${x}" y="${y}" width="${w}" height="${bh}" fill="${colors[k]}"/>`;
+      if (w > 26) out += t(x + w / 2, y + bh / 2, f(p), { anchor: "middle", size: 10, fill: k === 3 ? "#fff" : C.navy });
+      x += w;
+    });
+    if (r.parts[3] < 0) out += t(x + 6, y + bh / 2, "EBITDA " + f(r.parts[3]), { size: 10, fill: C.red, bold: true });
+  });
+  return svg(h, out + legend(names.map((n, i) => [n, colors[i]]), h - 10));
+}
+function groupCol(cats, series) {
+  const h = 260, top = 14, bot = 40, left = 10, ch = h - top - bot, cw = (W - left * 2) / cats.length;
+  const max = Math.max(...series.flatMap((s) => s.values)) * 1.15 || 1, bw = (cw * 0.7) / series.length;
+  let out = `<line x1="${left}" x2="${W - left}" y1="${top + ch}" y2="${top + ch}" stroke="${C.grid}"/>`;
+  cats.forEach((c, i) => {
+    const x0 = left + i * cw + cw * 0.15;
+    series.forEach((s, k) => {
+      const v = s.values[i], bh2 = (Math.max(0, v) / max) * ch, x = x0 + k * bw;
+      out += `<rect x="${x}" y="${top + ch - bh2}" width="${bw - 3}" height="${bh2}" fill="${s.color}"/>`;
+      out += t(x + (bw - 3) / 2, top + ch - bh2 - 8, f(v), { anchor: "middle", size: 10 });
+    });
+    out += t(left + i * cw + cw / 2, top + ch + 13, c, { anchor: "middle", fill: C.gray });
+  });
+  return svg(h, out + legend(series.map((s) => [s.name, s.color]), h - 8));
+}
+function waterfallCol(steps) {
+  const h = 260, top = 20, bot = 52, left = 24, right = 18, ch = h - top - bot, plotW = W - left - right;
+  const max = Math.max(...steps.map((s) => s.to)) * 1.15 || 1, bw = Math.min(92, plotW / (steps.length * 2));
+  const gap = (plotW - bw * steps.length) / (steps.length - 1);
+  const y = (v) => top + ch - (v / max) * ch;
+  let out = `<line x1="${left}" x2="${W - right}" y1="${y(0)}" y2="${y(0)}" stroke="${C.grid}"/>`;
+  steps.forEach((s, i) => {
+    const x = left + i * (bw + gap), topY = y(s.to), bottomY = y(s.from);
+    out += `<rect x="${x}" y="${topY}" width="${bw}" height="${Math.max(1, bottomY - topY)}" fill="${s.color}"/>`;
+    out += t(x + bw / 2, Math.max(10, topY - 10), s.value, { anchor: "middle", size: 11, bold: true });
+    out += t(x + bw / 2, h - 23, s.label, { anchor: "middle", size: 10, fill: C.gray });
+    if (i < steps.length - 1) out += `<line x1="${x + bw}" x2="${x + bw + gap}" y1="${y(s.to)}" y2="${y(s.to)}" stroke="${C.mute}" stroke-dasharray="3 2"/>`;
+  });
+  return svg(h, out);
+}
+function lineChart(labels, series, o = {}) {
+  const h = o.h || 270, top = 12, bot = 42, left = 56, right = 14, ch = h - top - bot, cw = W - left - right;
+  const all = series.flatMap((s) => s.values).concat(o.zero ? [0] : []);
+  let min = Math.min(...all), max = Math.max(...all); if (max === min) max = min + 1;
+  const pad = (max - min) * 0.08; min -= pad; max += pad;
+  const step = niceStep((max - min) / 5);
+  const X = (i) => left + (labels.length === 1 ? cw / 2 : (i * cw) / (labels.length - 1)), Y = (v) => top + ch - ((v - min) / (max - min)) * ch;
+  let out = "";
+  for (let v = Math.ceil(min / step) * step; v <= max; v += step) out += `<line x1="${left}" x2="${W - right}" y1="${Y(v)}" y2="${Y(v)}" stroke="${Math.abs(v) < 1e-9 ? C.mute : C.grid}"/>` + t(left - 6, Y(v), f(v), { anchor: "end", size: 10, fill: C.gray });
+  labels.forEach((l, i) => { if (labels.length < 12 || i % 2 === 0) out += t(X(i), top + ch + 13, l, { anchor: "middle", size: 10, fill: C.gray }); });
+  (o.vlines || []).forEach((vl, k) => { if (vl.i !== undefined) { if (vl.i < 0 || vl.i >= labels.length) return; vl.x = X(vl.i); } out += `<line x1="${vl.x}" x2="${vl.x}" y1="${top}" y2="${top + ch}" stroke="${C.gold}" stroke-dasharray="4 3"/>` + t(vl.x - 4, top + 8 + k * 14, vl.label, { size: 10, fill: "#8A6A1F", bold: true, anchor: "end" }); });
+  series.forEach((s) => {
+    out += `<polyline fill="none" stroke="${s.color}" stroke-width="3" points="${s.values.map((v, i) => X(i) + "," + Y(v)).join(" ")}"/>`;
+    if (s.dots !== false) s.values.forEach((v, i) => (out += `<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="${s.color}"/>`));
+  });
+  return { svg: svg(h, out + legend(series.map((s) => [s.name, s.color]), h - 8)), X, Y };
+}
+function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x))); const n = x / p; return (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * p; }
+
+function treppe(M) {
+  const J = M.jahre, V = M.volumen, A = M.anteil, L = J.length - 1, ga = M.v("gate_anteile");
+  const nx = (k) => (k >= 0 ? k : L + 1), i1 = nx(M.phasen.g1), i2 = nx(M.phasen.g2), iF = nx(M.phasen.g3), iW = nx(M.phasen.g4);
+  const yr = (k) => (k <= L ? String(J[k]) : "nach " + J[L]);
+  const span = (a, b) => (a > L ? "nach " + J[L] : b <= a ? String(J[a]) : `${J[a]}–${String(J[Math.min(b, L)]).slice(2)}`);
+  const rng = (a, b) => { if (a > L) return "–"; const x = f(V[a]), y = f(V[Math.min(b, L)]); return b <= a || x === y ? x : x + "–" + y; };
+  const rngA = (a, b) => { if (a > L) return "–"; const x = pct(A[a]), y = pct(A[Math.min(b, L)]); return b <= a || x === y ? x : x.replace(" %", "") + "–" + y; };
+  const ph = [
+    { p: `PHASE 1 · ${span(0, i1 - 1)}`, price: eur(M.p1), model: "Basis-MNSP", kpi: `${rng(0, i1 - 1)} · ${rngA(0, i1 - 1)}`, fill: C.gold, fc: C.navy, val: M.p1 },
+    { p: `PHASE 2 · ${span(i1, iF - 1)}`, price: eur(M.preisCostPlus), model: "Cost-Plus-MNSP", kpi: `${rng(i1, iF - 1)} · ${rngA(i1, iF - 1)}`, fill: C.lteal, fc: C.navy, val: M.preisCostPlus },
+    { p: `PHASE 3 · ${span(iF, iW - 1)}`, price: eur(M.fleetPaket), model: "Fleet-MNSP", kpi: `${rng(iF, iW - 1)} · ${rngA(iF, iW - 1)}`, fill: C.teal, fc: "#fff", val: M.fleetPaket },
+    { p: `PHASE 4 · AB ${yr(iW)}`, price: eur(M.predictPaket), model: "Predict-MNSP", kpi: `${rng(iW, L)} · ${rngA(iW, L)}`, fill: C.navy, fc: "#fff", val: M.predictPaket },
+  ];
+  const h = 270, base = 205, maxV = Math.max(...ph.map((p) => p.val)), minV = Math.min(...ph.map((p) => p.val)) * 0.6, colW = (W - 20) / 4;
+  let out = "";
+  ph.forEach((p, i) => {
+    const hh = 60 + ((p.val - minV) / (maxV - minV || 1)) * 120, x = 10 + i * colW, y = base - hh;
+    out += `<rect x="${x}" y="${y}" width="${colW - 6}" height="${hh}" fill="${p.fill}"/>`;
+    out += t(x + 8, y + 12, p.p, { size: 10, bold: true, fill: p.fc });
+    out += t(x + 8, y + 32, p.price, { size: p.price.length > 12 ? 14 : 18, bold: true, fill: p.fc });
+    out += t(x + 8, y + 50, p.model, { size: 11, fill: p.fc });
+    out += t(x + 2, base + 14, "Durchdringung:", { size: 10, bold: true }) + t(x + 2, base + 28, p.kpi, { size: 10, fill: C.gray });
+    if (i > 0) out += `<circle cx="${x}" cy="${y}" r="9" fill="${C.red}"/>` + t(x, y, i === 1 ? "1" : "G" + i, { anchor: "middle", size: 8, fill: "#fff", bold: true });
+  });
+  out += `<line x1="10" x2="${W - 10}" y1="${base}" y2="${base}" stroke="${C.navy}"/>`;
+  out += t(10, h - 14, `Einführung bis ${J[i1 - 1]} → Cost-Plus ${yr(i1)} · G2 Fleet ${pct(ga[1])} → ${yr(iF)} · G3 Predict ${pct(ga[2])} → ${yr(iW)} · Gates: Anteil am erweiterten Potenzial · Marktfluss ${f(M.zielsegment)}/Jahr · Vorziehen ${M.marktVorziehJahre}J × ${pct(M.marktVorziehAnteil, 0)}`, { size: 10, fill: C.gray });
+  return svg(h, out);
+}
+
+// ======================= Rendern =======================
+let LAST = null;
+function render() {
+  let M;
+  try { M = AlbaModell.berechne(P); } catch (e) { $("checks").innerHTML = `<div class="warn">Fehler im Modell: ${esc(e.message)}</div>`; return; }
+  const B = AlbaModell.berechne(BASE);
+  LAST = M;
+  const J = M.jahre, PL = M.plan;
+  const be = (s) => s.breakEvenJahr || "kein BE bis " + J[J.length - 1];
+  const row = (n, a, fm, hl) => `<tr${hl ? ' class="hl"' : ""}><td>${n}</td>${a.map((x) => `<td>${fm(x)}</td>`).join("")}</tr>`;
+
+  // KPIs
+  const kpis = [
+    [eur(M.preisCostPlus), "Hotel-MNSP Cost-Plus", M.preisCostPlus, B.preisCostPlus],
+    [eur(M.vollkosten), "All-in-Kosten pro Gerät", M.vollkosten, B.vollkosten],
+    [eur(M.fleetPaket), "Fleet-MNSP", M.fleetPaket, B.fleetPaket],
+    [eur(M.predictPaket), "Predict-MNSP", M.predictPaket, B.predictPaket],
+    [String(be(PL)), "Pilot-only Break-even", PL.breakEvenJahr || 0, B.plan.breakEvenJahr || 0],
+    ["€ " + (PL.barwert / 1e6).toFixed(2) + " Mio.", `Pilot-Cash-Barwert ${pct(M.v("kalkulationszins_bc"), 0)} (Penetration)`, PL.barwert, B.plan.barwert],
+    ["€ " + (PL.endwert / 1e6).toFixed(2) + " Mio.", `Pilot-Cashfall kumuliert bis ${J[J.length - 1]}`, PL.endwert, B.plan.endwert],
+    ["€ " + f(PL.maxInvest / 1000) + "k", "max. Investition", PL.maxInvest, B.plan.maxInvest],
+  ];
+  $("kpis").innerHTML = kpis.map(([a, b, x, y]) => { const d = x - y; const ds = Math.abs(d) > 1e-6 ? (d > 0 ? "▲ " : "▼ ") + (Math.abs(d) >= 1000 ? f(Math.abs(d) / 1000) + "k" : f(Math.abs(d), Math.abs(d) < 10 && !Number.isInteger(d) ? 1 : 0)) : ""; return `<div class="kpi ${ds ? "delta" : ""}"><b data-delta="${ds}">${esc(a)}</b><span>${esc(b)}</span></div>`; }).join("");
+
+  // Prüfungen
+  const nWarn = M.checks.filter((c) => !c.ok).length;
+  $("checks").innerHTML = (nWarn ? `<div class="warn">${nWarn} Prüfung(en) verletzt</div>` : `<div class="ok"><b>Alle ${M.checks.length} Prüfungen erfüllt</b></div>`) + M.checks.map((c) => `<div class="${c.ok ? "ok" : "warn"}">${c.ok ? "✓" : "✗"} ${esc(c.msg)}</div>`).join("");
+
+  // Änderungen
+  const ch = [];
+  document.querySelectorAll(".param").forEach((el) => { const k = el.dataset.key; const diff = JSON.stringify(P[k].wert) !== JSON.stringify(BASE[k].wert); el.classList.toggle("changed", diff); if (diff) ch.push(k); });
+  $("nChanged").textContent = ch.length ? ch.length + " geändert" : "";
+  $("changes").innerHTML = ch.length ? ch.map((k) => `<div><b>${esc(P[k].label || k)}:</b> ${esc(show(BASE[k].wert))} → <b>${esc(show(P[k].wert))}</b></div>`).join("") : `<div class="sub">Noch nichts geändert – Werte links anpassen.</div>`;
+
+  // Diagramme
+  W = 1100; $("c_treppe").innerHTML = treppe(M); W = 640;
+  $("c_anker").innerHTML = hbar([
+    { label: "Geberit iCon WC MNSP ≈", value: M.anker.hotelWCMnsp, color: C.mute },
+    { label: M.peerMnspMin.kurz + " MNSP ≈", value: M.peerMnspMin.mnspEstimateEur, color: C.mute },
+    { label: "Hotel-MNSP Einführung", value: M.p1, color: C.gold },
+    { label: "Hotel-MNSP Cost-Plus", value: M.preisCostPlus, color: C.teal },
+    { label: "Consumer Alba MNSP", value: M.liste, color: C.navy },
+    { label: "All-in-Kosten Hotel-Alba", value: M.vollkosten, color: C.mute }]);
+  $("c_kosten").innerHTML = waterfallCol([
+    { label: "All-in-Kosten", value: eur(M.vollkosten), from: 0, to: M.vollkosten, color: C.mute },
+    { label: `Bruttomarge ${pct(M.marge, 1)}`, value: "+ " + eur(M.preisCostPlus - M.vollkosten), from: M.vollkosten, to: M.preisCostPlus, color: C.gold },
+    { label: "Cost-Plus-MNSP", value: eur(M.preisCostPlus), from: 0, to: M.preisCostPlus, color: C.teal },
+  ]);
+  $("f_kosten").innerHTML = `Hotel-Cost-Plus-MNSP: (${eur(M.preisCostPlus)} − ${eur(M.vollkosten)}) ÷ ${eur(M.preisCostPlus)} = <b>${pct(M.marge, 1)} Bruttomarge</b>. Consumer-MNSP ${eur(M.liste)} bleibt fix; Einführungs-MNSP ${eur(M.p1)} (${pct(M.einfuehrungRabatt, 0)} darunter).`;
+  $("c_peers").innerHTML = hbar([{ label: "Alba Hotel-MNSP", value: M.preisCostPlus, color: C.teal }].concat(M.peers.map((p) => ({ label: p.kurz + " (MNSP ≈)", value: p.mnspEstimateEur, color: C.mute }))));
+  $("f_peers").innerHTML = `Peer-MNSP ≈ beobachteter Onlinepreis ÷ ${f(M.v("onlinepreis_mnsp_faktor"))}; grobe Annahme, keine veröffentlichten Wettbewerber-MNSP.`;
+  $("c_wert").innerHTML = groupCol(["Fleet", "Predict"], [
+    { name: "Mindestpreis", color: C.mute, values: [M.mindest.fleet, M.mindest.predict] },
+    { name: "Unser Preis", color: C.teal, values: [M.preisFleet, M.preisPredict] },
+    { name: "Hotelnutzen", color: C.navy, values: [M.nutzen.fleet, M.nutzen.predict] }]);
+  $("f_wert").innerHTML = `MNSP-Aufpreis = ${pct(M.wertanteil, 0)} des modellierten Hotelnutzens; keine Weiterverkaufspreise modelliert. Pakete ${eur(M.fleetPaket)} / ${eur(M.predictPaket)}.`;
+
+  $("vm").innerHTML = `«Der Hersteller-MNSP für das Hotel-Alba beträgt <b>${eur(M.p1)}</b> zum Einstieg und <b>${eur(M.preisCostPlus)}</b> nach der Einführung. Den Preis nach Grosshandel und Installateur legen diese Vertriebspartner fest.»`;
+  $("f_vm").innerHTML = `Im Modell stehen ausschliesslich Geberit-MNSP exkl. MwSt.; keine unverbindliche UVP und kein Endkundenpreis.`;
+
+  const fa = M.v("staffel_fleet_ab");
+  $("t_staffel").innerHTML = `<table><tr><th>EUR MNSP pro Gerät</th><th>1–${fa - 1} Geräte (Einzel)</th><th>ab ${fa} Geräte (Projekt)</th></tr>
+    <tr><td>Alba-Grundgerät</td><td>${f(M.liste)} Consumer</td><td>${f(M.preisCostPlus)} Hotel</td></tr>
+    <tr><td>Fleet-Monitoring</td><td>+${f(M.einzel.fleet)}</td><td>+${f(M.preisFleet)}</td></tr>
+    <tr><td>Predict</td><td>+${f(M.einzel.predict)}</td><td>+${f(M.preisPredict)}</td></tr>
+    <tr class="hl"><td>Vollausstattung</td><td>${f(M.vollEinzel)}</td><td>${f(M.vollFleet)} (${pct(M.vorteilFleet, 0)})</td></tr></table>`;
+
+  const SC = { penetration: C.teal, skimming: C.red, konstant: C.gold };
+  const fMarks = [{ i: M.phasen.g3, label: "▲ Fleet-Paket " + f(M.fleetPaket) }, { i: M.phasen.g4, label: "▲ Predict-Paket " + f(M.predictPaket) }];
+  $("c_preiszeit").innerHTML = lineChart(J.map(String), M.szenarien.map((z) => ({ name: z.kurz, color: SC[z.key], values: z.paket })), { vlines: fMarks }).svg;
+  $("c_absatzzeit").innerHTML = lineChart(J.map(String), M.szenarien.map((z) => ({ name: z.kurz, color: SC[z.key], values: z.vol })), { zero: true, vlines: fMarks }).svg;
+  W = 1100;
+  const lc = lineChart(J.map(String), M.szenarien.map((z) => ({ name: z.kurz, color: SC[z.key], values: z.kum.map((x) => x / 1000) })).concat([{ name: "Penetration, halber Referenzeffekt", color: C.lteal, values: M.halb.kum.map((x) => x / 1000) }]), { zero: true });
+  $("c_bc").innerHTML = lc.svg; W = 640;
+  $("t_paf").innerHTML = `<table><tr><th>Diffusion (Anteil am 2027–2034-Marktpool)</th>${J.map((j) => `<th>${j}</th>`).join("")}</tr>${M.szenarien.map((z) => row(esc(z.kurz) + ": Anteil Alba / Konkurrenz", z.anteil.map((x, k) => pct(x) + " / " + pct(z.wettbewerb[k], 0)), (x) => x)).join("")}${row("Penetration: Preisstufe", M.plan.stufe.map((x, k) => (M.plan.wert[k] ? "Predict" : M.plan.fleet[k] ? "Fleet" : ["Einführung", "Cost-Plus"][x])), (x) => x)}${row("Zahlungsbereitschaft (ZB)", M.plan.zb, (x) => f(x))}</table>
+    <div class="formula">Jedes Szenario eigenständig (Entweder-oder). Jährlich kommen neue Renovations- und Neubaugelegenheiten hinzu. Zusätzlich wird für ${M.marktVorziehJahre} Folgejahre je ${pct(M.marktVorziehAnteil, 0)} des Zuflusses als vorziehbar angesetzt; ausserhalb des Planhorizonts wird derselbe Jahreszufluss unterstellt. Kumulierte Installationen verbrauchen das gemeinsame Kategoriepotenzial und werden später nicht nochmals gezählt. Gates beziehen sich auf dieses erweiterte Potenzial. Weniger Wertabschöpfung senkt den Feature-Aufpreis und erhöht die angenommene Take-Rate (linear, verankert bei ${pct(M.v("takerate_anker_abschoepfung"), 0)} Abschöpfung). Paketpreis und Hotelnutzen beeinflussen den Absatz.</div>`;
+  const best = M.szenarien.reduce((a, b) => (b.barwert > a.barwert ? b : a));
+  $("t_bc").innerHTML = `<table><tr><th>Szenario</th>${J.map((j) => `<th>${j}</th>`).join("")}<th>Pilot-only BE</th></tr>${M.szenarien.map((z) => `<tr><td colspan="${J.length + 2}" style="background:#F6F9FA"><b style="color:${SC[z.key]}">${esc(z.name)}</b></td></tr>${row("&nbsp;&nbsp;Grundgerät-MNSP (EUR)", z.preise.concat([""]), (x) => (x === "" ? "" : f(x)))}${row("&nbsp;&nbsp;Ø Erlös inkl. Features (EUR)", z.erloes.concat([""]), (x) => (x === "" ? "" : f(x)))}${row("&nbsp;&nbsp;Absatz", z.vol.concat([""]), (x) => (x === "" ? "" : f(x)))}${row("&nbsp;&nbsp;davon Fleet / Predict", z.vol.map((_, k) => f(z.absatzFleet[k]) + " / " + f(z.absatzPredict[k])).concat([""]), (x) => x)}${row("&nbsp;&nbsp;Überschuss pro Gerät nach All-in-Kosten (EUR)", z.db.concat([""]), (x) => (x === "" ? "" : f(x)))}${row("&nbsp;&nbsp;Überschuss vor Pilot-Cashkosten (T€)", z.dbTotal.concat([""]), (x) => (x === "" ? "" : f(x / 1000)))}${row("&nbsp;&nbsp;Ergebnis nach Pilot-Cashkosten (T€)", z.ergebnis.concat([""]), (x) => (x === "" ? "" : f(x / 1000)))}<tr${z === best ? ' class="hl"' : ""}><td>&nbsp;&nbsp;Kumuliert (T€)</td>${z.kum.map((x) => `<td>${f(x / 1000)}</td>`).join("")}<td>${be(z)}</td></tr><tr><td>&nbsp;&nbsp;Pilot-Cash-Barwert ${pct(M.v("kalkulationszins_bc"), 0)} (T€)</td><td colspan="${J.length}" style="text-align:left"><b>${f(z.barwert / 1000)}</b></td><td></td></tr>`).join("")}</table>
+    <div class="formula">Höchster Pilot-Cash-Barwert: <b>${esc(best.kurz)}</b> · Folgekosten und bestehende PM-Kapazität sind nicht eingerechnet.</div>`;
+
+  $("t_int").innerHTML = `<table><tr><th>Preisart</th><th>DE</th><th>AT</th><th>CH</th></tr>
+    <tr class="hl"><td>Hotel-Einführungs-MNSP</td><td>${eur(M.p1)}</td><td>${eur(M.p1)}</td><td>${eur(M.p1)}</td></tr>
+    <tr><td>Hotel-Cost-Plus-MNSP</td><td>${eur(M.preisCostPlus)}</td><td>${eur(M.preisCostPlus)}</td><td>${eur(M.preisCostPlus)}</td></tr>
+    <tr><td>Consumer-MNSP</td><td>${eur(M.liste)}</td><td>${eur(M.liste)}</td><td>${eur(M.liste)}</td></tr></table>`;
+  $("f_int").innerHTML = `Einheitliche EUR-MNSP in DACH. Endkundenpreise nach Grosshandel und Installateur sind länder- und kanalabhängig und werden nicht ausgewiesen.`;
+
+  const sens = AlbaModell.sensitivitaet(P, 0.2);
+  const mx = Math.max(...sens.map((x) => Math.max(Math.abs(x.minus - x.basis), Math.abs(x.plus - x.basis)))) || 1;
+  $("c_sens").innerHTML = `<table><tr><th>Annahme (Wert)</th><th style="text-align:right">−20 %</th><th style="text-align:right">+20 %</th></tr>${sens.map((x) => { const a = (x.minus - x.basis) / 1000, b = (x.plus - x.basis) / 1000; const cell = (d) => `<td style="text-align:right;color:${d < 0 ? C.red : C.teal}">${d > 0 ? "+" : ""}${f(d)}</td>`; return `<tr><td>${esc((x.label || x.key).replace(/\s*\(.*\)\s*$/, ""))} (${typeof x.wert === "number" && x.wert < 1 ? pct(x.wert, 0) : f(x.wert)})</td>${cell(a)}${cell(b)}</tr>`; }).join("")}</table><div class="formula">Pilot-Cash-Basis-Barwert ${f(sens[0] ? sens[0].basis / 1000 : 0)} T€; Fakten werden nicht variiert.</div>`;
+}
+function show(x) { return Array.isArray(x) ? x.map((y) => (typeof y === "object" ? y.beobachtet_eur : y)).join(" / ") : x; }
+
+// Keine Import-, Export-, Speicher- oder Build-Funktionen in der Abgabeversion.
+function toast(msg, ms = 5000) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(el._t);
+  el._t = setTimeout(() => (el.style.display = "none"), ms);
+}
+init();
+</script>
+</body>
+</html>

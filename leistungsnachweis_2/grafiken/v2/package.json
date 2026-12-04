@@ -6,7 +6,8 @@
   "scripts": {
     "check": "node model.js",
     "build": "node model.js && node build_v2.js",
-    "gui": "node gui_server.js"
+    "gui": "node gui_server.js",
+    "standalone": "node build_standalone_tool.js"
   },
   "dependencies": {
     "pptxgenjs": "^3.12.0",
